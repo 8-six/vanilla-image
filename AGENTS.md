@@ -56,7 +56,15 @@ Desktop: Umbriel replaces GNOME. Docs: `https://docs.noctalia.dev/umbriel/`.
   Workspace.
 - Modules are numbered by group: `0x` apt base, `1x` repositories, `2x` packages, `3x` removals, `4x` services, `5x`
   theming. Leave gaps for new modules.
-- `vanilla-first-setup` and the `firstsetup` session still call `gnome-session`; they do not run without GNOME.
+- First setup: the installer creates the user `vanilla` in the group `vanilla-first-setup`. The `greetd` drop-in
+  `zz-firstsetup.conf` runs `firstsetup-greetd-config` before greetd starts; it adds an `[initial_session]` for the first
+  member of that group. `firstsetup-session` masks `umbriel-session.target` for that session, because Umbriel always starts
+  it and it pulls in Noctalia and a second `vanilla-first-setup`. `firstsetup-client` runs the wizard and then quits Umbriel.
+- The wizard session sets no keyboard layout, so it uses the system layout from the installer, as the greeter does.
+- `umbriel config set` takes TOML values: quote strings, as in `umbriel config set input.keyboard.layout '"br"'`.
+- The scripts in `includes.container/usr/share/org.vanillaos.FirstSetup/` replace packaged ones that call GNOME.
+- `bluetooth.service.d/10-no-adapter.conf` lets `bluetoothd` run without an adapter. Without it, Noctalia waits 25 seconds
+  for `org.bluez` at login on machines that have no Bluetooth.
 
 Shipping the image:
 

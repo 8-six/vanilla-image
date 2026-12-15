@@ -1,0 +1,15 @@
+#!/usr/bin/env bash
+# firstsetup-client
+#
+# Runs vanilla-first-setup, then quits the Umbriel session so it does not stay empty.
+#
+# Usage: firstsetup-client
+set -euo pipefail
+IFS=$'\n\t'
+
+main() {
+    vanilla-first-setup --force-configure-mode || true
+    umbriel msg session-quit skip-confirmation
+}
+
+main "$@"

@@ -1,0 +1,37 @@
+#!/usr/bin/env bash
+# live-keyboard
+#
+# Sets the keyboard layout of the running Umbriel session. Replaces the packaged script,
+# which writes to GNOME settings that Umbriel ignores. The persistent layout comes from
+# the keyboard script.
+#
+# Usage: live-keyboard <layout[+variant]> [variant]
+set -euo pipefail
+IFS=$'\n\t'
+
+main() {
+    local layout="${1:-}"
+    local variant="${2:-}"
+
+    if [[ -z "${layout}" ]]; then
+        echo "usage: live-keyboard <layout[+variant]> [variant]" >&2
+        exit 5
+    fi
+
+    if [[ "${UID}" -eq 0 ]]; then
+        echo "live-keyboard: run this script as a regular user." >&2
+        exit 7
+    fi
+
+    if [[ "${layout}" == *+* ]]; then
+        variant="${layout#*+}"
+        layout="${layout%%+*}"
+    fi
+
+    # The values are TOML strings. Clear the variant first, because it may not exist in the new layout.
+    umbriel config set input.keyboard.variant '""'
+    umbriel config set input.keyboard.layout "\"${layout}\""
+    umbriel config set input.keyboard.variant "\"${variant}\""
+}
+
+main "$@"

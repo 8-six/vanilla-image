@@ -1,0 +1,30 @@
+#!/usr/bin/env bash
+# open-accessibility-settings
+#
+# Turns the Orca screen reader on or off. Replaces the packaged script, which starts
+# gnome-control-center, and that is not installed.
+#
+# Usage: open-accessibility-settings
+set -euo pipefail
+IFS=$'\n\t'
+
+main() {
+    if [[ "$#" -gt 0 ]]; then
+        echo "usage: open-accessibility-settings" >&2
+        exit 5
+    fi
+
+    if [[ "${UID}" -eq 0 ]]; then
+        echo "open-accessibility-settings: run this script as a regular user." >&2
+        exit 7
+    fi
+
+    if pkill -u "${UID}" -x orca; then
+        return
+    fi
+
+    # vanilla-first-setup blocks until this script exits and closes its output, so detach Orca.
+    setsid --fork orca </dev/null >/dev/null 2>&1
+}
+
+main "$@"

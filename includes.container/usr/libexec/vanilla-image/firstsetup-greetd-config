@@ -1,0 +1,49 @@
+#!/usr/bin/env bash
+# firstsetup-greetd-config
+#
+# Writes the greetd config. When a user belongs to the vanilla-first-setup group, the config
+# logs that user into the first-setup session. Otherwise it copies the base config unchanged.
+#
+# Usage: firstsetup-greetd-config
+# Environment: BASE_CONFIG (default /etc/greetd/noctalia-greeter.toml),
+#              OUT_CONFIG (default /run/greetd-firstsetup.toml)
+set -euo pipefail
+IFS=$'\n\t'
+
+readonly SESSION="/usr/libexec/vanilla-image/firstsetup-session"
+
+main() {
+    local base="${BASE_CONFIG:-/etc/greetd/noctalia-greeter.toml}"
+    local out="${OUT_CONFIG:-/run/greetd-firstsetup.toml}"
+    local user
+
+    if [[ ! -r "${base}" ]]; then
+        echo "firstsetup-greetd-config: cannot read base config ${base}; install noctalia-greeter." >&2
+        exit 1
+    fi
+
+    cp "${base}" "${out}"
+    user="$(_first_member)"
+
+    if [[ -n "${user}" ]]; then
+        _append_initial_session "${out}" "${user}"
+    fi
+}
+
+_first_member() {
+    local line
+    local members
+
+    line="$(getent group vanilla-first-setup || true)"
+    members="${line##*:}"
+    printf '%s' "${members%%,*}"
+}
+
+_append_initial_session() {
+    local out="$1"
+    local user="$2"
+
+    printf '\n[initial_session]\ncommand = "%s"\nuser = "%s"\n' "${SESSION}" "${user}" >>"${out}"
+}
+
+main "$@"

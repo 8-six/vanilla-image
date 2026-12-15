@@ -1,0 +1,22 @@
+#!/usr/bin/env bash
+# firstsetup-session
+#
+# Starts Umbriel with firstsetup-client (vanilla-first-setup) as its only client. This replaces
+# the gnome-session firstsetup session, which cannot run without GNOME.
+#
+# Umbriel starts umbriel-session.target, which pulls in Noctalia, fcitx5 and the XDG autostart
+# entries, including a second vanilla-first-setup. The runtime mask keeps them out of this
+# session only: it lives in XDG_RUNTIME_DIR and disappears when the user logs out.
+#
+# Usage: firstsetup-session
+set -euo pipefail
+IFS=$'\n\t'
+
+readonly CONFIG="/usr/share/vanilla-image/firstsetup/umbriel.toml"
+
+main() {
+    systemctl --user --runtime mask umbriel-session.target
+    exec umbriel -c "${CONFIG}" -s /usr/libexec/vanilla-image/firstsetup-client
+}
+
+main "$@"

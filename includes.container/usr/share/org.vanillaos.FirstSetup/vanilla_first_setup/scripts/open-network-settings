@@ -1,0 +1,26 @@
+#!/usr/bin/env bash
+# open-network-settings
+#
+# Opens nmtui in a floating kitty window. Replaces the packaged script, which starts
+# gnome-control-center, and that is not installed.
+#
+# Usage: open-network-settings
+set -euo pipefail
+IFS=$'\n\t'
+
+main() {
+    if [[ "$#" -gt 0 ]]; then
+        echo "usage: open-network-settings" >&2
+        exit 5
+    fi
+
+    if [[ "${UID}" -eq 0 ]]; then
+        echo "open-network-settings: run this script as a regular user." >&2
+        exit 7
+    fi
+
+    # vanilla-first-setup blocks until this script exits and closes its output, so detach the window.
+    setsid --fork kitty --class vanilla-network nmtui </dev/null >/dev/null 2>&1
+}
+
+main "$@"

@@ -1,0 +1,8 @@
+[Desktop Entry]
+Name=FirstSetup
+Comment=This session provides a First Setup interface
+Exec=/usr/libexec/vanilla-image/firstsetup-session
+TryExec=/usr/libexec/vanilla-image/firstsetup-session
+Type=Application
+DesktopNames=Umbriel
+NoDisplay=true
