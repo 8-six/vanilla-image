@@ -1,0 +1,7 @@
+name: remove-gnome
+type: shell
+commands:
+  - apt-mark unhold gnome-control-center
+  - systemctl disable gdm3.service fix-gdm-permissions.service
+  - apt-get --solver internal purge -y gdm3 'gnome-shell*' gnome-session gnome-classic gnome-browser-connector gnome-control-center mutter mutter-common xdg-desktop-portal-gnome ibus ibus-gtk ibus-gtk3 ibus-gtk4 ibus-table im-config
+  - apt-get --solver internal autoremove -y --purge

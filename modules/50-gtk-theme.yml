@@ -1,0 +1,10 @@
+name: gtk-theme
+type: shell
+sources:
+  - type: tar
+    url: https://github.com/lassekongo83/adw-gtk3/releases/download/v6.5/adw-gtk3v6.5.tar.xz
+    checksum: a81780fadfc432be0fc3d89c4ebb41aa28e4f032d42c36f9789c57dd10cfa41c
+commands:
+  - find /sources/gtk-theme -maxdepth 3
+  - cp -r /sources/gtk-theme/*/adw-gtk3 /sources/gtk-theme/*/adw-gtk3-dark /usr/share/themes/
+  - glib-compile-schemas /usr/share/glib-2.0/schemas

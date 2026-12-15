@@ -1,0 +1,10 @@
+name: umbriel
+type: apt
+sources:
+  - packages:
+      - umbriel
+      - xdg-desktop-portal-umbriel
+      - noctalia
+      - noctalia-greeter
+      - kitty
+      - xwayland

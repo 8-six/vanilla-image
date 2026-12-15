@@ -10,7 +10,8 @@ Layout, created only when needed:
 
 - `modules/`: one module per YAML file, named `NN-purpose.yml`.
 - `includes.container/`: a filesystem tree copied to `/` of the image when the stage sets `addincludes: true`.
-- `plugins/`: project plugins, git-ignored; shared plugins live in `/usr/share/vib/plugins/`.
+- `plugins/`: Vib plugins (`apt`, `go`, `meson` and others), git-ignored; `just build` downloads them, shared ones live in
+  `/usr/share/vib/plugins/`.
 
 Recipe rules:
 
@@ -26,10 +27,40 @@ Recipe rules:
 - `cleanup` removes caches at the stage or module level; a module that downloads or builds cleans up after itself.
 - Shell steps run non-interactively as root: `DEBIAN_FRONTEND=noninteractive` is set in `args`.
 
+Desktop: Umbriel replaces GNOME. Docs: `https://docs.noctalia.dev/umbriel/`.
+
+- Debian packages come from the NickH APT repository `https://pkg.noctalia.dev/deb/`, suite `unstable/` because the base
+  is Debian sid. The keyring `.deb` has a SHA-256 `checksum`; the `.sources` file lives in `includes.container`.
+- The installed set is `umbriel`, `xdg-desktop-portal-umbriel`, `noctalia` (shell and launcher), `noctalia-greeter`
+  (greetd greeter) and `kitty` (terminal of the default keybinds). Noctalia needs `libjxl0.13`, so `10-apt-snapshot.yml`
+  moves `/etc/apt/sources.list.d/vanilla-base.sources` to a newer `repo3.vanillaos.org` snapshot. Drop that module once
+  `gnome-nvidia-modern` is built on a snapshot that has `libjxl0.13`.
+- Install the new packages first, then purge GNOME (`gdm3`, `gnome-shell*`, `gnome-session`, `mutter`,
+  `gnome-control-center`, `xdg-desktop-portal-gnome`); the reverse order makes apt pull in Cinnamon.
+- Portals: the session sets `XDG_CURRENT_DESKTOP=Umbriel`, so `umbriel-portals.conf` applies. The copy in
+  `includes.container/etc/xdg-desktop-portal/` overrides the packaged one and adds the `Secret` backend. Keep
+  `xdg-desktop-portal-gtk` as the fallback and never reinstall `xdg-desktop-portal-gnome`.
+- Display manager: `greetd` with `noctalia-greeter` (`systemctl enable greetd.service`); GDM and
+  `fix-gdm-permissions.service` stay disabled. The session entry `umbriel.desktop` starts `start-umbriel`.
+- User config: `/etc/xdg/umbriel/config.toml` includes the packaged `/usr/share/umbriel/config.toml` and sets
+  the keyboard layout, input method variables and Noctalia keybinds; the packaged file already holds the Noctalia window and layer rules. Check it with
+  `umbriel config validate`.
+- Input: `fcitx5` replaces `ibus`. Umbriel sets the `us` layout with the `intl` variant. `XCOMPOSEFILE` points to
+  `/etc/xdg/umbriel/XCompose`, which turns dead acute + `c` into `ç`. The user unit `/etc/systemd/user/fcitx5.service` (`Restart=always`) runs it; Umbriel sets `XMODIFIERS` and
+  `QT_IM_MODULE`; never set `GTK_IM_MODULE`, because GTK uses the Wayland text-input protocol.
+- `greetd` PAM calls `pam_gnome_keyring` so the login keyring unlocks for Noctalia's Secret Service storage.
+- Noctalia runs as the user unit `/etc/systemd/user/noctalia.service` (`Restart=always`), enabled globally for
+  `umbriel-session.target`. Do not put `noctalia` or `fcitx5` in `general.autostart`; two instances would run.
+- TOML under `includes.container` is ordered: tables first, `[keybinds]` last, groups separated by a blank line, and
+  groups and keys sorted a-z, except `window_rule` entries whose later rule overrides an earlier one (the Steam rules). Keybind groups are Column, Column to monitor, Column to workspace, Focus, Media, Monitor focus, Noctalia, Overview, Resize, Window and
+  Workspace.
+- Modules are numbered by group: `0x` apt base, `1x` repositories, `2x` packages, `3x` removals, `4x` services, `5x`
+  theming. Leave gaps for new modules.
+- `vanilla-first-setup` and the `firstsetup` session still call `gnome-session`; they do not run without GNOME.
+
 Shipping the image:
 
-- `abroot.json` in the base points at the upstream image. Updates reach this image only after `includes.container` ships
-  an `abroot.json` whose `name` is `8-six/vanilla-image`.
+- `includes.container/usr/share/abroot/abroot.json` names `8-six/vanilla-image`, so `abroot` updates from this image.
 - Workflows build `amd64` on `ubuntu-latest` and `arm64` on `ubuntu-24.04-arm`, push by digest, merge a manifest list and
   attest it. `vib-gh-action` and the base image attestation come from `Vanilla-OS`.
 - The `differ` workflow of `nvidia-exp-image` needs credentials of the Vanilla OS organization and does not belong here.

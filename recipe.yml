@@ -1,3 +1,5 @@
+# vib
+
 vibversion: 1.1.0
 
 id: vanilla-image
@@ -6,5 +8,41 @@ name: Vanilla Image
 stages:
   - id: build
     base: ghcr.io/vanilla-os/gnome-nvidia-modern:latest
+    addincludes: true
     labels:
       maintainer: 8-six
+    args:
+      DEBIAN_FRONTEND: noninteractive
+    cleanup:
+      - /var/cache/apt/pkgcache.bin
+      - /var/cache/apt/srcpkgcache.bin
+      - /var/cache/debconf
+      - /var/cache/fontconfig
+      - /var/cache/ldconfig
+      - /var/cache/man
+      - /var/log/*
+
+    modules:
+      - name: init-setup
+        type: shell
+        commands:
+          - lpkg --unlock
+
+      - name: umbriel-modules
+        type: includes
+        includes:
+          - modules/00-apt-snapshot.yml
+          - modules/10-umbriel-repo.yml
+          - modules/20-umbriel.yml
+          - modules/21-noctalia.yml
+          - modules/22-fcitx5.yml
+          - modules/30-remove-gnome.yml
+          - modules/40-session.yml
+          - modules/50-gtk-theme.yml
+          - modules/51-qt-theme.yml
+
+      - name: finish-setup
+        type: shell
+        commands:
+          - apt-get clean
+          - lpkg --lock

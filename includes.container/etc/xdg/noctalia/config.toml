@@ -1,0 +1,6 @@
+[brightness]
+enable_ddcutil = true
+
+[theme.templates]
+builtin_ids = ["gtk3", "gtk4", "kitty", "qt", "umbriel"]
+enable_builtin_templates = true

@@ -1,0 +1,5 @@
+# Noctalia packages need libjxl0.13, which the 20261109 snapshot lacks.
+name: apt-snapshot
+type: shell
+commands:
+  - sed -i 's#repo3.vanillaos.org/20261109T022520Z#repo3.vanillaos.org/20261215T082954Z#' /etc/apt/sources.list.d/vanilla-base.sources

@@ -1,0 +1,9 @@
+name: umbriel-repo
+type: shell
+sources:
+  - type: file
+    url: https://pkg.noctalia.dev/deb/nickh-archive-keyring.deb
+    checksum: 2f58e934a5983b41dbd0d9e30fbf246f7eaef1d0c02132cf1d6f69cb87c1074f
+commands:
+  - dpkg -i /sources/umbriel-repo/nickh-archive-keyring/umbriel-repo.deb
+  - apt-get update
