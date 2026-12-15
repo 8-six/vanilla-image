@@ -52,7 +52,7 @@ Desktop: Umbriel replaces GNOME. Docs: `https://docs.noctalia.dev/umbriel/`.
 - Noctalia runs as the user unit `/etc/systemd/user/noctalia.service` (`Restart=always`), enabled globally for
   `umbriel-session.target`. Do not put `noctalia` or `fcitx5` in `general.autostart`; two instances would run.
 - TOML under `includes.container` is ordered: tables first, `[keybinds]` last, groups separated by a blank line, and
-  groups and keys sorted a-z, except `window_rule` entries whose later rule overrides an earlier one (the Steam rules). Keybind groups are Column, Column to monitor, Column to workspace, Focus, Media, Monitor focus, Noctalia, Overview, Resize, Window and
+  groups and keys sorted a-z, except `window_rule` entries whose later rule overrides an earlier one (the Steam rules). Keybind groups are 1Password, Column, Column to monitor, Column to workspace, Focus, Media, Monitor focus, Noctalia, Overview, Resize, Window and
   Workspace.
 - Modules are numbered by group: `0x` apt base, `1x` repositories, `2x` packages, `3x` removals, `4x` services, `5x`
   theming. Leave gaps for new modules.
@@ -65,6 +65,24 @@ Desktop: Umbriel replaces GNOME. Docs: `https://docs.noctalia.dev/umbriel/`.
 - The scripts in `includes.container/usr/share/org.vanillaos.FirstSetup/` replace packaged ones that call GNOME.
 - `bluetooth.service.d/10-no-adapter.conf` lets `bluetoothd` run without an adapter. Without it, Noctalia waits 25 seconds
   for `org.bluez` at login on machines that have no Bluetooth.
+
+1Password:
+
+- The app lives in `/usr/lib/1Password`, because ABRoot replaces `/opt` with a link to `/var/opt` and drops what the image
+  puts there. `tmpfiles.d/1password.conf` recreates `/opt/1Password` as a link.
+- Both architectures use the latest signed tarball, because the 1Password APT repository has the desktop app for `amd64`
+  only. The pinned checksum is for the signing key.
+- `sysusers.d/1password.conf` gives the two groups fixed IDs. `custom_allowed_browsers` and the polkit owners
+  (`unix-user:1000` to `1009`) are set in the image, because the installer expects existing users.
+- `/etc/systemd/user/1password.service` starts it hidden in the tray (`Restart=always`), as for Noctalia and `fcitx5`.
+- Flatpak browsers of the Firefox family (Firefox, LibreWolf, Zen, Floorp) use `xdg-native-messaging-proxy`. Each needs
+  the D-Bus permission in `/var/lib/flatpak/overrides/` and the preference
+  `widget.use-xdg-desktop-portal.native-messaging-proxy = 2`. `tmpfiles.d` writes both; LibreWolf takes the preference
+  from `user-tmpfiles.d`, so `systemd-tmpfiles-setup.service` is enabled for users. The app writes the
+  native messaging manifest to `~/.mozilla/` itself.
+- Do not grant `org.freedesktop.Flatpak` to a browser or add `flatpak-session-helper` to `custom_allowed_browsers`: the
+  first lets the browser leave its sandbox, the second makes 1Password trust every Flatpak app that has that permission.
+  Chromium does not support the proxy, so Chromium Flatpaks do not connect to the desktop app.
 
 Shipping the image:
 

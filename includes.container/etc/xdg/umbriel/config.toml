@@ -17,7 +17,7 @@ match.namespace = "^noctalia-window-switcher$"
 blur = true
 
 [[window_rule]]
-match.app_id = "^(1Password|1password)$"
+match.app_id = "^com\\.onepassword\\.OnePassword$"
 default_floating = true
 block_capture = true
 
@@ -84,6 +84,8 @@ QT_QPA_PLATFORM = "wayland;xcb"
 QT_QPA_PLATFORMTHEME = "qt6ct"
 
 [keybinds]
+"Ctrl+Shift+Space" = { action = "spawn 1password --quick-access", repeat = false }
+
 "Mod+C" = "column-center"
 "Mod+Ctrl+H" = "column-move-left"
 "Mod+Ctrl+L" = "column-move-right"
