@@ -1,0 +1,10 @@
+vibversion: 1.1.0
+
+id: vanilla-image
+name: Vanilla Image
+
+stages:
+  - id: build
+    base: ghcr.io/vanilla-os/gnome-nvidia-modern:latest
+    labels:
+      maintainer: 8-six
