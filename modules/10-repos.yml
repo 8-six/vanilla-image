@@ -7,7 +7,11 @@ sources:
   - type: file
     url: https://pkgs.tailscale.com/stable/debian/sid.noarmor.gpg
     checksum: 3e03dacf222698c60b8e2f990b809ca1b3e104de127767864284e6c228f1fb39
+  - type: file
+    url: https://mise.jdx.dev/gpg-key.pub
+    checksum: 91c72340c5cc84ae2ba98c1070083feacf789b0a4a3d34b2416147769e475d96
 commands:
   - dpkg -i /sources/repos/nickh-archive-keyring/repos.deb
   - install -m 644 /sources/repos/sid.noarmor/repos.gpg /usr/share/keyrings/tailscale-archive-keyring.gpg
+  - install -m 644 /sources/repos/gpg-key/repos.pub /usr/share/keyrings/mise-archive-keyring.asc
   - apt-get update

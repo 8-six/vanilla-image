@@ -35,6 +35,25 @@ sources:
       - qt6-wayland
       - qt6ct
 
+  # Development
+  - packages:
+      - bat
+      - bats
+      - btop
+      - eza
+      - fd-find
+      - fzf
+      - gh
+      - git-delta
+      - just
+      - mise
+      - ripgrep
+      - shellcheck
+      - shfmt
+      - sqlite3
+      - tmux
+      - vim
+
   # Tools
   - packages:
       - docker-compose

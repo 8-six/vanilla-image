@@ -1,0 +1,4 @@
+[tools]
+dprint = "latest"
+go = "1.27"
+golangci-lint = "latest"

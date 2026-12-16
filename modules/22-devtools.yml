@@ -1,0 +1,7 @@
+name: devtools
+type: shell
+commands:
+  # Debian renames these two commands.
+  - ln -s batcat /usr/bin/bat
+  - ln -s fdfind /usr/bin/fd
+  - echo 'eval "$(mise activate bash)"' >> /etc/bash.bashrc
