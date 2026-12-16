@@ -3,4 +3,6 @@ type: shell
 commands:
   - systemctl enable greetd.service
   - systemctl --global enable noctalia.service fcitx5.service 1password.service systemd-tmpfiles-setup.service
+  # 1Password adds its own autostart entry on first run, which would start a second instance next to 1password.service.
+  - systemctl --global mask app-com.onepassword.OnePassword@autostart.service
   - printf 'auth optional pam_gnome_keyring.so\nsession optional pam_gnome_keyring.so auto_start\n' >> /etc/pam.d/greetd

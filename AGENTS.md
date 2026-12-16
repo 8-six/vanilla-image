@@ -48,6 +48,8 @@ Desktop: Umbriel replaces GNOME. Docs: `https://docs.noctalia.dev/umbriel/`.
 - Input: `fcitx5` replaces `ibus`. Umbriel sets the `us` layout with the `intl` variant. `XCOMPOSEFILE` points to
   `/etc/xdg/umbriel/XCompose`, which turns dead acute + `c` into `ç`. The user unit `/etc/systemd/user/fcitx5.service` (`Restart=always`) runs it; Umbriel sets `XMODIFIERS` and
   `QT_IM_MODULE`; never set `GTK_IM_MODULE`, because GTK uses the Wayland text-input protocol.
+- `/etc/xdg/noctalia/config.toml` sets `shell.polkit_agent = true`. GNOME Shell was the polkit agent; without one, every
+  password prompt fails, such as the 1Password unlock and SSH requests.
 - `greetd` PAM calls `pam_gnome_keyring` so the login keyring unlocks for Noctalia's Secret Service storage.
 - Noctalia runs as the user unit `/etc/systemd/user/noctalia.service` (`Restart=always`), enabled globally for
   `umbriel-session.target`. Do not put `noctalia` or `fcitx5` in `general.autostart`; two instances would run.
@@ -75,6 +77,7 @@ Desktop: Umbriel replaces GNOME. Docs: `https://docs.noctalia.dev/umbriel/`.
 - `sysusers.d/1password.conf` gives the two groups fixed IDs. `custom_allowed_browsers` and the polkit owners
   (`unix-user:1000` to `1009`) are set in the image, because the installer expects existing users.
 - `/etc/systemd/user/1password.service` starts it hidden in the tray (`Restart=always`), as for Noctalia and `fcitx5`.
+  `40-session.yml` masks the autostart entry that the app creates, because it starts a second instance.
 - Flatpak browsers of the Firefox family (Firefox, LibreWolf, Zen, Floorp) use `xdg-native-messaging-proxy`. Each needs
   the D-Bus permission in `/var/lib/flatpak/overrides/` and the preference
   `widget.use-xdg-desktop-portal.native-messaging-proxy = 2`. `tmpfiles.d` writes both; LibreWolf takes the preference
