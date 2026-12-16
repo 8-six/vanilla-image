@@ -4,9 +4,29 @@ id: vanilla-image
 name: Vanilla Image
 
 stages:
+  - id: tools
+    base: docker.io/library/golang:1.27
+    copy:
+      - srcdst:
+          go.mod: /src/go.mod
+      - srcdst:
+          cmd: /src/cmd
+    modules:
+      - name: tools-build
+        type: shell
+        commands:
+          - cd /src
+          - go vet ./...
+          - go test ./...
+          - CGO_ENABLED=0 go build -trimpath -ldflags=-s -o /out/ ./cmd/...
+
   - id: build
     base: ghcr.io/vanilla-os/gnome-nvidia-modern:latest
     addincludes: true
+    copy:
+      - from: tools
+        srcdst:
+          /out/: /usr/bin/
     labels:
       maintainer: 8-six
     args:
