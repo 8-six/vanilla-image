@@ -35,7 +35,7 @@ jobs:
           - runner: ubuntu-24.04-arm
             arch: arm64
     permissions:
-      packages: write # Allow pushing images to GHCR
+      packages: write
 
     steps:
       - uses: actions/checkout@v4
@@ -114,10 +114,10 @@ jobs:
     needs: build
     if: ${{ github.event_name != 'pull_request' }}
     permissions:
-      contents: write # Allow actions to create release
-      packages: write # Allow pushing images to GHCR
-      attestations: write # To create and write attestations
-      id-token: write # Additional permissions for the persistence of the attestations
+      contents: write
+      packages: write
+      attestations: write
+      id-token: write
 
     steps:
       - name: Generate image name
