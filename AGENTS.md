@@ -58,6 +58,8 @@ Desktop: Umbriel replaces GNOME. Docs: `https://docs.noctalia.dev/umbriel/`.
 - `greetd` PAM calls `pam_gnome_keyring` so the login keyring unlocks for Noctalia's Secret Service storage.
 - Noctalia runs as the user unit `/etc/systemd/user/noctalia.service` (`Restart=always`), enabled globally for
   `umbriel-session.target`. Do not put `noctalia` or `fcitx5` in `general.autostart`; two instances would run.
+- `shell.launch_apps_as_systemd_services` stays `true`. Without it, apps from the launcher run inside `noctalia.service`, and
+  a crash of Noctalia closes all of them.
 - TOML under `includes.container` is ordered: tables first, `[keybinds]` last, groups separated by a blank line, and
   groups and keys sorted a-z, except `window_rule` entries whose later rule overrides an earlier one (the Steam rules). Keybind groups are 1Password, Column, Column to monitor, Column to workspace, Focus, Media, Monitor focus, Noctalia, Overview, Resize, Scratchpad, Window and
   Workspace.

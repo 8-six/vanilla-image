@@ -10,6 +10,7 @@ action = "screen_off"
 timeout = 660
 
 [shell]
+launch_apps_as_systemd_services = true
 polkit_agent = true
 
 [theme.templates]
