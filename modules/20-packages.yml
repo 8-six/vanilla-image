@@ -46,6 +46,7 @@ sources:
       - gh
       - git-delta
       - just
+      - micro
       - mise
       - ripgrep
       - shellcheck

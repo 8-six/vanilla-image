@@ -44,7 +44,7 @@ Samba is installed but off, and the image shares nothing. To share a folder with
 Tailscale:
 
 1. Create the folder and describe the share in `/etc/samba/local.conf`. The image does not have this file, so updates keep
-   it. `run0 nano /etc/samba/local.conf` opens it as root:
+   it. `run0 micro /etc/samba/local.conf` opens it as root:
 
    ```ini
    [files]

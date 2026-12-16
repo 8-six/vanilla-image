@@ -60,6 +60,7 @@ stages:
           - modules/42-containers.yml
           - modules/43-samba.yml
           - modules/44-services.yml
+          - modules/45-editor.yml
           - modules/50-gtk-theme.yml
 
       - name: finish-setup

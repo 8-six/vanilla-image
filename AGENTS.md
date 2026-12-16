@@ -106,6 +106,8 @@ Containers, shell and Tailscale:
 - `/usr/lib/systemd/system-preset/00-vanilla-image.preset` has `ignore *`. The image has no `/etc/machine-id`, so systemd
   applies presets on the first boot, and without this file it enables about 50 units, such as the rootful `podman.socket`,
   `ssh` and `smbd`.
+- `micro` is the default editor: `45-editor.yml` sets the `editor` alternative, which root and SSH sessions use, and
+  `environment.d/60-editor.conf` sets `EDITOR` for the session.
 - Languages and SDKs never go in the image: they come from `mise`, from its own APT repository. `/etc/profile.d/mise.sh`
   and `/etc/fish/conf.d/mise.fish` append the shims to the `PATH` of the session; keep them last, because a Python of
   `mise` must not replace the one of the system. Interactive shells run `mise activate`. The `mise.toml` of this repository

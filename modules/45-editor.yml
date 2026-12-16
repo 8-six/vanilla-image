@@ -1,0 +1,4 @@
+name: editor
+type: shell
+commands:
+  - update-alternatives --set editor /usr/bin/micro
