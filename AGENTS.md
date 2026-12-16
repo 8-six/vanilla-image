@@ -51,12 +51,13 @@ Desktop: Umbriel replaces GNOME. Docs: `https://docs.noctalia.dev/umbriel/`.
   `/etc/xdg/umbriel/XCompose`, which turns dead acute + `c` into `ç`. The user unit `/etc/systemd/user/fcitx5.service` (`Restart=always`) runs it; Umbriel sets `XMODIFIERS` and
   `QT_IM_MODULE`; never set `GTK_IM_MODULE`, because GTK uses the Wayland text-input protocol.
 - `/etc/xdg/noctalia/config.toml` sets `shell.polkit_agent = true`. GNOME Shell was the polkit agent; without one, every
-  password prompt fails, such as the 1Password unlock and SSH requests.
+  password prompt fails, such as the 1Password unlock and SSH requests. It also enables the `lock` and `screen-off` idle
+  behaviors, which Noctalia ships disabled.
 - `greetd` PAM calls `pam_gnome_keyring` so the login keyring unlocks for Noctalia's Secret Service storage.
 - Noctalia runs as the user unit `/etc/systemd/user/noctalia.service` (`Restart=always`), enabled globally for
   `umbriel-session.target`. Do not put `noctalia` or `fcitx5` in `general.autostart`; two instances would run.
 - TOML under `includes.container` is ordered: tables first, `[keybinds]` last, groups separated by a blank line, and
-  groups and keys sorted a-z, except `window_rule` entries whose later rule overrides an earlier one (the Steam rules). Keybind groups are 1Password, Column, Column to monitor, Column to workspace, Focus, Media, Monitor focus, Noctalia, Overview, Resize, Window and
+  groups and keys sorted a-z, except `window_rule` entries whose later rule overrides an earlier one (the Steam rules). Keybind groups are 1Password, Column, Column to monitor, Column to workspace, Focus, Media, Monitor focus, Noctalia, Overview, Resize, Scratchpad, Window and
   Workspace.
 - Modules are numbered by group: `0x` apt base, `1x` repositories, `2x` packages, `3x` removals, `4x` services, `5x`
   theming. Leave gaps for new modules.
@@ -129,7 +130,8 @@ Shipping the image:
 
 - `includes.container/usr/share/abroot/abroot.json` names `8-six/vanilla-image`, so `abroot` updates from this image.
 - Workflows build `amd64` on `ubuntu-latest` and `arm64` on `ubuntu-24.04-arm`, push by digest, merge a manifest list and
-  attest it. `vib-gh-action` and the base image attestation come from `Vanilla-OS`.
+  attest it. Every push to `main` updates the `latest` tag, which `abroot` follows. A weekly
+  build without cache picks up new versions; Debian packages stay on the snapshot of `00-apt-snapshot.yml`. `vib-gh-action` and the base image attestation come from `Vanilla-OS`.
 - The `differ` workflow of `nvidia-exp-image` needs credentials of the Vanilla OS organization and does not belong here.
 
 Done means `vib build recipe.yml` succeeds, `just build` succeeds when the change touches the image, and

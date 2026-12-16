@@ -131,6 +131,7 @@ QT_QPA_PLATFORMTHEME = "qt6ct"
 "Alt+Shift+S" = "spawn noctalia msg screenshot-region"
 "Alt+Shift+Tab" = "spawn noctalia msg window-switcher hold reverse"
 "Alt+Tab" = "spawn noctalia msg window-switcher hold"
+"Mod+Alt+L" = { action = "spawn noctalia msg session lock", repeat = false }
 "Mod+Comma" = "spawn noctalia msg settings-toggle"
 "Mod+Ctrl+A" = "spawn noctalia msg annotate"
 "Mod+S" = "spawn noctalia msg panel-toggle control-center"
@@ -143,6 +144,8 @@ QT_QPA_PLATFORMTHEME = "qt6ct"
 "Mod+Minus" = "window-modify-primary-extent -0.1"
 "Mod+Shift+Equal" = "window-modify-secondary-extent +0.1"
 "Mod+Shift+Minus" = "window-modify-secondary-extent -0.1"
+
+"Mod+Alt+Space" = "scratchpad-toggle"
 
 "Mod+Ctrl+Down" = "window-move-down"
 "Mod+Ctrl+J" = "window-move-down"

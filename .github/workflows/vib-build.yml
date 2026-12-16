@@ -6,6 +6,8 @@ on:
       - "main"
     tags:
       - "*"
+  schedule:
+    - cron: "0 6 * * 1"
   workflow_dispatch:
   pull_request:
 
@@ -18,7 +20,6 @@ jobs:
 
     steps:
       - name: Verify Base Image Integrity
-        if: ${{ github.ref_type == 'tag' }}
         run: gh attestation verify oci://ghcr.io/vanilla-os/gnome-nvidia-modern:latest --owner Vanilla-OS
         env:
           GH_TOKEN: ${{ github.token }}
@@ -85,6 +86,8 @@ jobs:
           file: Containerfile
           tags: ${{ env.IMAGE_URL }}
           labels: ${{ steps.meta.outputs.labels }}
+          # A cached layer would keep old versions of 1Password, Tailscale and Noctalia.
+          no-cache: ${{ github.event_name == 'schedule' }}
           cache-from: type=gha
           cache-to: type=gha,mode=max
           platforms: linux/${{ matrix.arch }}
@@ -133,16 +136,6 @@ jobs:
           pattern: digests-*
           merge-multiple: true
 
-      - name: Extra image tag branch
-        if: ${{ github.ref_type != 'tag' }}
-        run: |
-          echo "EXTRA_TAG=ref,event=branch" >> "$GITHUB_ENV"
-
-      - name: Extra image tag release
-        if: ${{ github.ref_type == 'tag' }}
-        run: |
-          echo "EXTRA_TAG=raw,latest" >> "$GITHUB_ENV"
-
       - name: Docker meta
         id: meta
         uses: docker/metadata-action@v5
@@ -153,7 +146,8 @@ jobs:
             type=semver,pattern={{major}}.{{minor}}
             type=semver,pattern={{raw}}
             type=semver,pattern=v{{major}}
-            type=${{ env.EXTRA_TAG }}
+            type=ref,event=branch
+            type=raw,value=latest,enable=${{ github.ref == 'refs/heads/main' || github.ref_type == 'tag' }}
 
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@v3
