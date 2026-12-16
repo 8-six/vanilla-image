@@ -1,0 +1,5 @@
+name: samba
+type: shell
+commands:
+  # Installing the package enables it. Each machine decides whether to share files.
+  - systemctl disable smbd.service

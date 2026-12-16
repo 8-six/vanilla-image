@@ -93,6 +93,8 @@ Containers, shell and Tailscale:
   asks for the password and needs no socket.
 - `tailscale` comes from `https://pkgs.tailscale.com/stable/debian`, suite `sid`. Its source and the Noctalia one are in
   `includes.container`; `10-repos.yml` installs both keys before the only `apt-get update`.
+- `samba` is installed but off: `43-samba.yml` disables `smbd`, which the package enables. `smb.conf` only accepts loopback
+  and Tailscale addresses and includes `/etc/samba/local.conf`. Shares and user names go in that file, never in the image.
 - `/usr/lib/systemd/system-preset/00-vanilla-image.preset` has `ignore *`. The image has no `/etc/machine-id`, so systemd
   applies presets on the first boot, and without this file it enables about 50 units, such as the rootful `podman.socket`,
   `ssh` and `smbd`.

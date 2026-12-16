@@ -40,6 +40,7 @@ sources:
       - docker-compose
       - fish
       - podman-docker
+      - samba
       - tailscale
       - ufw
       - xdg-native-messaging-proxy

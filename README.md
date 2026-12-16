@@ -40,6 +40,38 @@ Add a `go.sum` section in the same way to pin the checksums, and `go.env` for bu
 
 `ufw` blocks incoming connections. Tailscale is installed; connect with `run0 tailscale up`.
 
+## File sharing
+
+Samba is installed but off, and the image shares nothing. To share a folder with your phone or another computer over
+Tailscale:
+
+1. Create the folder and describe the share in `/etc/samba/local.conf`. The image does not have this file, so updates keep
+   it. `run0 nano /etc/samba/local.conf` opens it as root:
+
+   ```ini
+   [files]
+   path = /home/YOUR_USER/Shared
+   read only = no
+   valid users = YOUR_USER
+   ```
+
+2. Set a Samba password, which is separate from the login password, and start the service:
+
+   ```bash
+   mkdir -p ~/Shared
+   run0 smbpasswd -a "$USER"
+   run0 systemctl enable --now smbd
+   ```
+
+3. On the other device, connect to Tailscale and open `smb://TAILSCALE_IP/files` with that user and password.
+   `tailscale ip -4` prints the address.
+
+After a change to `local.conf`, check it with `testparm` and run `run0 systemctl restart smbd`. To turn sharing off, run
+`run0 systemctl disable --now smbd`.
+
+Samba only accepts connections from this computer and from Tailscale addresses. Share a folder instead of the whole home,
+which has SSH keys and browser profiles.
+
 ## Build
 
 ```bash
