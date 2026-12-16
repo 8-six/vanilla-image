@@ -1,0 +1,8 @@
+name: tools
+type: apt
+sources:
+  - packages:
+      - docker-compose
+      - fish
+      - podman-docker
+      - tailscale

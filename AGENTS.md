@@ -79,6 +79,17 @@ Memory, games and network:
 - `ufw` blocks incoming connections. `41-firewall.yml` allows forwarding and DNS on `podman+`, because rootful containers
   have no network without it. `rpcbind` is masked; only NFSv3 needs it.
 
+Containers, shell and Tailscale:
+
+- `docker` is `podman-docker`, rootless by default: `DOCKER_HOST` points to the Podman socket of the user. `environment.d`
+  sets it for the session and `/etc/fish/conf.d/docker-host.fish` for `fish` over SSH.
+- `42-containers.yml` disables the rootful `podman.socket`, because the `podman` upgrade enables it. Never add a group, a
+  wider mode or a polkit rule for it, because access to that socket equals root. The image has no `sudo`; `run0 docker`
+  asks for the password and needs no socket.
+- `tailscale` comes from `https://pkgs.tailscale.com/stable/debian`, suite `sid`. `11-tailscale-repo.yml` writes the
+  source after the key, because `apt-get update` fails on a source without its key.
+- `adb` and `fastboot` need no udev package: `70-uaccess.rules` of systemd covers them.
+
 1Password:
 
 - The app lives in `/usr/lib/1Password`, because ABRoot replaces `/opt` with a link to `/var/opt` and drops what the image

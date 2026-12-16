@@ -1,0 +1,10 @@
+name: tailscale-repo
+type: shell
+sources:
+  - type: file
+    url: https://pkgs.tailscale.com/stable/debian/sid.noarmor.gpg
+    checksum: 3e03dacf222698c60b8e2f990b809ca1b3e104de127767864284e6c228f1fb39
+commands:
+  - install -m 644 /sources/tailscale-repo/sid.noarmor/tailscale-repo.gpg /usr/share/keyrings/tailscale-archive-keyring.gpg
+  - echo 'deb [signed-by=/usr/share/keyrings/tailscale-archive-keyring.gpg] https://pkgs.tailscale.com/stable/debian sid main' > /etc/apt/sources.list.d/tailscale.list
+  - apt-get update

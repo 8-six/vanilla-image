@@ -1,0 +1,6 @@
+name: containers
+type: shell
+commands:
+  # Upgrading the podman package enables the rootful socket.
+  - systemctl disable podman.socket
+  - systemctl --global enable podman.socket
