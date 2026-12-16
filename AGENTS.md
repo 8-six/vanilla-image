@@ -32,7 +32,7 @@ Desktop: Umbriel replaces GNOME. Docs: `https://docs.noctalia.dev/umbriel/`.
 - Debian packages come from the NickH APT repository `https://pkg.noctalia.dev/deb/`, suite `unstable/` because the base
   is Debian sid. The keyring `.deb` has a SHA-256 `checksum`; the `.sources` file lives in `includes.container`.
 - The installed set is `umbriel`, `xdg-desktop-portal-umbriel`, `noctalia` (shell and launcher), `noctalia-greeter`
-  (greetd greeter) and `kitty` (terminal of the default keybinds). Noctalia needs `libjxl0.13`, so `10-apt-snapshot.yml`
+  (greetd greeter) and `kitty` (terminal of the default keybinds). Noctalia needs `libjxl0.13`, so `00-apt-snapshot.yml`
   moves `/etc/apt/sources.list.d/vanilla-base.sources` to a newer `repo3.vanillaos.org` snapshot. Drop that module once
   `gnome-nvidia-modern` is built on a snapshot that has `libjxl0.13`.
 - Install the new packages first, then purge GNOME (`gdm3`, `gnome-shell*`, `gnome-session`, `mutter`,
@@ -67,6 +67,15 @@ Desktop: Umbriel replaces GNOME. Docs: `https://docs.noctalia.dev/umbriel/`.
 - The scripts in `includes.container/usr/share/org.vanillaos.FirstSetup/` replace packaged ones that call GNOME.
 - `bluetooth.service.d/10-no-adapter.conf` lets `bluetoothd` run without an adapter. Without it, Noctalia waits 25 seconds
   for `org.bluez` at login on machines that have no Bluetooth.
+
+Memory and games:
+
+- `/etc/default/zramswap` makes the zram swap as large as the RAM, with `zstd`; `sysctl.d/70-zram.conf` tunes swapping for
+  it.
+- `30-remove-gnome.yml` marks `systemd-oomd` as manual, because `autoremove` drops it with GNOME. Do not install it after
+  `00-apt-snapshot.yml`: the newer snapshot upgrades systemd to a release candidate.
+- `modules-load.d/ntsync.conf` loads `ntsync` for Wine and Proton.
+- `udev/rules.d/61-writeback-limits.rules` limits unwritten data for hard disks and USB drives.
 
 1Password:
 
