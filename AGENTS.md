@@ -92,8 +92,11 @@ Containers, shell and Tailscale:
   source after the key, because `apt-get update` fails on a source without its key.
 - `adb` and `fastboot` need no udev package: `70-uaccess.rules` of systemd covers them.
 
-Go scripts:
+Go:
 
+- A change is done when `golangci-lint fmt --diff`, `golangci-lint run`, `go fix -diff ./...`, `go mod tidy -diff` and
+  `go test -race -shuffle=on ./...` are clean. `.golangci.yml` comes from `8-six/pig-crush`, as does the Go style: one
+  topic per file, an `x_test.go` beside it and tests named `TestType_Behavior`.
 - `cmd/gorun` runs a Go file as a script. It replaces `erning/gorun`, which can run a stale build or the build of another
   script, because it keys its cache by path and date. Keep the key based on the content.
 - `gorun` uses the `go` command from `PATH`; the image has no Go. Its cache is `~/.cache/gorun`, and it removes builds that
