@@ -1,0 +1,45 @@
+name: packages
+type: apt
+sources:
+  # Desktop
+  - packages:
+      - kitty
+      - noctalia
+      - noctalia-greeter
+      - umbriel
+      - xdg-desktop-portal-umbriel
+      - xdg-terminal-exec
+      - xwayland
+
+  # Noctalia
+  - packages:
+      - bluez
+      - ddcutil
+      - geoclue-2.0
+      - gnome-keyring
+      - libsecret-tools
+      - sound-theme-freedesktop
+      - upower
+      - wl-clipboard
+
+  # Input method
+  - packages:
+      - fcitx5
+      - fcitx5-config-qt
+      - fcitx5-frontend-gtk3
+      - fcitx5-frontend-gtk4
+      - fcitx5-frontend-qt6
+
+  # Qt
+  - packages:
+      - qt6-wayland
+      - qt6ct
+
+  # Tools
+  - packages:
+      - docker-compose
+      - fish
+      - podman-docker
+      - tailscale
+      - ufw
+      - xdg-native-messaging-proxy

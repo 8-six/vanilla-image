@@ -6,7 +6,6 @@ After=umbriel.service
 
 [Service]
 Type=simple
-Environment=XCOMPOSEFILE=/etc/xdg/umbriel/XCompose
 ExecStart=/usr/bin/fcitx5
 Restart=always
 RestartSec=1

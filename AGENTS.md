@@ -38,7 +38,8 @@ Desktop: Umbriel replaces GNOME. Docs: `https://docs.noctalia.dev/umbriel/`.
   moves `/etc/apt/sources.list.d/vanilla-base.sources` to a newer `repo3.vanillaos.org` snapshot. Drop that module once
   `gnome-nvidia-modern` is built on a snapshot that has `libjxl0.13`.
 - Install the new packages first, then purge GNOME (`gdm3`, `gnome-shell*`, `gnome-session`, `mutter`,
-  `gnome-control-center`, `xdg-desktop-portal-gnome`); the reverse order makes apt pull in Cinnamon.
+  `gnome-control-center`, `xdg-desktop-portal-gnome`); the reverse order makes apt pull in Cinnamon. `ptyxis` is purged too,
+  so `20-packages.yml` lists `xdg-terminal-exec` and a schema override points the Nautilus terminal entry to `kitty`.
 - Portals: the session sets `XDG_CURRENT_DESKTOP=Umbriel`, so `umbriel-portals.conf` applies. The copy in
   `includes.container/etc/xdg-desktop-portal/` overrides the packaged one and adds the `Secret` backend. Keep
   `xdg-desktop-portal-gtk` as the fallback and never reinstall `xdg-desktop-portal-gnome`.
@@ -53,6 +54,7 @@ Desktop: Umbriel replaces GNOME. Docs: `https://docs.noctalia.dev/umbriel/`.
 - `/etc/xdg/noctalia/config.toml` sets `shell.polkit_agent = true`. GNOME Shell was the polkit agent; without one, every
   password prompt fails, such as the 1Password unlock and SSH requests. It also enables the `lock` and `screen-off` idle
   behaviors, which Noctalia ships disabled.
+- `/etc/xdg/qt6ct/qt6ct.conf` selects the colors that Noctalia generates. `qt6ct` copies it for users without a config.
 - `greetd` PAM calls `pam_gnome_keyring` so the login keyring unlocks for Noctalia's Secret Service storage.
 - Noctalia runs as the user unit `/etc/systemd/user/noctalia.service` (`Restart=always`), enabled globally for
   `umbriel-session.target`. Do not put `noctalia` or `fcitx5` in `general.autostart`; two instances would run.
@@ -89,8 +91,8 @@ Containers, shell and Tailscale:
 - `42-containers.yml` disables the rootful `podman.socket`, because the `podman` upgrade enables it. Never add a group, a
   wider mode or a polkit rule for it, because access to that socket equals root. The image has no `sudo`; `run0 docker`
   asks for the password and needs no socket.
-- `tailscale` comes from `https://pkgs.tailscale.com/stable/debian`, suite `sid`. `11-tailscale-repo.yml` writes the
-  source after the key, because `apt-get update` fails on a source without its key.
+- `tailscale` comes from `https://pkgs.tailscale.com/stable/debian`, suite `sid`. Its source and the Noctalia one are in
+  `includes.container`; `10-repos.yml` installs both keys before the only `apt-get update`.
 - `/usr/lib/systemd/system-preset/00-vanilla-image.preset` has `ignore *`. The image has no `/etc/machine-id`, so systemd
   applies presets on the first boot, and without this file it enables about 50 units, such as the rootful `podman.socket`,
   `ssh` and `smbd`.
@@ -141,7 +143,7 @@ Done means `vib build recipe.yml` succeeds, `just build` succeeds when the chang
 
 dprint formats both. Add by hand the blank lines it keeps but never inserts: between top-level YAML keys, between jobs
 and between steps, and between TOML tables and groups of related keys. `go.mod` and `go.sum` change only through `go`
-commands, and CI runs `go mod tidy -diff`.
+commands.
 
 ## Shell scripts
 
@@ -154,4 +156,4 @@ Every `.sh` file has:
 - Errors on stderr that say what failed and what to do.
 - A bats test for every behavior change, written first.
 
-CI runs shellcheck, `shfmt -d -i 4` and bats.
+CI does not check scripts: run shellcheck, `shfmt -d -i 4` and bats locally.

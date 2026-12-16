@@ -1,5 +1,0 @@
-name: native-messaging-proxy
-type: apt
-sources:
-  - packages:
-      - xdg-native-messaging-proxy

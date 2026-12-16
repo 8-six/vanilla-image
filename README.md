@@ -32,9 +32,16 @@ func main() { println(quote.Go()) }
 
 Add a `go.sum` section in the same way to pin the checksums, and `go.env` for build variables such as `CGO_ENABLED=1`.
 
+## Containers
+
+`docker` and `docker compose` use rootless Podman. For a container that needs root, use `run0 docker`.
+
+## Network
+
+`ufw` blocks incoming connections. Tailscale is installed; connect with `run0 tailscale up`.
+
 ## Build
 
 ```bash
-vib build recipe.yml
-podman image build -t vanilla-image .
+just build
 ```

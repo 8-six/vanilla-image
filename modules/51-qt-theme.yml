@@ -1,6 +1,0 @@
-name: qt-theme
-type: apt
-sources:
-  - packages:
-      - qt6ct
-      - qt6-wayland

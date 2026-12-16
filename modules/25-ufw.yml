@@ -1,5 +1,0 @@
-name: ufw
-type: apt
-sources:
-  - packages:
-      - ufw

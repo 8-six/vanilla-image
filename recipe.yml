@@ -50,21 +50,14 @@ stages:
         type: includes
         includes:
           - modules/00-apt-snapshot.yml
-          - modules/10-umbriel-repo.yml
-          - modules/11-tailscale-repo.yml
-          - modules/20-umbriel.yml
-          - modules/21-noctalia.yml
-          - modules/22-fcitx5.yml
-          - modules/23-native-messaging-proxy.yml
-          - modules/24-1password.yml
-          - modules/25-ufw.yml
-          - modules/26-tools.yml
+          - modules/10-repos.yml
+          - modules/20-packages.yml
+          - modules/21-1password.yml
           - modules/30-remove-gnome.yml
           - modules/40-session.yml
           - modules/41-firewall.yml
           - modules/42-containers.yml
           - modules/50-gtk-theme.yml
-          - modules/51-qt-theme.yml
 
       - name: finish-setup
         type: shell
