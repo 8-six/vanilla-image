@@ -90,6 +90,9 @@ Containers, shell and Tailscale:
   asks for the password and needs no socket.
 - `tailscale` comes from `https://pkgs.tailscale.com/stable/debian`, suite `sid`. `11-tailscale-repo.yml` writes the
   source after the key, because `apt-get update` fails on a source without its key.
+- `/usr/lib/systemd/system-preset/00-vanilla-image.preset` has `ignore *`. The image has no `/etc/machine-id`, so systemd
+  applies presets on the first boot, and without this file it enables about 50 units, such as the rootful `podman.socket`,
+  `ssh` and `smbd`.
 - `adb` and `fastboot` need no udev package: `70-uaccess.rules` of systemd covers them.
 
 Go:
