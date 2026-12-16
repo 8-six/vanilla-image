@@ -1,3 +1,2 @@
-# A machine without /etc/machine-id applies presets on its first boot. The Debian default enables every unit, which
-# would start the rootful podman.socket, ssh and smbd. Keep what the image enables.
+# On the first boot, the Debian default would enable every unit, such as ssh and the rootful podman.socket.
 ignore *

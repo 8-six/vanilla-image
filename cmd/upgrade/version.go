@@ -6,7 +6,6 @@ import (
 	"strings"
 )
 
-// parseVersion reads v1.2.3 or 1.2.3. It rejects pre-releases and every other tag.
 func parseVersion(s string) ([]int, bool) {
 	var version []int
 
@@ -22,7 +21,6 @@ func parseVersion(s string) ([]int, bool) {
 	return version, true
 }
 
-// newest returns the highest tag above current, or current.
 func newest(current string, tags []string) string {
 	best := current
 

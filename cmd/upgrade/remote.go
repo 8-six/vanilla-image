@@ -16,7 +16,6 @@ const requestTimeout = 2 * time.Minute
 
 var errStatus = errors.New("unexpected HTTP status")
 
-// remote is what the checks need from the network, so that tests can replace it.
 type remote struct {
 	get  func(ctx context.Context, url string) ([]byte, error)
 	tags func(ctx context.Context, repo string) ([]string, error)

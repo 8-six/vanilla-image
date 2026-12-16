@@ -71,7 +71,6 @@ func run(ctx context.Context, r remote, in io.Reader, out io.Writer) error {
 	return nil
 }
 
-// confirm treats everything except y and yes as a no, including the end of the input.
 func confirm(answers *bufio.Scanner, out io.Writer, u update) bool {
 	_, _ = fmt.Fprintf(out, "%s: %s -> %s\n", u.name, u.from, u.to)
 

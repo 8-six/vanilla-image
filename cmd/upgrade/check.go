@@ -72,7 +72,6 @@ func checkSnapshot(ctx context.Context, r remote, text string) ([]update, error)
 		return nil, fmt.Errorf("read %s: %w", snapshotURL, errNotFound)
 	}
 
-	// The names are timestamps, so the greatest one is the newest.
 	latest := slices.Max(snapshots)
 	if latest <= pin[1] {
 		return nil, nil
@@ -85,7 +84,6 @@ func checkSnapshot(ctx context.Context, r remote, text string) ([]update, error)
 	}}, nil
 }
 
-// checkSources covers the sources of the modules that have a checksum.
 func checkSources(ctx context.Context, r remote, text string) ([]update, error) {
 	var (
 		updates []update

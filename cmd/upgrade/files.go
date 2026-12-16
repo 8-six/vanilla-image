@@ -12,10 +12,8 @@ import (
 
 var errNoChange = errors.New("the version to replace is in no file")
 
-// files maps each path that can hold a pinned version to its content.
 type files map[string]string
 
-// update replaces old with new in every file that has it.
 type update struct {
 	name, from, to, note string
 	edits                []edit
@@ -51,7 +49,6 @@ func loadFiles() (files, error) {
 	return loaded, nil
 }
 
-// text joins the files in a stable order, for searches that do not care about the path.
 func (f files) text() string {
 	contents := make([]string, 0, len(f))
 	for _, path := range slices.Sorted(maps.Keys(f)) {

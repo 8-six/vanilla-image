@@ -10,7 +10,6 @@ import (
 
 const themeURL = "https://github.com/o/theme/releases/download/v1.0/theme.tar.xz"
 
-// fakeRemote serves fixed pages and the same tags for every repository.
 func fakeRemote(pages map[string]string, tags ...string) remote {
 	return remote{
 		get: func(_ context.Context, url string) ([]byte, error) {

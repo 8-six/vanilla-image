@@ -35,7 +35,6 @@ func checksum(content string) string {
 	return hex.EncodeToString(sum[:])
 }
 
-// setup creates a repository where everything has an update and moves the test to it.
 func setup(t *testing.T) remote {
 	t.Helper()
 	t.Chdir(t.TempDir())
