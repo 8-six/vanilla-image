@@ -1,0 +1,14 @@
+#!/usr/bin/env bash
+# 20-desktop
+#
+# Saves a disk warning of smartd for disk-alert.path.
+#
+# Usage: smartd runs it with SMARTD_MESSAGE set
+set -euo pipefail
+IFS=$'\n\t'
+
+main() {
+    printf '%s\n' "${SMARTD_MESSAGE}" >>/run/disk-alert
+}
+
+main "$@"

@@ -13,6 +13,7 @@ It replaces GNOME with the [Umbriel](https://docs.noctalia.dev/umbriel/) composi
   current directory, and `mise install` installs what its `mise.toml` lists. Open a new terminal after the first install.
 - **Editors and AI tools** go in the home, where they update themselves: [Zed](https://zed.dev/docs/linux),
   [Claude Code](https://code.claude.com/docs/en/setup) and [OpenCode](https://opencode.ai/docs/).
+- **Disks**: a notification warns when a disk reports problems. `run0 smartctl -a /dev/sda` shows the details.
 - **Network**: `ufw` blocks incoming connections. Tailscale is installed; connect with `run0 tailscale up`.
 
 ## Go scripts

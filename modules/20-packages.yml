@@ -60,6 +60,7 @@ sources:
       - fish
       - podman-docker
       - samba
+      - smartmontools
       - tailscale
       - ufw
       - xdg-native-messaging-proxy

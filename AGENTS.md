@@ -83,6 +83,12 @@ Memory, games and network:
   `00-apt-snapshot.yml`: the newer snapshot upgrades systemd to a release candidate.
 - `modules-load.d/ntsync.conf` loads `ntsync` for Wine and Proton.
 - `udev/rules.d/61-writeback-limits.rules` limits unwritten data for hard disks and USB drives.
+- `udev/rules.d/60-io-scheduler.rules` selects `bfq` for hard disks only.
+- `environment.d/60-nvidia-shader-cache.conf` raises the shader cache to 12 GB. Set it for the whole session, never for one
+  app: an app with the default size shrinks the shared cache.
+- `smartmontools` watches the disks. Its hook `20-desktop` writes `/run/disk-alert`, and the user unit `disk-alert.path` shows
+  it, because `smartd` often warns before the login. `smartd` keeps no state, so a warning comes back on every boot.
+- Services get 15 seconds to stop and the journal 500 MB, from drop-ins in `/usr/lib/systemd/`.
 - `ufw` blocks incoming connections. `41-firewall.yml` allows forwarding and DNS on `podman+`, because rootful containers
   have no network without it. `rpcbind` is masked; only NFSv3 needs it.
 

@@ -1,0 +1,5 @@
+name: services
+type: shell
+commands:
+  - systemctl disable cups-browsed.service
+  - systemctl --global enable disk-alert.path
