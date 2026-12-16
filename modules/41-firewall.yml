@@ -1,0 +1,9 @@
+name: firewall
+type: shell
+commands:
+  # ufw would otherwise block DNS and outgoing traffic of rootful Podman containers.
+  - ufw route allow in on podman+
+  - ufw allow in on podman+ to any port 53
+  - sed -i 's/^ENABLED=no/ENABLED=yes/' /etc/ufw/ufw.conf
+  - systemctl enable ufw.service
+  - systemctl mask rpcbind.service rpcbind.socket

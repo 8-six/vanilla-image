@@ -68,7 +68,7 @@ Desktop: Umbriel replaces GNOME. Docs: `https://docs.noctalia.dev/umbriel/`.
 - `bluetooth.service.d/10-no-adapter.conf` lets `bluetoothd` run without an adapter. Without it, Noctalia waits 25 seconds
   for `org.bluez` at login on machines that have no Bluetooth.
 
-Memory and games:
+Memory, games and network:
 
 - `/etc/default/zramswap` makes the zram swap as large as the RAM, with `zstd`; `sysctl.d/70-zram.conf` tunes swapping for
   it.
@@ -76,6 +76,8 @@ Memory and games:
   `00-apt-snapshot.yml`: the newer snapshot upgrades systemd to a release candidate.
 - `modules-load.d/ntsync.conf` loads `ntsync` for Wine and Proton.
 - `udev/rules.d/61-writeback-limits.rules` limits unwritten data for hard disks and USB drives.
+- `ufw` blocks incoming connections. `41-firewall.yml` allows forwarding and DNS on `podman+`, because rootful containers
+  have no network without it. `rpcbind` is masked; only NFSv3 needs it.
 
 1Password:
 
