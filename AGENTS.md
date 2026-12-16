@@ -8,8 +8,8 @@ import a whole recipe, so reuse comes from that base image and from remote modul
 
 Layout, created only when needed:
 
-- `cmd/`: one Go program per directory, with its tests next to it. The `tools` stage of `recipe.yml` vets, tests and builds
-  them, and the image gets only the binaries, in `/usr/bin/`.
+- `cmd/`: one Go program per directory, with its tests next to it. The `tools` stage of `recipe.yml` vets and tests all
+  of them, and builds only those that belong in the image, such as `gorun`, to `/usr/bin/`.
 - `modules/`: one module per YAML file, named `NN-purpose.yml`.
 - `includes.container/`: a filesystem tree copied to `/` of the image when the stage sets `addincludes: true`.
 - `plugins/`: Vib plugins (`apt`, `go`, `meson` and others), git-ignored; `just build` downloads them, shared ones live in
@@ -140,6 +140,8 @@ Shipping the image:
 - Workflows build `amd64` on `ubuntu-latest` and `arm64` on `ubuntu-24.04-arm`, push by digest, merge a manifest list and
   attest it. Every push to `main` updates the `latest` tag, which `abroot` follows. A weekly
   build without cache picks up new versions; Debian packages stay on the snapshot of `00-apt-snapshot.yml`. `vib-gh-action` and the base image attestation come from `Vanilla-OS`.
+- `just upgrade` runs `cmd/upgrade`, which asks before it updates each pinned version: Debian snapshot, module sources and
+  their checksums, Vib, Go image, GitHub Actions and dprint plugins. A new kind of pin needs a check in `check.go`.
 - The `differ` workflow of `nvidia-exp-image` needs credentials of the Vanilla OS organization and does not belong here.
 
 Done means `vib build recipe.yml` succeeds, `just build` succeeds when the change touches the image, and

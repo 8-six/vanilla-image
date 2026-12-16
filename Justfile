@@ -15,6 +15,10 @@ build: _install-vib _install-plugins
     vib build recipe.yml
     {{ require('podman') }} image build -t {{ quote(image) }} .
 
+# Look for newer versions of what the repository pins and ask before each change
+upgrade:
+    {{ require('go') }} run ./cmd/upgrade
+
 _install-vib:
     if command -v vib > /dev/null; then
         exit 0

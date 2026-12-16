@@ -70,6 +70,11 @@ linters:
       - path: _test\.go
         linters: [dupl, funlen, goconst, maintidx]
 
+      # upgrade edits files of this repository, at paths that it lists itself.
+      - path: cmd/upgrade/
+        linters: [gosec]
+        text: ^(G204|G304|G306)
+
       # gorun runs the file and the go command that the caller names, and its test scripts are executable.
       - path: cmd/gorun/
         linters: [gosec]

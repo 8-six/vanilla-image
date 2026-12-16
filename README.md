@@ -74,3 +74,6 @@ which has SSH keys and browser profiles.
 ```bash
 just build
 ```
+
+To update the pinned versions, run `just upgrade`. It needs Go, shows each update of the modules, the recipe, the
+workflows and dprint, and asks before it changes a file.
