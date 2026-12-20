@@ -1,0 +1,16 @@
+# The config is in includes.container: /etc/samba/smb.conf, /etc/samba/local.conf and tmpfiles.d/samba.conf.
+# smbd stays disabled until the user enables it. nmbd does not start, because smb.conf sets disable netbios.
+name: samba
+type: shell
+
+modules:
+  - name: samba-packages
+    type: apt
+    sources:
+      - packages:
+          - cifs-utils
+          - samba
+
+# ufw denies incoming traffic by default. smb.conf only allows Tailscale addresses.
+commands:
+  - ufw allow in on tailscale0 to any port 445 proto tcp comment 'Samba over Tailscale'

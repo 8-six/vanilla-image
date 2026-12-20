@@ -1,0 +1,6 @@
+#!/bin/sh
+# Unmask before quitting: the user manager outlives logout (UserStopDelaySec),
+# so the next login would otherwise start without umbriel-session.target.
+vanilla-first-setup --force-configure-mode
+systemctl --user --runtime unmask umbriel-session.target
+exec umbriel msg session-quit skip-confirmation

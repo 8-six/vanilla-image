@@ -1,0 +1,16 @@
+name: smartmontools
+type: shell
+
+modules:
+  - name: smartmontools-packages
+    type: apt
+    sources:
+      - packages:
+          - smartmontools
+
+# smartd writes warnings to /run/disk-alert, and disk-alert.path shows them as a notification.
+commands:
+  # The image has no mail command, so the packaged 10mail script fails on each warning.
+  - rm /etc/smartmontools/run.d/10mail
+  - systemctl enable smartmontools.service
+  - systemctl --global enable disk-alert.path

@@ -1,0 +1,12 @@
+#!/bin/sh
+set -eu
+layout=${1:?usage: live-keyboard <layout[+variant]> [variant]}
+variant=${2:-}
+
+case $layout in
+*+*) variant=${layout#*+} layout=${layout%%+*} ;;
+esac
+
+umbriel config set input.keyboard.variant '""'
+umbriel config set input.keyboard.layout "\"$layout\""
+umbriel config set input.keyboard.variant "\"$variant\""

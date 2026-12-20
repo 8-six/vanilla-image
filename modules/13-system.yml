@@ -1,0 +1,20 @@
+name: system
+type: shell
+
+modules:
+  - name: system-packages
+    type: apt
+    sources:
+      - packages:
+          - fish
+          - nvidia-vaapi-driver
+
+      # Diagnostics: VA-API, Vulkan, GPU usage and temperatures.
+      - packages:
+          - lm-sensors
+          - nvtop
+          - vainfo
+          - vulkan-tools
+
+commands:
+  - systemctl disable cups-browsed.service

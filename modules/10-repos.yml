@@ -1,0 +1,18 @@
+name: repos
+type: shell
+
+sources:
+  - type: file
+    url: https://pkg.noctalia.dev/deb/nickh-archive-keyring.deb
+    checksum: 2f58e934a5983b41dbd0d9e30fbf246f7eaef1d0c02132cf1d6f69cb87c1074f
+
+commands:
+  # Noctalia packages need libjxl0.13, which the 20261109 snapshot lacks.
+  - sed -i 's#repo3.vanillaos.org/20261109T022520Z#repo3.vanillaos.org/20261215T082954Z#' /etc/apt/sources.list.d/vanilla-base.sources
+  - dpkg -i /sources/repos/nickh-archive-keyring/repos.deb
+  - apt-get update
+  # ABRoot boots the newest /boot/vmlinuz-*. Without the hold, full-upgrade adds a second kernel
+  # without /boot/vmlinuz, and update-initramfs -u then updates the initramfs of that kernel.
+  - apt-mark hold linux-image-amd64 linux-headers-amd64
+  # The base packages come from the older snapshot. full-upgrade also takes the packages that need new dependencies.
+  - apt-get full-upgrade -y -o Dpkg::Options::=--force-confdef -o Dpkg::Options::=--force-confold

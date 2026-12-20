@@ -1,0 +1,72 @@
+vibversion: 1.1.0
+
+id: vanilla-image
+name: Vanilla Image
+
+stages:
+  - id: tools
+    base: docker.io/library/golang:1.27
+    copy:
+      - srcdst:
+          cmd: /src/cmd
+
+    modules:
+      - name: tools-build
+        type: shell
+        commands:
+          - cd /src/cmd
+          - go vet ./...
+          - go test -race -shuffle=on ./...
+          - CGO_ENABLED=0 go build -trimpath -ldflags=-s -o /out/ ./gorun
+
+  - id: build
+    base: ghcr.io/vanilla-os/gnome-nvidia-modern:latest
+    addincludes: true
+
+    args:
+      DEBIAN_FRONTEND: noninteractive
+
+    cleanup:
+      - /var/cache/apt/pkgcache.bin
+      - /var/cache/apt/srcpkgcache.bin
+      - /var/cache/debconf
+      - /var/cache/fontconfig
+      - /var/cache/ldconfig
+      - /var/cache/man
+      - /var/log/*
+
+    copy:
+      - from: tools
+        srcdst:
+          /out/: /usr/bin/
+
+    modules:
+      - name: init-setup
+        type: shell
+        commands:
+          - lpkg --unlock
+
+      # The number gives the group of a module, as in rules.d:
+      # 10-19 system, 20-29 network and firewall, 30-39 hardware and storage, 40-49 apps, 50-59 games.
+      - name: modules
+        type: includes
+        includes:
+          - modules/10-repos.yml
+          - modules/11-noctalia.yml
+          - modules/12-remove-gnome.yml
+          - modules/13-system.yml
+          - modules/20-ufw.yml
+          - modules/21-tailscale.yml
+          - modules/22-samba.yml
+          - modules/30-smartmontools.yml
+          - modules/31-udiskie.yml
+          - modules/40-1password.yml
+          - modules/50-gamemode.yml
+
+      - name: finish-setup
+        type: shell
+        commands:
+          # With ufw on, "ufw allow" in a module applies the rule to iptables and fails in the build.
+          - sed -i 's/^ENABLED=no/ENABLED=yes/' /etc/ufw/ufw.conf
+          - apt-get clean
+          - lpkg --lock

@@ -1,0 +1,14 @@
+[Unit]
+Description=Fcitx5 Input Method
+PartOf=graphical-session.target
+Before=graphical-session.target
+After=umbriel.service
+
+[Service]
+Type=simple
+ExecStart=/usr/bin/fcitx5
+Restart=always
+RestartSec=1
+
+[Install]
+WantedBy=umbriel-session.target

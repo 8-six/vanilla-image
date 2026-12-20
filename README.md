@@ -1,0 +1,103 @@
+# Vanilla OS Custom Image
+
+Containerfile for building a personal Vanilla OS image.
+
+> [!CAUTION]
+> This image is NOT officially maintained by Vanilla OS.
+>
+> This image should NOT be used as an "initial image" before [#489](https://github.com/Vanilla-OS/vanilla-installer/pull/489) is merged. Use `abroot rebase` instead.
+
+This image is based on top of [`vanillaos/gnome-nvidia-modern`](https://github.com/Vanilla-OS/nvidia-exp-image/pkgs/container/gnome-nvidia-modern) and replaces GNOME with the [Noctalia](https://docs.noctalia.dev/) shell on the [Umbriel](https://docs.noctalia.dev/umbriel/) compositor.
+
+## Changes
+
+Desktop:
+
+- Noctalia shell on Umbriel, with Noctalia Greeter on greetd as the login screen
+- GDM, GNOME Shell, GNOME Session, GNOME Control Center, Nautilus, IBus and the GNOME apps and services that Noctalia does not use removed
+- Fcitx5 as the input method
+- GTK and Qt apps follow the Noctalia colors through adw-gtk3, qt5ct and qt6ct
+- Luciole as the file manager and for the Open and Save dialogs, with the GTK portal as fallback
+- GNOME Keyring unlocks at login and provides the Secret portal
+- First Setup runs in its own Umbriel session
+- kitty as the default terminal
+- Umbriel keybinds, window rules and the US international keyboard layout, Noctalia idle settings
+
+System:
+
+- No unit is enabled on the first boot unless the image enables it
+- zram swap with zstd, journal limited to 500 MB, 15 second stop timeout
+- BFQ and writeback limits for hard disks and USB drives
+- ufw denies incoming traffic, rpcbind masked
+- Tailscale
+- Samba, disabled until enabled, reachable only over Tailscale; `cifs-utils` to mount shares
+- smartd, with a desktop notification when a disk reports a problem
+- udiskie mounts removable media and shows a notification
+- `vainfo`, `vulkan-tools`, `nvtop` and `lm-sensors` for diagnostics
+
+Apps and games:
+
+- 1Password
+- GameMode. First Setup adds new users to the `gamemode` group; add an existing user with `pkexec usermod -aG gamemode "$USER"`
+- NVIDIA shader cache of 12 GB without cleanup, and `ntsync` for Proton
+- `gorun`, which runs Go files as scripts (needs `go` in `PATH`, for example from a Distrobox or Homebrew)
+
+## Install
+
+```bash
+abroot rebase ghcr.io/8-six/custom-image:latest
+```
+
+## Tailscale
+
+`tailscaled` starts at boot. Log in once, and let your user run `tailscale` without root:
+
+```bash
+pkexec tailscale up --operator="$USER"
+tailscale status
+```
+
+## Samba
+
+Samba is off until you add a share. Only machines in your tailnet can reach it: `smb.conf` allows only Tailscale addresses, and ufw opens port 445 only on `tailscale0`.
+
+1. Add one section per folder to `/etc/samba/local.conf`. The file has a commented example.
+2. Check the config, set a Samba password for your user and start the server:
+
+   ```bash
+   testparm -s /etc/samba/smb.conf
+   pkexec smbpasswd -a "$USER"
+   pkexec systemctl enable --now smbd.service
+   ```
+
+3. From another machine in the tailnet, connect to `smb://<machine-name>/<share>`, where `<machine-name>` is the name in `tailscale status`.
+
+To mount a share of another machine, `cifs-utils` is installed:
+
+```bash
+pkexec mount -t cifs //<machine-name>/<share> /mnt -o username="$USER",uid="$(id -u)",gid="$(id -g)"
+```
+
+## Build
+
+```bash
+just build
+```
+
+`just vib <args>` runs Vib at the version of `recipe.yml`, and installs it in `~/.local/bin` and its plugins in `plugins/` when they are missing. `just build` uses it, then builds the image with Podman.
+
+## Test
+
+```bash
+just test
+```
+
+The tests in `tests/` run inside the built image, one file per module, with bats from the `bats/bats` image.
+
+## Verify Image Build Provenance Attestation
+
+All the image builds/pushes are attested for build provenance and integrity using the [attest](https://github.com/actions/attest) action. The attestations can be verified [here](https://github.com/8-six/vanilla-image/attestations) or by having the latest version of [GitHub CLI](https://github.com/cli/cli/releases/latest) installed in your system. Then, execute the following command:
+
+```sh
+gh attestation verify oci://ghcr.io/8-six/custom-image:latest --owner 8-six
+```

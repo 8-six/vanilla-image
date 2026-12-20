@@ -1,0 +1,13 @@
+# GNOME Shell mounted removable media. Noctalia does not, so udiskie does it for each session.
+name: udiskie
+type: shell
+
+modules:
+  - name: udiskie-packages
+    type: apt
+    sources:
+      - packages:
+          - udiskie
+
+commands:
+  - systemctl --global enable udiskie.service

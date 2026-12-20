@@ -1,0 +1,3 @@
+#!/bin/sh
+# Run by smartd-runner on a disk warning. disk-alert.path shows /run/disk-alert as a notification.
+printf '%s\n' "$SMARTD_MESSAGE" >>/run/disk-alert

@@ -1,0 +1,14 @@
+# Go
+*.dll
+*.dylib
+*.exe
+*.exe~
+*.so
+*.test
+
+# Vib
+downloads
+plugins
+sources
+
+Containerfile*

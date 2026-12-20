@@ -1,0 +1,13 @@
+[general]
+show_cheatsheet = false
+
+[environment]
+GTK_IM_MODULE = "simple"
+
+[[window_rule]]
+match.app_id = "^org\\.vanillaos\\.FirstSetup$"
+default_maximize = true
+
+[[window_rule]]
+match.app_id = "^vanilla-network$"
+default_floating = true

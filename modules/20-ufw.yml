@@ -1,0 +1,14 @@
+name: ufw
+type: shell
+
+modules:
+  - name: ufw-packages
+    type: apt
+    sources:
+      - packages:
+          - ufw
+
+# Other modules add rules while ufw is off. recipe.yml turns it on in finish-setup.
+commands:
+  - systemctl enable ufw.service
+  - systemctl mask rpcbind.service rpcbind.socket

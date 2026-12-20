@@ -1,0 +1,4 @@
+#!/bin/sh
+# Toggles Orca. Replaces the packaged script, which needs gnome-control-center.
+# setsid: vanilla-first-setup waits until the output is closed.
+pkill -u "$(id -u)" -x orca || setsid --fork orca </dev/null >/dev/null 2>&1

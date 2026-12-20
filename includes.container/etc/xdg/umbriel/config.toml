@@ -1,0 +1,127 @@
+[include]
+files = [
+  "/usr/share/umbriel/config.toml",
+]
+
+[environment]
+QT_IM_MODULE = "fcitx"
+XMODIFIERS = "@im=fcitx"
+
+QT_QPA_PLATFORM = "wayland;xcb"
+# The qt6ct plugin also answers to "qt5ct", so Qt5 apps get qt5ct and Qt6 apps get qt6ct.
+QT_QPA_PLATFORMTHEME = "qt5ct"
+
+XCOMPOSEFILE = "/etc/xdg/umbriel/XCompose"
+
+[[layer_rule]]
+match.namespace = "^noctalia-window-switcher$"
+blur = true
+
+[[window_rule]]
+match.app_id = "^zenity$"
+default_floating = true
+
+[input.keyboard]
+layout = "us"
+variant = "intl"
+
+[[window_rule]]
+match.app_id = "^com\\.onepassword\\.OnePassword$"
+default_floating = true
+block_capture = true
+
+[[window_rule]]
+match.app_id = "^steam$"
+default_floating = true
+
+[[window_rule]]
+match.app_id = "^steam$"
+match.title = "^[Ss]team$"
+default_floating = false
+
+[[window_rule]]
+match.app_id = "^steam_app_.*$"
+confine_pointer = true
+
+[[window_rule]]
+match.app_id = "^dev\\.zed\\.Zed$"
+match.is_dialog = true
+default_floating = true
+
+[keybinds]
+"Ctrl+Shift+Space" = { action = "spawn 1password --quick-access", repeat = false }
+
+"Mod+C" = "column-center"
+"Mod+Ctrl+H" = "column-move-left"
+"Mod+Ctrl+L" = "column-move-right"
+"Mod+Ctrl+Left" = "column-move-left"
+"Mod+Ctrl+Right" = "column-move-right"
+
+"Mod+Shift+Ctrl+Down" = "column-move-to-output-down"
+"Mod+Shift+Ctrl+H" = "column-move-to-output-left"
+"Mod+Shift+Ctrl+J" = "column-move-to-output-down"
+"Mod+Shift+Ctrl+K" = "column-move-to-output-up"
+"Mod+Shift+Ctrl+L" = "column-move-to-output-right"
+"Mod+Shift+Ctrl+Left" = "column-move-to-output-left"
+"Mod+Shift+Ctrl+Right" = "column-move-to-output-right"
+"Mod+Shift+Ctrl+Up" = "column-move-to-output-up"
+
+"Mod+Ctrl+I" = "column-move-to-workspace-previous"
+"Mod+Ctrl+Page_Down" = "column-move-to-workspace-next"
+"Mod+Ctrl+Page_Up" = "column-move-to-workspace-previous"
+"Mod+Ctrl+U" = "column-move-to-workspace-next"
+
+"Alt+WheelDown" = { action = "window-focus-right", cooldown_ms = 150 }
+"Alt+WheelUp" = { action = "window-focus-left", cooldown_ms = 150 }
+
+"XF86AudioMicMute" = { action = "spawn noctalia msg mic-mute", allow_when_locked = true, repeat = false }
+
+"Mod+Shift+Down" = "output-focus-down"
+"Mod+Shift+H" = "output-focus-left"
+"Mod+Shift+J" = "output-focus-down"
+"Mod+Shift+K" = "output-focus-up"
+"Mod+Shift+L" = "output-focus-right"
+"Mod+Shift+Left" = "output-focus-left"
+"Mod+Shift+Right" = "output-focus-right"
+"Mod+Shift+Up" = "output-focus-up"
+
+"Alt+Shift+S" = "spawn noctalia msg screenshot-region"
+"Alt+Shift+Tab" = "spawn noctalia msg window-switcher hold reverse"
+"Alt+Tab" = "spawn noctalia msg window-switcher hold"
+"Mod+Alt+L" = { action = "spawn noctalia msg session lock", repeat = false }
+"Mod+Comma" = "spawn noctalia msg settings-toggle"
+"Mod+Ctrl+A" = "spawn noctalia msg annotate"
+"Mod+S" = "spawn noctalia msg panel-toggle control-center"
+"Mod+Shift+A" = "spawn noctalia msg screenshot-annotate"
+"Mod+Space" = "spawn noctalia msg panel-toggle launcher"
+
+"Mod+Tab" = { action = "overview-toggle", repeat = false }
+
+"Mod+Equal" = "window-modify-primary-extent +0.1"
+"Mod+Minus" = "window-modify-primary-extent -0.1"
+"Mod+Shift+Equal" = "window-modify-secondary-extent +0.1"
+"Mod+Shift+Minus" = "window-modify-secondary-extent -0.1"
+
+"Mod+Alt+Space" = "scratchpad-toggle"
+
+"Mod+Ctrl+Down" = "window-move-down"
+"Mod+Ctrl+J" = "window-move-down"
+"Mod+Ctrl+K" = "window-move-up"
+"Mod+Ctrl+Up" = "window-move-up"
+"Mod+F" = { action = "window-toggle-maximize", repeat = false }
+"Mod+Shift+F" = { action = "window-toggle-fullscreen", repeat = false }
+"Mod+Shift+V" = "window-focus-switch-floating"
+"Mod+V" = "window-toggle-floating"
+
+"Mod+Down" = "workspace-next"
+"Mod+I" = "workspace-previous"
+"Mod+Page_Down" = "workspace-next"
+"Mod+Page_Up" = "workspace-previous"
+"Mod+Shift+I" = "workspace-move-up"
+"Mod+Shift+Page_Down" = "workspace-move-down"
+"Mod+Shift+Page_Up" = "workspace-move-up"
+"Mod+Shift+U" = "workspace-move-down"
+"Mod+U" = "workspace-next"
+"Mod+Up" = "workspace-previous"
+"Mod+WheelDown" = { action = "workspace-next", cooldown_ms = 150 }
+"Mod+WheelUp" = { action = "workspace-previous", cooldown_ms = 150 }

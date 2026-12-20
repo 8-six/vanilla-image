@@ -1,0 +1,135 @@
+name: Vib Build
+
+on:
+  push:
+    branches:
+      - "main"
+    tags:
+      - "v*.*.*"
+  schedule:
+    - cron: "0 6 * * 1"
+  workflow_dispatch:
+  pull_request:
+
+permissions: {}
+
+# A scheduled build and a push must not publish out of order.
+concurrency:
+  group: build-${{ github.ref }}
+
+env:
+  BUILDX_NO_DEFAULT_ATTESTATIONS: 1
+  IMAGE_URL: ghcr.io/8-six/custom-image
+
+jobs:
+  verify-image:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Verify Base Image Integrity
+        run: gh attestation verify oci://ghcr.io/vanilla-os/gnome-nvidia-modern:latest --owner Vanilla-OS
+        env:
+          GH_TOKEN: ${{ github.token }}
+
+  build:
+    needs: verify-image
+    runs-on: ubuntu-latest
+
+    permissions:
+      attestations: write
+      contents: read
+      id-token: write
+      packages: write
+
+    steps:
+      - uses: actions/checkout@v7
+
+      # The image does not fit in the default free space of the runner.
+      - name: Free disk space
+        run: sudo rm -rf /usr/local/lib/android /usr/share/dotnet /opt/ghc /opt/hostedtoolcache/CodeQL
+
+      - uses: vanilla-os/vib-gh-action@v1.1.0
+        with:
+          recipe: recipe.yml
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: Containerfile
+          path: Containerfile
+
+      - name: Docker meta
+        id: meta
+        uses: docker/metadata-action@v6
+        with:
+          images: ${{ env.IMAGE_URL }}
+          labels: org.opencontainers.image.created={{commit_date 'YYYY-MM-DDTHH:mm:ss.SSS[Z]'}}
+          tags: |
+            type=semver,pattern={{version}}
+            type=semver,pattern={{major}}.{{minor}}
+            type=semver,pattern=v{{major}}
+            type=ref,event=branch
+            type=raw,value=latest,enable=${{ github.ref == 'refs/heads/main' }}
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v4
+
+      - name: Login to GitHub Package Registry
+        if: ${{ github.event_name != 'pull_request' }}
+        uses: docker/login-action@v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.repository_owner }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Get Git commit timestamps
+        run: echo "TIMESTAMP=$(git log -1 --pretty=%ct)" >> "$GITHUB_ENV"
+
+      - name: Build and push
+        id: build
+        uses: docker/build-push-action@v7
+        with:
+          context: .
+          file: Containerfile
+          platforms: linux/amd64
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}
+          # A cached layer would keep old versions of 1Password, Tailscale and Noctalia.
+          no-cache: ${{ github.event_name == 'schedule' }}
+          provenance: false
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+          outputs: type=image,push=${{ github.event_name != 'pull_request' }},rewrite-timestamp=true
+        env:
+          SOURCE_DATE_EPOCH: ${{ env.TIMESTAMP }}
+
+      - name: Attest pushed image
+        if: ${{ github.event_name != 'pull_request' }}
+        uses: actions/attest@v4
+        with:
+          subject-name: ${{ env.IMAGE_URL }}
+          subject-digest: ${{ steps.build.outputs.digest }}
+          push-to-registry: false
+
+  release:
+    runs-on: ubuntu-latest
+    needs: build
+    if: ${{ github.ref_type == 'tag' }}
+    permissions:
+      attestations: write
+      contents: write
+      id-token: write
+
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: Containerfile
+
+      - name: Create Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "${{ github.ref_name }}" --repo "${{ github.repository }}" --generate-notes Containerfile
+
+      - name: Attest Release Files
+        uses: actions/attest-build-provenance@v4
+        with:
+          subject-path: Containerfile
