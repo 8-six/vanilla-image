@@ -18,6 +18,7 @@ concurrency:
   group: build-${{ github.ref }}
 
 env:
+  BASE_IMAGE: ghcr.io/vanilla-os/gnome-nvidia-modern
   BUILDX_NO_DEFAULT_ATTESTATIONS: 1
   IMAGE_URL: ghcr.io/8-six/custom-image
 
@@ -25,9 +26,17 @@ jobs:
   verify-image:
     runs-on: ubuntu-latest
 
+    outputs:
+      digest: ${{ steps.base.outputs.digest }}
+
     steps:
+      # The build uses this digest, so it cannot get another image than the verified one.
       - name: Verify Base Image Integrity
-        run: gh attestation verify oci://ghcr.io/vanilla-os/gnome-nvidia-modern:latest --owner Vanilla-OS
+        id: base
+        run: |
+          digest="$(docker buildx imagetools inspect "$BASE_IMAGE:latest" --format '{{.Manifest.Digest}}')"
+          gh attestation verify "oci://$BASE_IMAGE@$digest" --owner Vanilla-OS
+          echo "digest=$digest" >> "$GITHUB_OUTPUT"
         env:
           GH_TOKEN: ${{ github.token }}
 
@@ -42,26 +51,52 @@ jobs:
       packages: write
 
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        if: ${{ github.event_name == 'schedule' }}
+        with:
+          go-version-file: cmd/go.mod
+          cache: false
+
+      - name: Move to the newest Debian snapshot
+        if: ${{ github.event_name == 'schedule' }}
+        run: go -C cmd run ./upgrade -snapshot ..
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: ${{ github.event_name == 'schedule' }}
+        with:
+          name: snapshot
+          path: modules/10-repos.yml
 
       # The image does not fit in the default free space of the runner.
       - name: Free disk space
         run: sudo rm -rf /usr/local/lib/android /usr/share/dotnet /opt/ghc /opt/hostedtoolcache/CodeQL
 
-      - uses: vanilla-os/vib-gh-action@v1.1.0
-        with:
-          recipe: recipe.yml
+      - name: Build the Containerfile with Vib
+        run: |
+          version="$(sed -n 's/^vibversion: //p' recipe.yml)"
+          curl -fsSL --remote-name-all "https://github.com/Vanilla-OS/Vib/releases/download/v$version/{vib-amd64,plugins-amd64.tar.gz}"
+          sha256sum --check vib.sha256
+          mkdir plugins
+          tar -xzf plugins-amd64.tar.gz -C plugins --strip-components=2
+          chmod +x vib-amd64
+          ./vib-amd64 build --arch amd64 recipe.yml
 
-      - uses: actions/upload-artifact@v7
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: Containerfile
           path: Containerfile
 
       - name: Docker meta
         id: meta
-        uses: docker/metadata-action@v6
+        uses: docker/metadata-action@dc802804100637a589fabce1cb79ff13a1411302 # v6.2.0
         with:
           images: ${{ env.IMAGE_URL }}
+          # Only main moves latest. By default, a version tag moves it too.
+          flavor: latest=false
           labels: org.opencontainers.image.created={{commit_date 'YYYY-MM-DDTHH:mm:ss.SSS[Z]'}}
           tags: |
             type=semver,pattern={{version}}
@@ -70,45 +105,92 @@ jobs:
             type=ref,event=branch
             type=raw,value=latest,enable=${{ github.ref == 'refs/heads/main' }}
 
+      # Without garbage collection, the push below reuses every tested layer and builds nothing again.
       - name: Set up Docker Buildx
-        uses: docker/setup-buildx-action@v4
+        uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+        with:
+          buildkitd-config-inline: |
+            [worker.oci]
+              gc = false
+
+      # There is no cache between runs: it would keep old versions of 1Password, Tailscale and Noctalia,
+      # and package lists that name packages which their repositories no longer have.
+      - name: Build and test
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: .
+          file: Containerfile
+          target: test
+          platforms: linux/amd64
+          build-contexts: ${{ env.BASE_IMAGE }}:latest=docker-image://${{ env.BASE_IMAGE }}@${{ needs.verify-image.outputs.digest }}
+          provenance: false
+          outputs: type=cacheonly
 
       - name: Login to GitHub Package Registry
         if: ${{ github.event_name != 'pull_request' }}
-        uses: docker/login-action@v4
+        uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
         with:
           registry: ghcr.io
           username: ${{ github.repository_owner }}
           password: ${{ secrets.GITHUB_TOKEN }}
 
-      - name: Get Git commit timestamps
-        run: echo "TIMESTAMP=$(git log -1 --pretty=%ct)" >> "$GITHUB_ENV"
-
-      - name: Build and push
-        id: build
-        uses: docker/build-push-action@v7
+      - name: Push
+        id: push
+        if: ${{ github.event_name != 'pull_request' }}
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
         with:
           context: .
           file: Containerfile
+          target: build
           platforms: linux/amd64
+          build-contexts: ${{ env.BASE_IMAGE }}:latest=docker-image://${{ env.BASE_IMAGE }}@${{ needs.verify-image.outputs.digest }}
           tags: ${{ steps.meta.outputs.tags }}
           labels: ${{ steps.meta.outputs.labels }}
-          # A cached layer would keep old versions of 1Password, Tailscale and Noctalia.
-          no-cache: ${{ github.event_name == 'schedule' }}
           provenance: false
-          cache-from: type=gha
-          cache-to: type=gha,mode=max
-          outputs: type=image,push=${{ github.event_name != 'pull_request' }},rewrite-timestamp=true
-        env:
-          SOURCE_DATE_EPOCH: ${{ env.TIMESTAMP }}
+          push: true
 
       - name: Attest pushed image
         if: ${{ github.event_name != 'pull_request' }}
-        uses: actions/attest@v4
+        uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
         with:
           subject-name: ${{ env.IMAGE_URL }}
-          subject-digest: ${{ steps.build.outputs.digest }}
+          subject-digest: ${{ steps.push.outputs.digest }}
           push-to-registry: false
+
+  snapshot:
+    runs-on: ubuntu-latest
+    needs: build
+    if: ${{ github.event_name == 'schedule' }}
+    permissions:
+      actions: write
+      contents: write
+
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: snapshot
+          path: modules
+
+      # A push with this token starts no other build.
+      - name: Commit the tested snapshot
+        run: |
+          if git diff --quiet; then
+            exit 0
+          fi
+
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit --all --message 'build: update the Debian snapshot'
+          git push
+
+      # GitHub disables the schedule after 60 days without activity in the repository.
+      - name: Keep the schedule enabled
+        if: ${{ always() }}
+        run: gh api --method PUT "repos/$GITHUB_REPOSITORY/actions/workflows/build.yml/enable"
+        env:
+          GH_TOKEN: ${{ github.token }}
 
   release:
     runs-on: ubuntu-latest
@@ -120,16 +202,16 @@ jobs:
       id-token: write
 
     steps:
-      - uses: actions/download-artifact@v8
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: Containerfile
 
       - name: Create Release
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release create "${{ github.ref_name }}" --repo "${{ github.repository }}" --generate-notes Containerfile
+        run: gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --generate-notes Containerfile
 
       - name: Attest Release Files
-        uses: actions/attest-build-provenance@v4
+        uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
         with:
           subject-path: Containerfile

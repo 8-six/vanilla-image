@@ -47,4 +47,3 @@ commands:
   - cp -r /sources/noctalia/*/adw-gtk3 /sources/noctalia/*/adw-gtk3-dark /usr/share/themes/
   - systemctl enable greetd.service
   - systemctl --global enable noctalia.service fcitx5.service
-  - printf 'auth optional pam_gnome_keyring.so\nsession optional pam_gnome_keyring.so auto_start\n' >> /etc/pam.d/greetd

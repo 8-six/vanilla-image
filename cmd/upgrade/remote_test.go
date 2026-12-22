@@ -7,6 +7,7 @@ import (
 	"os/exec"
 	"path/filepath"
 	"slices"
+	"strings"
 	"testing"
 )
 
@@ -47,7 +48,7 @@ func redirectGitHub(t *testing.T) string {
 	return root
 }
 
-func TestGitTags_ListsTagNames(t *testing.T) {
+func TestGitTags_ListsTagsAndCommits(t *testing.T) {
 	repo := filepath.Join(redirectGitHub(t), "o", "theme")
 	identity := []string{"-C", repo, "-c", "user.name=test", "-c", "user.email=test@example.org"}
 
@@ -66,6 +67,24 @@ func TestGitTags_ListsTagNames(t *testing.T) {
 	tags, err := gitTags(t.Context(), "o/theme")
 	if err != nil || !slices.Equal(tags, []string{"v1.0", "v1.1"}) {
 		t.Errorf("gitTags = %q, %v", tags, err)
+	}
+
+	head, err := exec.CommandContext(t.Context(), "git", "-C", repo, "rev-parse", "HEAD").Output()
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	// An action pinned to the hash of an annotated tag does not resolve to a commit.
+	for _, tag := range tags {
+		hash, err := gitCommit(t.Context(), "o/theme", tag)
+		if err != nil || hash != strings.TrimSpace(string(head)) {
+			t.Errorf("gitCommit(%s) = %q, %v, want %s", tag, hash, err, head)
+		}
+	}
+
+	_, err = gitCommit(t.Context(), "o/theme", "v9")
+	if !errors.Is(err, errNotFound) {
+		t.Errorf("gitCommit(v9) error = %v, want errNotFound", err)
 	}
 }
 

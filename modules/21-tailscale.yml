@@ -13,7 +13,7 @@ modules:
       - >-
         printf 'Types: deb\nURIs: https://pkgs.tailscale.com/stable/debian\nSuites: sid\nComponents: main\nSigned-By: /usr/share/keyrings/tailscale-archive-keyring.gpg\n'
         > /etc/apt/sources.list.d/tailscale.sources
-      - apt-get update
+      - apt-get update --error-on=any
 
   - name: tailscale-packages
     type: apt
@@ -21,5 +21,8 @@ modules:
       - packages:
           - tailscale
 
+# The README turns off the firewall rules of Tailscale, which accept everything on tailscale0 before ufw.
+# Without them, ufw has to accept the port for direct connections.
 commands:
   - systemctl enable tailscaled.service
+  - ufw allow 41641/udp comment 'Tailscale direct connections'

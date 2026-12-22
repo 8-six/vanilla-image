@@ -25,7 +25,7 @@ func loadFiles() (files, error) {
 	loaded := files{}
 
 	for _, pattern := range []string{
-		"recipe.yml", "modules/*.yml", ".github/workflows/*.yml", "dprint.json",
+		"recipe.yml", "modules/*.yml", ".github/workflows/*.yml", "dprint.json", "vib.sha256",
 	} {
 		paths, err := filepath.Glob(pattern)
 		if err != nil {

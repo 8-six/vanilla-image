@@ -4,10 +4,107 @@ load helpers
 readonly LIBEXEC="/usr/libexec/vanilla-image"
 readonly FIRST_SETUP_SCRIPTS="/usr/share/org.vanillaos.FirstSetup/vanilla_first_setup/scripts"
 
+readonly KEYBOARD_FILES=(/etc/vconsole.conf /etc/xdg/umbriel/keyboard.toml /etc/xdg/fcitx5/profile)
+
+setup() {
+    tar -cf "${BATS_TEST_TMPDIR}/keyboard.tar" --ignore-failed-read -P "${KEYBOARD_FILES[@]}" 2>/dev/null
+}
+
 teardown() {
+    rm -f "${KEYBOARD_FILES[@]}"
+    tar -xf "${BATS_TEST_TMPDIR}/keyboard.tar" -P
+
     if id firstsetup-test >/dev/null 2>&1; then
         userdel firstsetup-test
     fi
+}
+
+@test "greetd keeps the greeter config without a First Setup user" {
+    "${LIBEXEC}/firstsetup-greetd-config"
+
+    cmp /etc/greetd/noctalia-greeter.toml /run/greetd-firstsetup.toml
+}
+
+@test "greetd logs the First Setup user into the First Setup session" {
+    groupadd -f vanilla-first-setup
+    useradd -M -G vanilla-first-setup firstsetup-test
+
+    "${LIBEXEC}/firstsetup-greetd-config"
+
+    grep -qx 'user = "firstsetup-test"' /run/greetd-firstsetup.toml
+    grep -qx "command = \"${LIBEXEC}/firstsetup-session\"" /run/greetd-firstsetup.toml
+}
+
+@test "greetd starts at boot and Noctalia and fcitx5 start with the session" {
+    is_enabled greetd.service
+    is_enabled_for_users noctalia.service
+    is_enabled_for_users fcitx5.service
+}
+
+@test "greetd starts with the First Setup config, after the First Setup user is removed" {
+    local unit
+
+    unit="$(systemctl cat greetd.service)"
+
+    [[ "$(grep '^ExecStart=' <<<"${unit}" | tail -n 1)" == "ExecStart=greetd --config /run/greetd-firstsetup.toml" ]]
+    grep -qx 'After=remove-first-setup-user.service' <<<"${unit}"
+}
+
+# The common files that greetd includes already have the module.
+@test "greetd unlocks the keyring once" {
+    local type
+
+    for type in auth session; do
+        [[ "$(pam_rules greetd "${type}" | grep -c 'pam_gnome_keyring.so')" -eq 1 ]]
+    done
+}
+
+@test "keyboard saves a layout without a variant" {
+    "${FIRST_SETUP_SCRIPTS}/keyboard" pc105 de
+
+    grep -qx 'variant = ""' /etc/xdg/umbriel/keyboard.toml
+    grep -qx 'Default Layout=de' /etc/xdg/fcitx5/profile
+    grep -qx 'DefaultIM=keyboard-de' /etc/xdg/fcitx5/profile
+}
+
+@test "keyboard saves the layout for the console, Umbriel and Fcitx5" {
+    "${FIRST_SETUP_SCRIPTS}/keyboard" pc105 br nodeadkeys
+
+    grep -qx 'XKBLAYOUT=br' /etc/vconsole.conf
+    grep -qx 'XKBVARIANT=nodeadkeys' /etc/vconsole.conf
+    grep -qx 'layout = "br"' /etc/xdg/umbriel/keyboard.toml
+    grep -qx 'variant = "nodeadkeys"' /etc/xdg/umbriel/keyboard.toml
+    grep -qx 'Default Layout=br-nodeadkeys' /etc/xdg/fcitx5/profile
+    grep -qx 'DefaultIM=keyboard-br-nodeadkeys' /etc/xdg/fcitx5/profile
+    grep -qx 'Name=keyboard-br-nodeadkeys' /etc/xdg/fcitx5/profile
+    HOME="${BATS_TEST_TMPDIR}" XDG_CONFIG_HOME="${BATS_TEST_TMPDIR}" umbriel config validate
+}
+
+@test "live-keyboard splits layout+variant" {
+    mkdir -p "${BATS_TEST_TMPDIR}/bin"
+    printf '#!/bin/sh\necho "$@"\n' >"${BATS_TEST_TMPDIR}/bin/umbriel"
+    chmod +x "${BATS_TEST_TMPDIR}/bin/umbriel"
+
+    PATH="${BATS_TEST_TMPDIR}/bin:${PATH}" run "${FIRST_SETUP_SCRIPTS}/live-keyboard" us+intl
+
+    [[ "${lines[1]}" == 'config set input.keyboard.layout "us"' ]]
+    [[ "${lines[2]}" == 'config set input.keyboard.variant "intl"' ]]
+}
+
+@test "Luciole opens folders and picks files" {
+    grep -qx 'inode/directory=dev.noctalia.luciole.desktop' /etc/xdg/umbriel-mimeapps.list
+    grep -qx 'org.freedesktop.impl.portal.FileChooser=luciole;gtk' /etc/xdg-desktop-portal/umbriel-portals.conf
+}
+
+@test "new users get the Umbriel, qt5ct and qt6ct configs" {
+    [[ -f /etc/skel/.config/umbriel/config.toml ]]
+    grep -qx 'color_scheme_path=~/.config/qt5ct/colors/noctalia.conf' /etc/skel/.config/qt5ct/qt5ct.conf
+    grep -qx 'color_scheme_path=~/.config/qt6ct/colors/noctalia.conf' /etc/skel/.config/qt6ct/qt6ct.conf
+}
+
+@test "the adw-gtk3 themes are installed" {
+    [[ -f /usr/share/themes/adw-gtk3/gtk-3.0/gtk.css ]]
+    [[ -f /usr/share/themes/adw-gtk3-dark/gtk-3.0/gtk.css ]]
 }
 
 @test "the desktop packages are installed" {
@@ -19,41 +116,27 @@ teardown() {
     done
 }
 
-@test "the adw-gtk3 themes are installed" {
-    [[ -f /usr/share/themes/adw-gtk3/gtk-3.0/gtk.css ]]
-    [[ -f /usr/share/themes/adw-gtk3-dark/gtk-3.0/gtk.css ]]
-}
+@test "the First Setup scripts are executable and parse" {
+    local script
 
-@test "greetd starts at boot and Noctalia and fcitx5 start with the session" {
-    is_enabled greetd.service
-    is_enabled_for_users noctalia.service
-    is_enabled_for_users fcitx5.service
-}
+    for script in "${LIBEXEC}"/firstsetup-* "${FIRST_SETUP_SCRIPTS}"/keyboard \
+        "${FIRST_SETUP_SCRIPTS}"/live-keyboard "${FIRST_SETUP_SCRIPTS}"/open-accessibility-settings \
+        "${FIRST_SETUP_SCRIPTS}"/open-network-settings; do
+        [[ -x "${script}" ]]
+        sh -n "${script}"
+    done
 
-@test "greetd unlocks the keyring once" {
-    [[ "$(grep -c 'pam_gnome_keyring.so' /etc/pam.d/greetd)" -eq 2 ]]
-}
-
-@test "Umbriel and Noctalia accept the system configs" {
-    HOME="${BATS_TEST_TMPDIR}" XDG_CONFIG_HOME="${BATS_TEST_TMPDIR}" umbriel config validate
-    HOME="${BATS_TEST_TMPDIR}" XDG_CONFIG_HOME="${BATS_TEST_TMPDIR}" noctalia config validate
-}
-
-@test "new users get the Umbriel, qt5ct and qt6ct configs" {
-    [[ -f /etc/skel/.config/umbriel/config.toml ]]
-    grep -qx 'color_scheme_path=~/.config/qt5ct/colors/noctalia.conf' /etc/skel/.config/qt5ct/qt5ct.conf
-    grep -qx 'color_scheme_path=~/.config/qt6ct/colors/noctalia.conf' /etc/skel/.config/qt6ct/qt6ct.conf
+    # A vanilla-first-setup upgrade would replace these files with the GNOME versions.
+    grep -q umbriel "${FIRST_SETUP_SCRIPTS}"/keyboard
+    grep -q umbriel "${FIRST_SETUP_SCRIPTS}"/live-keyboard
+    grep -q setsid "${FIRST_SETUP_SCRIPTS}"/open-accessibility-settings "${FIRST_SETUP_SCRIPTS}"/open-network-settings
+    grep -qx "Exec=${LIBEXEC}/firstsetup-session" /usr/share/wayland-sessions/firstsetup.desktop
 }
 
 # One QT_QPA_PLATFORMTHEME for both Qt versions works only while the qt6ct plugin keeps the qt5ct key.
 @test "the qt6ct plugin answers to qt5ct" {
     grep -q 'QT_QPA_PLATFORMTHEME = "qt5ct"' /etc/xdg/umbriel/config.toml
     grep -aq 'qt6cteqt5ct' /usr/lib/x86_64-linux-gnu/qt6/plugins/platformthemes/libqt6ct.so
-}
-
-@test "Luciole opens folders and picks files" {
-    grep -qx 'inode/directory=dev.noctalia.luciole.desktop' /etc/xdg/umbriel-mimeapps.list
-    grep -qx 'org.freedesktop.impl.portal.FileChooser=luciole;gtk' /etc/xdg-desktop-portal/umbriel-portals.conf
 }
 
 @test "the user units and drop-ins parse" {
@@ -67,53 +150,21 @@ teardown() {
     [[ "${output}" == *"ConditionPathIsDirectory="* ]]
 }
 
-@test "the First Setup scripts are executable and parse" {
-    local script
+@test "tmpfiles creates the greeter state directory" {
+    rm -rf /var/lib/noctalia-greeter
 
-    for script in "${LIBEXEC}"/firstsetup-* "${FIRST_SETUP_SCRIPTS}"/live-keyboard \
-        "${FIRST_SETUP_SCRIPTS}"/open-accessibility-settings "${FIRST_SETUP_SCRIPTS}"/open-network-settings; do
-        [[ -x "${script}" ]]
-        sh -n "${script}"
-    done
+    systemd-tmpfiles --create /usr/lib/tmpfiles.d/noctalia-greeter.conf
 
-    # A vanilla-first-setup upgrade would replace these files with the GNOME versions.
-    grep -q umbriel "${FIRST_SETUP_SCRIPTS}"/live-keyboard
-    grep -q setsid "${FIRST_SETUP_SCRIPTS}"/open-accessibility-settings "${FIRST_SETUP_SCRIPTS}"/open-network-settings
-    grep -qx "Exec=${LIBEXEC}/firstsetup-session" /usr/share/wayland-sessions/firstsetup.desktop
+    [[ "$(stat -c '%U:%G' /var/lib/noctalia-greeter)" == "_greetd:_greetd" ]]
 }
 
-@test "greetd starts with the First Setup config, after the First Setup user is removed" {
-    local unit
-
-    unit="$(systemctl cat greetd.service)"
-
-    [[ "$(grep '^ExecStart=' <<<"${unit}" | tail -n 1)" == "ExecStart=greetd --config /run/greetd-firstsetup.toml" ]]
-    grep -qx 'After=remove-first-setup-user.service' <<<"${unit}"
+@test "Umbriel and Noctalia accept the system configs" {
+    HOME="${BATS_TEST_TMPDIR}" XDG_CONFIG_HOME="${BATS_TEST_TMPDIR}" umbriel config validate
+    HOME="${BATS_TEST_TMPDIR}" XDG_CONFIG_HOME="${BATS_TEST_TMPDIR}" noctalia config validate
 }
 
-@test "greetd logs the First Setup user into the First Setup session" {
-    groupadd -f vanilla-first-setup
-    useradd -M -G vanilla-first-setup firstsetup-test
-
-    "${LIBEXEC}/firstsetup-greetd-config"
-
-    grep -qx 'user = "firstsetup-test"' /run/greetd-firstsetup.toml
-    grep -qx "command = \"${LIBEXEC}/firstsetup-session\"" /run/greetd-firstsetup.toml
-}
-
-@test "greetd keeps the greeter config without a First Setup user" {
-    "${LIBEXEC}/firstsetup-greetd-config"
-
-    cmp /etc/greetd/noctalia-greeter.toml /run/greetd-firstsetup.toml
-}
-
-@test "live-keyboard splits layout+variant" {
-    mkdir -p "${BATS_TEST_TMPDIR}/bin"
-    printf '#!/bin/sh\necho "$@"\n' >"${BATS_TEST_TMPDIR}/bin/umbriel"
-    chmod +x "${BATS_TEST_TMPDIR}/bin/umbriel"
-
-    PATH="${BATS_TEST_TMPDIR}/bin:${PATH}" run "${FIRST_SETUP_SCRIPTS}/live-keyboard" us+intl
-
-    [[ "${lines[1]}" == 'config set input.keyboard.layout "us"' ]]
-    [[ "${lines[2]}" == 'config set input.keyboard.variant "intl"' ]]
+# The values of config.toml win over the ones of the files that it includes.
+@test "Umbriel reads the keyboard layout that First Setup writes" {
+    grep -q '"/etc/xdg/umbriel/keyboard.toml"' /etc/xdg/umbriel/config.toml
+    run ! grep -q '^\[input.keyboard\]' /etc/xdg/umbriel/config.toml
 }

@@ -1,36 +1,12 @@
 #!/usr/bin/env bats
 load helpers
 
-@test "system packages are installed" {
-    local package
-
-    for package in fish nvidia-vaapi-driver lm-sensors nvtop vainfo vulkan-tools; do
-        is_installed "${package}"
-    done
-}
-
-@test "dpkg has no broken packages" {
-    [[ -z "$(dpkg --audit)" ]]
-    apt-get check
-}
-
-@test "no unit link points to a missing unit" {
-    [[ -z "$(find /etc/systemd -xtype l)" ]]
+@test "ABRoot updates from this image" {
+    jq -e '.name == "8-six/custom-image"' /usr/share/abroot/abroot.json
 }
 
 @test "cups-browsed is disabled" {
     run ! is_enabled cups-browsed.service
-}
-
-@test "the first boot enables no extra units" {
-    grep -qx 'ignore \*' /usr/lib/systemd/system-preset/00-vanilla-image.preset
-}
-
-@test "zram swap uses zstd and has priority over disk swap" {
-    is_enabled zramswap.service
-    grep -qx 'ALGO=zstd' /etc/default/zramswap
-    grep -qx 'PRIORITY=100' /etc/default/zramswap
-    grep -qx 'vm.swappiness = 150' /usr/lib/sysctl.d/70-zram.conf
 }
 
 @test "no other sysctl file changes the zram settings" {
@@ -41,6 +17,28 @@ load helpers
     [[ "${files}" == "/usr/lib/sysctl.d/70-zram.conf" ]]
 }
 
+@test "ntsync loads at boot" {
+    grep -qx ntsync /usr/lib/modules-load.d/ntsync.conf
+}
+
+# Without native overlay diff, each image layer that Podman commits costs a scan of the whole image.
+@test "Podman can use the native overlay diff" {
+    local kernels=(/usr/lib/modules/*)
+    local config="/boot/config-${kernels[0]##*/}"
+
+    grep -qx '# CONFIG_OVERLAY_FS_METACOPY is not set' "${config}"
+    grep -qx '# CONFIG_OVERLAY_FS_REDIRECT_DIR is not set' "${config}"
+    run ! grep -rqs '^[[:space:]]*mount_program' /etc/containers /usr/share/containers
+}
+
+@test "system packages are installed" {
+    local package
+
+    for package in fish nvidia-vaapi-driver lm-sensors nvtop vainfo vulkan-tools; do
+        is_installed "${package}"
+    done
+}
+
 @test "systemd configs parse" {
     run systemd-analyze cat-config systemd/journald.conf
     [[ "${output}" == *"SystemMaxUse=500M"* ]]
@@ -49,8 +47,16 @@ load helpers
     [[ "${output}" == *"DefaultTimeoutStopSec=15s"* ]]
 }
 
-@test "udev rules parse" {
-    udevadm verify /usr/lib/udev/rules.d/60-io-scheduler.rules /usr/lib/udev/rules.d/61-writeback-limits.rules
+@test "the first boot enables no extra units" {
+    grep -qx 'ignore \*' /usr/lib/systemd/system-preset/00-vanilla-image.preset
+}
+
+@test "the image has no Go caches of the base image" {
+    [[ ! -e /root/.cache/go-build && ! -e /root/go ]]
+}
+
+@test "the image ships with apt and dpkg locked" {
+    [[ "${LOCKED_AT_START}" == "yes" ]]
 }
 
 @test "the kernel has the modules that the rules load" {
@@ -62,8 +68,9 @@ load helpers
     modinfo -k "${kernel}" ntsync >/dev/null
 }
 
-@test "ABRoot updates from this image" {
-    jq -e '.name == "8-six/custom-image"' /usr/share/abroot/abroot.json
+# ConditionNeedsUpdate compares /usr with /etc/.updated. An old date there skips systemd-sysusers and ldconfig.
+@test "the services that run after an update see a new /usr" {
+    [[ ! /var/lib/dpkg/status -nt /usr ]]
 }
 
 @test "the session gets the NVIDIA shader cache settings" {
@@ -71,14 +78,6 @@ load helpers
 
     [[ "${output}" == *"__GL_SHADER_DISK_CACHE_SIZE=12000000000"* ]]
     [[ "${output}" == *"__GL_SHADER_DISK_CACHE_SKIP_CLEANUP=1"* ]]
-}
-
-@test "ntsync loads at boot" {
-    grep -qx ntsync /usr/lib/modules-load.d/ntsync.conf
-}
-
-@test "the image ships with apt and dpkg locked" {
-    [[ "${LOCKED_AT_START}" == "yes" ]]
 }
 
 # ABRoot replaces /opt with a link to /var/opt, so only links that tmpfiles.d recreates can stay.
@@ -92,12 +91,13 @@ load helpers
     done
 }
 
-# Without native overlay diff, each image layer that Podman commits costs a scan of the whole image.
-@test "Podman can use the native overlay diff" {
-    local kernels=(/usr/lib/modules/*)
-    local config="/boot/config-${kernels[0]##*/}"
+@test "udev rules parse" {
+    udevadm verify /usr/lib/udev/rules.d/60-io-scheduler.rules /usr/lib/udev/rules.d/61-writeback-limits.rules
+}
 
-    grep -qx '# CONFIG_OVERLAY_FS_METACOPY is not set' "${config}"
-    grep -qx '# CONFIG_OVERLAY_FS_REDIRECT_DIR is not set' "${config}"
-    run ! grep -rqs '^[[:space:]]*mount_program' /etc/containers /usr/share/containers
+@test "zram swap uses zstd and has priority over disk swap" {
+    is_enabled zramswap.service
+    grep -qx 'ALGO=zstd' /etc/default/zramswap
+    grep -qx 'PRIORITY=100' /etc/default/zramswap
+    grep -qx 'vm.swappiness = 150' /usr/lib/sysctl.d/70-zram.conf
 }

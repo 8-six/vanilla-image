@@ -11,6 +11,6 @@ modules:
           - cifs-utils
           - samba
 
-# ufw denies incoming traffic by default. smb.conf only allows Tailscale addresses.
+# ufw denies incoming traffic by default, also on tailscale0 with --netfilter-mode=off. smb.conf only allows Tailscale addresses.
 commands:
   - ufw allow in on tailscale0 to any port 445 proto tcp comment 'Samba over Tailscale'

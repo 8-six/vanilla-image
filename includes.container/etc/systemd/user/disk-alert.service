@@ -1,9 +1,13 @@
 [Unit]
 Description=Show disk warnings from smartd
+ConditionPathExists=/run/disk-alert
 After=graphical-session.target
+# Several warnings in a row must not stop disk-alert.path.
+StartLimitIntervalSec=0
 
-# Without RemainAfterExit, the path unit starts this in a loop.
 [Service]
 Type=oneshot
-RemainAfterExit=yes
 ExecStart=/bin/sh -c 'exec notify-send --urgency=critical --expire-time=0 --icon=drive-harddisk "Disk problem: back up your files" "$(tail -n 5 /run/disk-alert)"'
+
+[Install]
+WantedBy=graphical-session.target

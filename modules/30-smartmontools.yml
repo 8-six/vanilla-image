@@ -8,9 +8,10 @@ modules:
       - packages:
           - smartmontools
 
-# smartd writes warnings to /run/disk-alert, and disk-alert.path shows them as a notification.
+# smartd writes warnings to /run/disk-alert, and disk-alert.path shows each one as a notification.
+# disk-alert.service also runs at login, for the warnings from before the session.
 commands:
   # The image has no mail command, so the packaged 10mail script fails on each warning.
   - rm /etc/smartmontools/run.d/10mail
   - systemctl enable smartmontools.service
-  - systemctl --global enable disk-alert.path
+  - systemctl --global enable disk-alert.path disk-alert.service

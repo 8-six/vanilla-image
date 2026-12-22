@@ -1,18 +1,8 @@
 #!/usr/bin/env bats
 load helpers
 
-@test "the Debian snapshot is newer than the base one and has what Noctalia needs" {
-    run ! grep -q 'repo3.vanillaos.org/20261109T022520Z' /etc/apt/sources.list.d/vanilla-base.sources
-    is_installed libjxl0.13
-}
-
-@test "the Noctalia repository uses the installed key" {
-    is_installed nickh-archive-keyring
-    [[ -s /usr/share/keyrings/nickh-archive-keyring.gpg ]]
-}
-
 @test "apt-get update works with every repository" {
-    run apt-get update
+    run apt-get update --error-on=any
 
     [[ "${status}" -eq 0 ]]
     [[ "${output}" != *$'\nW: '* ]]
@@ -27,6 +17,14 @@ load helpers
     [[ "${output}" == *"0 upgraded, 0 newly installed, 0 to remove"* ]]
 }
 
+@test "the Debian repository is a snapshot" {
+    grep -qxE 'URIs: https://repo3\.vanillaos\.org/[0-9]{8}T[0-9]{6}Z' /etc/apt/sources.list.d/vanilla-base.sources
+}
+
+@test "the image has no downloaded packages" {
+    [[ -z "$(find /var/cache/apt/archives -name '*.deb')" ]]
+}
+
 @test "the image has one kernel, the one that ABRoot boots, with the NVIDIA module of the driver" {
     local kernels=(/usr/lib/modules/*)
     local version="${kernels[0]##*/}"
@@ -38,4 +36,19 @@ load helpers
 
     driver="$(dpkg-query -W -f='${Version}' nvidia-driver)"
     [[ "$(modinfo -k "${version}" -F version nvidia)" == "${driver%%-*}" ]]
+}
+
+# A held package is not in the list of upgrades, so the test of the snapshot does not see an old kernel.
+@test "the kernel packages are on hold and have the version of the snapshot" {
+    local package
+
+    for package in linux-image-amd64 linux-headers-amd64; do
+        [[ "$(apt-mark showhold "${package}")" == "${package}" ]]
+        [[ "$(installed_version "${package}")" == "$(candidate_version "${package}")" ]]
+    done
+}
+
+@test "the Noctalia repository uses the installed key" {
+    is_installed nickh-archive-keyring
+    [[ -s /usr/share/keyrings/nickh-archive-keyring.gpg ]]
 }

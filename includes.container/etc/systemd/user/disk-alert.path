@@ -2,7 +2,7 @@
 Description=Watch for disk warnings from smartd
 
 [Path]
-PathExists=/run/disk-alert
+PathChanged=/run/disk-alert
 
 [Install]
 WantedBy=graphical-session.target

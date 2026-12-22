@@ -7,12 +7,18 @@ sources:
     checksum: 2f58e934a5983b41dbd0d9e30fbf246f7eaef1d0c02132cf1d6f69cb87c1074f
 
 commands:
-  # Noctalia packages need libjxl0.13, which the 20261109 snapshot lacks.
-  - sed -i 's#repo3.vanillaos.org/20261109T022520Z#repo3.vanillaos.org/20261215T082954Z#' /etc/apt/sources.list.d/vanilla-base.sources
+  # The Noctalia repository only has the newest packages, built against the current sid. The scheduled
+  # build moves this snapshot to the newest one, and commits it when the tests pass.
+  - sed -i -E 's#repo3\.vanillaos\.org/[0-9]{8}T[0-9]{6}Z#repo3.vanillaos.org/20261215T082954Z#' /etc/apt/sources.list.d/vanilla-base.sources
+  - "grep -qx 'URIs: https://repo3.vanillaos.org/20261215T082954Z' /etc/apt/sources.list.d/vanilla-base.sources"
   - dpkg -i /sources/repos/nickh-archive-keyring/repos.deb
-  - apt-get update
-  # ABRoot boots the newest /boot/vmlinuz-*. Without the hold, full-upgrade adds a second kernel
-  # without /boot/vmlinuz, and update-initramfs -u then updates the initramfs of that kernel.
-  - apt-mark hold linux-image-amd64 linux-headers-amd64
+  # By default, apt-get update succeeds with old package lists when a repository fails.
+  - apt-get update --error-on=any
   # The base packages come from the older snapshot. full-upgrade also takes the packages that need new dependencies.
   - apt-get full-upgrade -y -o Dpkg::Options::=--force-confdef -o Dpkg::Options::=--force-confold
+  # ABRoot boots the newest /boot/vmlinuz-*, so only the newest kernel stays. The hold keeps a later apt-get upgrade from adding a second one.
+  - old_kernels="$(linux-version list | linux-version sort | head -n -1)"
+  - for kernel in $old_kernels; do dpkg-query -W -f='${db:Status-Abbrev} ${Package}\n' "linux-*-${kernel%-amd64}*" | awk '/^ii/ {print $2}' | xargs apt-get purge -y && rm -rf "/usr/lib/modules/$kernel" || exit 1; done
+  - apt-mark hold linux-image-amd64 linux-headers-amd64
+  # Without this, the layer keeps every downloaded package.
+  - apt-get clean

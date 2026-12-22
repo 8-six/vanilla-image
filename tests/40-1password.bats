@@ -6,12 +6,13 @@ load helpers
     [[ -x /usr/lib/1Password/1password ]]
 }
 
-@test "tmpfiles recreates /opt/1Password" {
-    rm -f /opt/1Password
+@test "BrowserSupport keeps its setgid bit" {
+    [[ -g /usr/lib/1Password/1Password-BrowserSupport ]]
+}
 
-    systemd-tmpfiles --create /usr/lib/tmpfiles.d/1password.conf
-
-    [[ "$(readlink -f /opt/1Password)" == "/usr/lib/1Password" ]]
+@test "the app starts with the session, not from autostart" {
+    is_enabled_for_users 1password.service
+    [[ "$(readlink /etc/systemd/user/app-com.onepassword.OnePassword@autostart.service)" == "/dev/null" ]]
 }
 
 @test "the groups and the polkit owners exist" {
@@ -24,11 +25,10 @@ load helpers
     desktop-file-validate /usr/share/applications/com.onepassword.OnePassword.desktop
 }
 
-@test "BrowserSupport keeps its setgid bit" {
-    [[ -g /usr/lib/1Password/1Password-BrowserSupport ]]
-}
+@test "tmpfiles recreates /opt/1Password" {
+    rm -f /opt/1Password
 
-@test "the app starts with the session, not from autostart" {
-    is_enabled_for_users 1password.service
-    [[ "$(readlink /etc/systemd/user/app-com.onepassword.OnePassword@autostart.service)" == "/dev/null" ]]
+    systemd-tmpfiles --create /usr/lib/tmpfiles.d/1password.conf
+
+    [[ "$(readlink -f /opt/1Password)" == "/usr/lib/1Password" ]]
 }

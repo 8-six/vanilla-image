@@ -6,6 +6,7 @@ import (
 	"encoding/hex"
 	"errors"
 	"fmt"
+	"io"
 	"os"
 	"path/filepath"
 	"strings"
@@ -15,16 +16,16 @@ import (
 const (
 	oldModule = `# A comment stays.
 commands:
-  - sed -i 's#repo3.vanillaos.org/20260101T000000Z#repo3.vanillaos.org/20260202T000000Z#' x
+  - sed -i 's#repo3.vanillaos.org/.*#repo3.vanillaos.org/20260202T000000Z#' x
+  - grep 'repo3.vanillaos.org/20260202T000000Z' x
 sources:
   - url: https://github.com/o/theme/releases/download/v1.0/theme-v1.0.tar.xz
     checksum: %s
   - url: https://example.org/key.asc
     checksum: %s
 `
-	oldRecipe   = "vibversion: 1.0.0\nbase: docker.io/library/golang:1.26\n"
-	oldWorkflow = "- uses: o/action@v4\n- uses: o/action@v4\n"
-	oldDprint   = `{ "plugins": ["https://plugins.dprint.dev/g/yaml-v0.5.1.wasm"] }`
+	oldRecipe = "vibversion: 1.0.0\nbase: docker.io/library/golang:1.26\n"
+	oldDprint = `{ "plugins": ["npm:dprint-plugin-yaml@0.5.1"] }`
 )
 
 var errOffline = errors.New("offline")
@@ -35,6 +36,8 @@ func checksum(content string) string {
 	return hex.EncodeToString(sum[:])
 }
 
+func usesAction(tag string) string { return "- uses: o/action@" + commit(tag) + " # " + tag + "\n" }
+
 func setup(t *testing.T) remote {
 	t.Helper()
 	t.Chdir(t.TempDir())
@@ -42,7 +45,8 @@ func setup(t *testing.T) remote {
 	for path, content := range map[string]string{
 		"recipe.yml":               oldRecipe,
 		"modules/00-a.yml":         fmt.Sprintf(oldModule, checksum("theme 1.0"), checksum("old key")),
-		".github/workflows/ci.yml": oldWorkflow,
+		".github/workflows/ci.yml": strings.Repeat(usesAction("v4"), 2),
+		"vib.sha256":               checksum("vib 1.0.0") + "  vib-amd64\n",
 		"dprint.json":              oldDprint,
 	} {
 		err := errors.Join(os.MkdirAll(filepath.Dir(path), 0o750), os.WriteFile(path, []byte(content), 0o644))
@@ -52,11 +56,12 @@ func setup(t *testing.T) remote {
 	}
 
 	pages := map[string]string{
-		snapshotURL: ".20260404T000000Z.tmp/\n20260202T000000Z\n20260303T000000Z\n",
-		goURL:       "go1.27.5\ntime x\n",
-		dprintURL:   `{"latest":[{"url":"https://plugins.dprint.dev/g/yaml-v0.6.0.wasm"}]}`,
-		"https://github.com/o/theme/releases/download/v1.1/theme-v1.1.tar.xz": "theme 1.1",
-		"https://example.org/key.asc":                                         "new key",
+		snapshotURL:                          ".20260404T000000Z.tmp/\n20260202T000000Z\n20260303T000000Z\n",
+		goURL:                                "go1.27.5\ntime x\n",
+		npmURL + "dprint-plugin-yaml/latest": `{"version":"0.6.0"}`,
+		"https://github.com/" + vibRepo + "/releases/download/v1.1.0/vib-amd64": "vib 1.1.0",
+		"https://github.com/o/theme/releases/download/v1.1/theme-v1.1.tar.xz":   "theme 1.1",
+		"https://example.org/key.asc":                                           "new key",
 	}
 	tags := map[string][]string{"o/theme": {"v1.0", "v1.1"}, "o/action": {"v4", "v5", "v5.0.0"}, vibRepo: {"v1.1.0"}}
 
@@ -90,12 +95,14 @@ func TestRun_AppliesConfirmedUpdates(t *testing.T) {
 	got := text(t)
 	for _, want := range []string{
 		"# A comment stays.",
-		"#repo3.vanillaos.org/20260101T000000Z#repo3.vanillaos.org/20260303T000000Z#",
+		"#repo3.vanillaos.org/20260303T000000Z#'",
+		"grep 'repo3.vanillaos.org/20260303T000000Z'",
 		"download/v1.1/theme-v1.1.tar.xz\n    checksum: " + checksum("theme 1.1"),
 		"key.asc\n    checksum: " + checksum("new key"),
 		"vibversion: 1.1.0\n", "golang:1.27\n",
-		"- uses: o/action@v5\n- uses: o/action@v5\n",
-		"yaml-v0.6.0.wasm",
+		checksum("vib 1.1.0") + "  vib-amd64\n",
+		strings.Repeat(usesAction("v5"), 2),
+		"npm:dprint-plugin-yaml@0.6.0",
 	} {
 		if !strings.Contains(got, want) {
 			t.Errorf("missing %q in:\n%s", want, got)
@@ -150,6 +157,23 @@ func TestRun_ChangesNothingWithoutAnswer(t *testing.T) {
 
 	if !strings.Contains(out.String(), "0 of 7 updates") {
 		t.Errorf("unexpected summary:\n%s", out.String())
+	}
+}
+
+func TestRunSnapshot_ChangesOnlyTheSnapshot(t *testing.T) {
+	r := setup(t)
+	want := strings.ReplaceAll(text(t), "20260202T000000Z", "20260303T000000Z")
+
+	for range 2 {
+		err := runSnapshot(t.Context(), r, io.Discard)
+		if err != nil {
+			t.Fatal(err)
+		}
+
+		got := text(t)
+		if got != want {
+			t.Errorf("files = %s, want %s", got, want)
+		}
 	}
 }
 

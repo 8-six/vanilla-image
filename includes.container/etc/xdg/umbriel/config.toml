@@ -1,6 +1,8 @@
 [include]
 files = [
   "/usr/share/umbriel/config.toml",
+  # First Setup writes the chosen layout here.
+  "/etc/xdg/umbriel/keyboard.toml",
 ]
 
 [environment]
@@ -20,10 +22,6 @@ blur = true
 [[window_rule]]
 match.app_id = "^zenity$"
 default_floating = true
-
-[input.keyboard]
-layout = "us"
-variant = "intl"
 
 [[window_rule]]
 match.app_id = "^com\\.onepassword\\.OnePassword$"

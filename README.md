@@ -21,7 +21,7 @@ Desktop:
 - GNOME Keyring unlocks at login and provides the Secret portal
 - First Setup runs in its own Umbriel session
 - kitty as the default terminal
-- Umbriel keybinds, window rules and the US international keyboard layout, Noctalia idle settings
+- Umbriel keybinds and window rules, Noctalia idle settings, and the US international keyboard layout unless First Setup sets another one
 
 System:
 
@@ -45,7 +45,7 @@ Apps and games:
 ## Install
 
 ```bash
-abroot rebase ghcr.io/8-six/custom-image:latest
+pkexec abroot rebase ghcr.io/8-six/custom-image:latest
 ```
 
 ## Tailscale
@@ -53,13 +53,15 @@ abroot rebase ghcr.io/8-six/custom-image:latest
 `tailscaled` starts at boot. Log in once, and let your user run `tailscale` without root:
 
 ```bash
-pkexec tailscale up --operator="$USER"
+pkexec tailscale up --operator="$USER" --netfilter-mode=off
 tailscale status
 ```
 
+By default, Tailscale adds a firewall rule that accepts all traffic from your tailnet before ufw sees it. `--netfilter-mode=off` leaves the firewall to ufw. If you are already logged in, run `pkexec tailscale set --netfilter-mode=off`. A machine that is an exit node or a subnet router needs those rules, so leave the option out there.
+
 ## Samba
 
-Samba is off until you add a share. Only machines in your tailnet can reach it: `smb.conf` allows only Tailscale addresses, and ufw opens port 445 only on `tailscale0`.
+Samba is off until you add a share. Only machines in your tailnet can reach it: `smb.conf` allows only Tailscale addresses, and ufw opens port 445 only on `tailscale0`. Other ports stay closed to the tailnet only with `--netfilter-mode=off`, see above.
 
 1. Add one section per folder to `/etc/samba/local.conf`. The file has a commented example.
 2. Check the config, set a Samba password for your user and start the server:
@@ -92,7 +94,13 @@ just build
 just test
 ```
 
-The tests in `tests/` run inside the built image, one file per module, with bats from the `bats/bats` image.
+The tests in `tests/` run inside the built image, one file per module, with bats from the `bats/bats` image. The workflow runs them too, and publishes the image only when they pass.
+
+Each week, the workflow builds with the newest Debian snapshot and commits it when the tests pass. `just upgrade` updates the other pinned versions.
+
+## License
+
+[GPL-3.0](LICENSE)
 
 ## Verify Image Build Provenance Attestation
 

@@ -15,28 +15,25 @@ import (
 const (
 	snapshotURL = "https://repo3.vanillaos.org/"
 	goURL       = "https://go.dev/VERSION?m=text"
-	dprintURL   = "https://plugins.dprint.dev/info.json"
+	npmURL      = "https://registry.npmjs.org/"
 	vibRepo     = "Vanilla-OS/Vib"
 )
 
 var (
 	errNotFound = errors.New("no version found")
 
-	// The sed command of the module has the snapshot of the base first and the pinned one second.
+	// The sed command of the module ends with the pinned snapshot.
 	snapshotPin  = regexp.MustCompile(`#repo3\.vanillaos\.org/(\d{8}T\d{6}Z)#'`)
 	snapshotLine = regexp.MustCompile(`(?m)^\d{8}T\d{6}Z$`)
 	sourcePin    = regexp.MustCompile(`url: (\S+)\n\s+checksum: ([0-9a-f]{64})`)
 	releaseURL   = regexp.MustCompile(`^https://github\.com/([^/]+/[^/]+)/releases/download/([^/]+)/`)
-	actionPin    = regexp.MustCompile(`(?m)uses: ([\w.-]+/[\w.-]+)@(v[\d.]+)$`)
+	actionPin    = regexp.MustCompile(`(?m)uses: ([\w.-]+/[\w.-]+)@([0-9a-f]{40}) # (v[\d.]+)$`)
 	vibPin       = regexp.MustCompile(`vibversion: ([\d.]+)`)
+	vibFile      = regexp.MustCompile(`(?m)^([0-9a-f]{64})  (\S+)$`)
 	goPin        = regexp.MustCompile(`library/golang:(\d+\.\d+)`)
 	goRelease    = regexp.MustCompile(`^go(\d+\.\d+)`)
-	dprintPin    = regexp.MustCompile(`(https://plugins\.dprint\.dev/[\w./-]*?-)(v?[\d.]+)\.wasm`)
+	dprintPin    = regexp.MustCompile(`"npm:((?:@[\w.-]+/)?[\w.-]+)@([\d.]+)"`)
 )
-
-type dprintPlugin struct {
-	URL string `json:"url"`
-}
 
 type check func(ctx context.Context, r remote, text string) ([]update, error)
 
@@ -80,7 +77,7 @@ func checkSnapshot(ctx context.Context, r remote, text string) ([]update, error)
 	return []update{{
 		name: "Debian snapshot", from: pin[1], to: latest,
 		note:  "Changes the version of most Debian packages. Test the image in a VM.",
-		edits: []edit{{pin[0], strings.Replace(pin[0], pin[1], latest, 1)}},
+		edits: []edit{{pin[1], latest}},
 	}}, nil
 }
 
@@ -100,6 +97,12 @@ func checkSources(ctx context.Context, r remote, text string) ([]update, error) 
 	}
 
 	return updates, errors.Join(errs...)
+}
+
+func sha256Hex(content []byte) string {
+	sum := sha256.Sum256(content)
+
+	return hex.EncodeToString(sum[:])
 }
 
 // checkSource returns an empty update when the source did not change.
@@ -130,9 +133,7 @@ func checkSource(ctx context.Context, r remote, block, url, checksum string) (up
 		return update{}, err
 	}
 
-	sum := sha256.Sum256(content)
-
-	newChecksum := hex.EncodeToString(sum[:])
+	newChecksum := sha256Hex(content)
 	if newChecksum == checksum && newURL == url {
 		return update{}, nil
 	}
@@ -162,10 +163,18 @@ func checkVib(ctx context.Context, r remote, text string) ([]update, error) {
 		return nil, nil
 	}
 
-	return []update{{
-		name: "Vib", from: pin[1], to: latest,
-		edits: []edit{{pin[0], "vibversion: " + latest}},
-	}}, nil
+	edits := []edit{{pin[0], "vibversion: " + latest}}
+
+	for _, file := range vibFile.FindAllStringSubmatch(text, -1) {
+		content, err := r.get(ctx, "https://github.com/"+vibRepo+"/releases/download/v"+latest+"/"+file[2])
+		if err != nil {
+			return nil, err
+		}
+
+		edits = append(edits, edit{file[1], sha256Hex(content)})
+	}
+
+	return []update{{name: "Vib", from: pin[1], to: latest, edits: edits}}, nil
 }
 
 func checkGo(ctx context.Context, r remote, text string) ([]update, error) {
@@ -204,7 +213,7 @@ func checkActions(ctx context.Context, r remote, text string) ([]update, error) 
 	seen := map[string]bool{}
 
 	for _, pin := range actionPin.FindAllStringSubmatch(text, -1) {
-		use, repo, tag := pin[0], pin[1], pin[2]
+		use, repo, tag := pin[0], pin[1], pin[3]
 		if seen[use] {
 			continue
 		}
@@ -223,9 +232,16 @@ func checkActions(ctx context.Context, r remote, text string) ([]update, error) 
 			continue
 		}
 
+		commit, err := r.commit(ctx, repo, latest)
+		if err != nil {
+			errs = append(errs, err)
+
+			continue
+		}
+
 		updates = append(updates, update{
 			name: repo, from: tag, to: latest, note: "https://github.com/" + repo + "/releases",
-			edits: []edit{{use + "\n", "uses: " + repo + "@" + latest + "\n"}},
+			edits: []edit{{use + "\n", "uses: " + repo + "@" + commit + " # " + latest + "\n"}},
 		})
 	}
 
@@ -233,40 +249,54 @@ func checkActions(ctx context.Context, r remote, text string) ([]update, error) 
 }
 
 func checkDprint(ctx context.Context, r remote, text string) ([]update, error) {
-	pins := dprintPin.FindAllStringSubmatch(text, -1)
-	if len(pins) == 0 {
-		return nil, nil
-	}
+	var (
+		updates []update
+		errs    []error
+	)
 
-	body, err := r.get(ctx, dprintURL)
-	if err != nil {
-		return nil, err
-	}
+	for _, pin := range dprintPin.FindAllStringSubmatch(text, -1) {
+		name, version := pin[1], pin[2]
 
-	var info struct {
-		Latest []dprintPlugin `json:"latest"`
-	}
+		latest, err := npmVersion(ctx, r, name)
+		if err != nil {
+			errs = append(errs, err)
 
-	err = json.Unmarshal(body, &info)
-	if err != nil {
-		return nil, fmt.Errorf("read %s: %w", dprintURL, err)
-	}
-
-	var updates []update
-
-	for _, pin := range pins {
-		for _, plugin := range info.Latest {
-			next := dprintPin.FindStringSubmatch(plugin.URL)
-			if next == nil || next[1] != pin[1] || newestSameShape(pin[2], next[2:]) == pin[2] {
-				continue
-			}
-
-			updates = append(updates, update{
-				name: strings.TrimSuffix(pin[1], "-"), from: pin[2], to: next[2], note: "Run dprint fmt afterwards.",
-				edits: []edit{{pin[0], plugin.URL}},
-			})
+			continue
 		}
+
+		if newestSameShape(version, []string{latest}) == version {
+			continue
+		}
+
+		updates = append(updates, update{
+			name: name, from: version, to: latest, note: "Run dprint fmt afterwards.",
+			edits: []edit{{pin[0], `"npm:` + name + "@" + latest + `"`}},
+		})
 	}
 
-	return updates, nil
+	return updates, errors.Join(errs...)
+}
+
+func npmVersion(ctx context.Context, r remote, name string) (string, error) {
+	url := npmURL + name + "/latest"
+
+	body, err := r.get(ctx, url)
+	if err != nil {
+		return "", err
+	}
+
+	var release struct {
+		Version string `json:"version"`
+	}
+
+	err = json.Unmarshal(body, &release)
+	if err != nil {
+		return "", fmt.Errorf("read %s: %w", url, err)
+	}
+
+	if release.Version == "" {
+		return "", fmt.Errorf("read %s: %w", url, errNotFound)
+	}
+
+	return release.Version, nil
 }

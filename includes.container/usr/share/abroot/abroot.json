@@ -1,5 +1,4 @@
 {
-  "autoRepair": true,
   "maxParallelDownloads": 2,
 
   "registry": "ghcr.io",
@@ -21,7 +20,5 @@
   "partLabelA": "vos-a",
   "partLabelB": "vos-b",
   "partLabelBoot": "vos-boot",
-  "partLabelEfi": "vos-efi",
-
-  "libPathStates": "/var/lib/abroot/states"
+  "partLabelEfi": "vos-efi"
 }

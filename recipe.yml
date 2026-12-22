@@ -6,9 +6,16 @@ name: Vanilla Image
 stages:
   - id: tools
     base: docker.io/library/golang:1.27
+    # A test of upgrade reads the files with pinned versions.
     copy:
       - srcdst:
           cmd: /src/cmd
+      - srcdst:
+          .github: /src/.github
+      - srcdst:
+          modules: /src/modules
+      - srcdst:
+          dprint.json recipe.yml vib.sha256: /src/
 
     modules:
       - name: tools-build
@@ -69,4 +76,24 @@ stages:
           # With ufw on, "ufw allow" in a module applies the rule to iptables and fails in the build.
           - sed -i 's/^ENABLED=no/ENABLED=yes/' /etc/ufw/ufw.conf
           - apt-get clean
+          # The base image leaves its Go caches here.
+          - rm -rf /root/.cache /root/go
           - lpkg --lock
+          # systemd-sysusers, ldconfig and systemd-hwdb only run after an update when /usr is newer than /etc/.updated.
+          - touch /usr
+
+  # The workflow publishes the build stage only when this one passes.
+  - id: test
+    base: build
+    copy:
+      - from: docker.io/bats/bats:latest
+        srcdst:
+          /opt/bats/: /bats/
+      - srcdst:
+          tests: /tests
+
+    modules:
+      - name: run-tests
+        type: shell
+        commands:
+          - /bats/bin/bats /tests
