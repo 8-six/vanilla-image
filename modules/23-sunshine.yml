@@ -1,4 +1,3 @@
-# Sunshine stays disabled until the user enables it, see README.md.
 name: sunshine
 type: shell
 

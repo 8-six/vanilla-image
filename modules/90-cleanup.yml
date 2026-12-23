@@ -7,13 +7,10 @@ commands:
   # Vanilla OS uses pkexec. The sudo package refuses its removal without this variable.
   - SUDO_FORCE_REMOVE=yes apt-get --solver internal purge -y sudo
 
-  # Configuration of removed packages
   - dpkg -l | awk '/^rc/ {print $2}' | xargs --no-run-if-empty dpkg --purge
 
-  # Links to removed units
   - find /etc/systemd -xtype l -delete
 
   - glib-compile-schemas /usr/share/glib-2.0/schemas
 
-  # Go caches of the base image
   - rm -rf /root/.cache /root/go

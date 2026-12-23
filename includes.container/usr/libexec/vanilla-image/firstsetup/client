@@ -1,5 +1,4 @@
 #!/bin/sh
-# Runs First Setup, then ends the session.
 
 vanilla-first-setup --force-configure-mode
 

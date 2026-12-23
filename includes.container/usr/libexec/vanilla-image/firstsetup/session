@@ -1,5 +1,4 @@
 #!/bin/sh
-# Starts Umbriel with First Setup as the only client.
 
 set -e
 

@@ -10,6 +10,11 @@ modules:
         checksum: 2f58e934a5983b41dbd0d9e30fbf246f7eaef1d0c02132cf1d6f69cb87c1074f
     commands:
       - dpkg -i /sources/noctalia-repo/nickh-archive-keyring/noctalia-repo.deb
+
+      - |-
+        printf 'Types: deb\nURIs: https://pkg.noctalia.dev/deb/\nSuites: unstable/\nSigned-By: /usr/share/keyrings/nickh-archive-keyring.gpg\n' \
+          > /etc/apt/sources.list.d/noctalia.sources
+
       - apt-get update --error-on=any
 
   - name: noctalia-packages

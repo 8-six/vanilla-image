@@ -1,5 +1,4 @@
 #!/bin/sh
-# Writes the greetd config. Logs in the First Setup user if one exists.
 
 set -eu
 

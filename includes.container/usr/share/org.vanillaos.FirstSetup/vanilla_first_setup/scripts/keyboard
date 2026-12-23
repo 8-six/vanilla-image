@@ -1,5 +1,4 @@
 #!/bin/sh
-# Saves the keyboard layout for the console, Umbriel and Fcitx5.
 
 set -eu
 

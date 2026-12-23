@@ -1,4 +1,3 @@
-# smbd stays disabled until the user enables it, see README.md.
 name: samba
 type: shell
 

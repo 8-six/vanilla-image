@@ -1,5 +1,4 @@
 #!/bin/sh
-# Toggles the Orca screen reader.
 
 # First Setup waits until the output is closed, so setsid detaches the process.
 pkill -u "$(id -u)" -x orca || setsid --fork orca </dev/null >/dev/null 2>&1

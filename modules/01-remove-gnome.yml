@@ -16,7 +16,7 @@ modules:
           /usr/share/glib-2.0/schemas/com.github.stunkymonkey.nautilus-open-any-terminal.gschema.xml \
           /usr/share/nautilus-python/extensions/nautilus_open_any_terminal.py
 
-      # First Setup runs in Umbriel, see firstsetup.desktop.
+      # First Setup runs in Umbriel, not in a GNOME session.
       - rm -r /usr/lib/systemd/user/gnome-session@firstsetup.target.d
 
   - name: remove-gnome-session

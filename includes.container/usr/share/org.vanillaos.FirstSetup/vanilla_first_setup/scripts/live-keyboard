@@ -1,5 +1,4 @@
 #!/bin/sh
-# Changes the keyboard layout of the running session.
 
 set -eu
 
