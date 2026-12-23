@@ -1,4 +1,3 @@
-# Based on https://github.com/Vanilla-OS/nvidia-exp-image.
 # Runs after the upgrade, so that DKMS builds the module for one kernel only.
 name: nvidia
 type: shell
@@ -27,8 +26,7 @@ modules:
     cleanup:
       - /var/lib/dkms/mok.key
 
-  # GPU selection on machines with two GPUs. The Vanilla PRIME Utility calls prime-switch,
-  # which stores the profile in /etc/prime-discrete and applies it with ABRoot.
+  # The Vanilla PRIME Utility calls prime-switch.
   - name: nvidia-prime
     type: shell
     sources:

@@ -1,6 +1,5 @@
 #!/usr/bin/env bash
 
-# Saves the state of the image before the tests change it.
 setup_suite() {
     # The image hides dpkg and apt until lpkg unlocks them.
     if command -v apt-get >/dev/null; then

@@ -62,7 +62,6 @@ stages:
         srcdst:
           /out/: /usr/bin/
 
-    # 10-19 desktop and system, 20-29 network, 30-39 storage, 40-49 applications, 50-59 games, 90-99 cleanup
     modules:
       - name: build-modules
         type: includes

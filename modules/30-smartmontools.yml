@@ -8,7 +8,6 @@ modules:
       - packages:
           - smartmontools
 
-# smartd writes warnings to /run/disk-alert. disk-alert.service shows them as notifications.
 commands:
   # Fails on each warning, because the image has no mail command.
   - rm /etc/smartmontools/run.d/10mail

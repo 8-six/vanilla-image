@@ -57,7 +57,7 @@ commands:
   - touch "/boot/System.map-$kernel"
   - echo "$kernel" > /usr/share/vanilla/kernel-version
 
-  # Changes of the base image that the upgrade reverts
+  # The upgrade reverts these changes of the base image.
   - rm -f /usr/lib/*/gnome-software/plugins-*/libgs_plugin_packagekit.so
   - grep -q vanilla-bgrt /usr/share/initramfs-tools/hooks/plymouth || sed -i 's/spinner|bgrt/spinner|bgrt|vanilla-bgrt/' /usr/share/initramfs-tools/hooks/plymouth
 

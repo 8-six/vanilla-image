@@ -45,7 +45,6 @@ kernel_version() {
     linux-version list | linux-version sort | tail -n 1
 }
 
-# Prints the PAM rules of a service for one type, with its included files.
 pam_rules() {
     local service="$1"
     local type="$2"

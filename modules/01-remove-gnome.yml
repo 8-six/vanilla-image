@@ -2,12 +2,10 @@ name: remove-gnome
 type: shell
 
 # Runs before the upgrade, so that the build does not download GNOME updates.
-# 90-cleanup.yml removes the dependencies that no other package uses.
 modules:
   - name: remove-gnome-files
     type: shell
     commands:
-      # These files belong to no package.
       - |-
         rm -f \
           /etc/gdm3/custom.conf \
@@ -16,7 +14,6 @@ modules:
           /usr/share/glib-2.0/schemas/com.github.stunkymonkey.nautilus-open-any-terminal.gschema.xml \
           /usr/share/nautilus-python/extensions/nautilus_open_any_terminal.py
 
-      # First Setup runs in Umbriel, not in a GNOME session.
       - rm -r /usr/lib/systemd/user/gnome-session@firstsetup.target.d
 
   - name: remove-gnome-session

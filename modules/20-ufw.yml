@@ -8,7 +8,6 @@ modules:
       - packages:
           - ufw
 
-# Other modules add their own rules. The recipe enables ufw at the end.
 commands:
   - systemctl enable ufw.service
   - systemctl mask rpcbind.service rpcbind.socket
