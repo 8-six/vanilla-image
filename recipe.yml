@@ -92,10 +92,10 @@ stages:
 
           # ABRoot merges the users, groups and shells of /sysconf into the /etc of the machine.
           # Docker mounts the excluded files during the build.
-          - >-
-            rsync -a --delete
-            --exclude=/hostname --exclude=/hosts --exclude=/resolv.conf
-            /etc/ /sysconf/
+          - |-
+            rsync -a --delete \
+              --exclude=/hostname --exclude=/hosts --exclude=/resolv.conf \
+              /etc/ /sysconf/
 
           # systemd runs its update services only if /usr is newer than /etc/.updated.
           - touch /usr

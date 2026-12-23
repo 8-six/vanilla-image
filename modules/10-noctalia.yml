@@ -15,7 +15,6 @@ modules:
   - name: noctalia-packages
     type: apt
     sources:
-      # Desktop
       - packages:
           - luciole
           - noctalia
@@ -25,7 +24,6 @@ modules:
           - xdg-desktop-portal-umbriel
           - xwayland
 
-      # Services that Noctalia uses
       - packages:
           - bluez
           - ddcutil
@@ -36,7 +34,6 @@ modules:
           - upower
           - wl-clipboard
 
-      # Input method and Qt themes
       - packages:
           - fcitx5
           - fcitx5-config-qt
@@ -47,7 +44,6 @@ modules:
           - qt6-wayland
           - qt6ct
 
-      # Terminal
       - packages:
           - kitty
           - xdg-terminal-exec

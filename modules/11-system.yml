@@ -8,7 +8,6 @@ modules:
       - packages:
           - fish
 
-      # Diagnostics
       - packages:
           - lm-sensors
           - nvtop

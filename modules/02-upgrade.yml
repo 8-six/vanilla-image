@@ -7,14 +7,15 @@ modules:
   - name: upgrade-diversions
     type: shell
     commands:
-      - >-
-        for file in
-        /usr/sbin/grub-mkconfig
-        /usr/sbin/init
-        /usr/sbin/locale-gen
-        /usr/sbin/update-grub
-        /usr/share/polkit-1/actions/org.freedesktop.policykit.policy;
-        do dpkg-divert --local --no-rename --add "$file" || exit 1;
+      - |-
+        for file in \
+          /usr/sbin/grub-mkconfig \
+          /usr/sbin/init \
+          /usr/sbin/locale-gen \
+          /usr/sbin/update-grub \
+          /usr/share/polkit-1/actions/org.freedesktop.policykit.policy; \
+        do \
+          dpkg-divert --local --no-rename --add "$file" || exit 1; \
         done
 
   # apt-get opens one connection per server. 16 connections are about 7 times faster.
@@ -26,29 +27,29 @@ modules:
       - apt-get full-upgrade -qq --print-uris -o Acquire::ForceHash=SHA256 | tr -d "'" > /tmp/packages
 
       # The list is empty when the base image already has the packages of the snapshot.
-      - >-
-        if [ -s /tmp/packages ]; then
-        awk '{print "url=" $1 "\noutput=" $2}' /tmp/packages
-        | curl -fsSL --http1.1 --parallel --parallel-max 16 --retry 3 --config -
-        && awk '{sub("SHA256:", "", $4); print $4 "  " $2}' /tmp/packages
-        | sha256sum --check --quiet;
+      - |-
+        if [ -s /tmp/packages ]; then \
+          awk '{print "url=" $1 "\noutput=" $2}' /tmp/packages \
+            | curl -fsSL --http1.1 --parallel --parallel-max 16 --retry 3 --config - \
+          && awk '{sub("SHA256:", "", $4); print $4 "  " $2}' /tmp/packages \
+            | sha256sum --check --quiet; \
         fi
       - rm /tmp/packages
 
-      - >-
-        apt-get full-upgrade -y
-        -o Dpkg::Options::=--force-confdef
-        -o Dpkg::Options::=--force-confold
-        -o Dpkg::Options::=--force-unsafe-io
+      - |-
+        apt-get full-upgrade -y \
+          -o Dpkg::Options::=--force-confdef \
+          -o Dpkg::Options::=--force-confold \
+          -o Dpkg::Options::=--force-unsafe-io
       - apt-get clean
 
 # ABRoot boots the newest kernel in /boot. The hold prevents a second kernel on the installed system.
 commands:
   - kernel="$(linux-version list | linux-version sort | tail -n 1)"
-  - >-
-    dpkg-query -W -f='${Package}\n' 'linux-*-[0-9]*'
-    | grep -vF -e "-${kernel%-amd64}"
-    | xargs --no-run-if-empty apt-get purge -y
+  - |-
+    dpkg-query -W -f='${Package}\n' 'linux-*-[0-9]*' \
+      | grep -vF -e "-${kernel%-amd64}" \
+      | xargs --no-run-if-empty apt-get purge -y
   - find /usr/lib/modules -mindepth 1 -maxdepth 1 ! -name "$kernel" -exec rm -r {} +
 
   # ABRoot moves the files of the kernel to the boot volume and fails if one is missing. Debian has no System.map.
