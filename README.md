@@ -32,6 +32,7 @@ System:
 - ufw denies incoming traffic, rpcbind masked
 - Tailscale
 - Samba, disabled until enabled, reachable only over Tailscale; `cifs-utils` to mount shares
+- Sunshine, disabled until enabled, reachable over Tailscale and from the local network
 - smartd, with a desktop notification when a disk reports a problem
 - udiskie mounts removable media and shows a notification
 - `vainfo`, `vulkan-tools`, `nvtop` and `lm-sensors` for diagnostics
@@ -93,6 +94,52 @@ To mount a share of another machine, `cifs-utils` is installed:
 ```bash
 pkexec mount -t cifs //<machine-name>/<share> /mnt -o username="$USER",uid="$(id -u)",gid="$(id -g)"
 ```
+
+## Sunshine
+
+[Sunshine](https://docs.lizardbyte.dev/projects/sunshine/latest/) streams this machine to [Moonlight](https://moonlight-stream.org/). It is off until you enable it. ufw opens its ports only on `tailscale0` and to private IPv4 networks (`10.0.0.0/8`, `172.16.0.0/12` and `192.168.0.0/16`).
+
+1. Set the user and password of the web UI before the first start. Until they exist, anyone who reaches the web UI can set them:
+
+   ```bash
+   read -rsp 'Password: ' password && sunshine --creds "$USER" "$password"; unset password
+   ```
+
+2. Start it now and at each login:
+
+   ```bash
+   systemctl --user enable --now app-dev.lizardbyte.app.Sunshine.service
+   ```
+
+3. In Moonlight, add the machine by its IP address on the local network or by its name in `tailscale status`. Enter the PIN that Moonlight shows in the web UI, under **PIN**.
+
+Sunshine runs only while you are logged in. To stop it, run `systemctl --user disable --now app-dev.lizardbyte.app.Sunshine.service`.
+
+### HTTPS
+
+The web UI always uses HTTPS. At `https://localhost:47990` and `https://<ip-address>:47990`, the certificate is self-signed, so the browser shows a warning once.
+
+For a certificate that browsers trust, let Tailscale serve the web UI. Turn on MagicDNS and HTTPS certificates in the [DNS page](https://login.tailscale.com/admin/dns) of Tailscale first. The name of the machine then appears in a public certificate log.
+
+1. Serve the web UI to your tailnet:
+
+   ```bash
+   tailscale serve --bg https+insecure://localhost:47990
+   ```
+
+2. Add the address that the command prints, without the last `/`, to `~/.config/sunshine/sunshine.conf`. Without this line, Sunshine refuses changes from that address:
+
+   ```ini
+   csrf_allowed_origins = https://<machine-name>.<tailnet>.ts.net
+   ```
+
+3. Restart Sunshine:
+
+   ```bash
+   systemctl --user restart app-dev.lizardbyte.app.Sunshine.service
+   ```
+
+Do not set the Tailscale certificate as `cert` in Sunshine. Moonlight pairs with that certificate, and it changes every few months.
 
 ## Build
 
