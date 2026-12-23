@@ -56,10 +56,9 @@ jobs:
           persist-credentials: false
 
       - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
-        if: ${{ github.event_name == 'schedule' }}
         with:
-          go-version-file: cmd/go.mod
           cache: false
+          go-version-file: cmd/go.mod
 
       - name: Move to the newest Debian snapshot
         if: ${{ github.event_name == 'schedule' }}
@@ -70,6 +69,11 @@ jobs:
         with:
           name: snapshot
           path: modules/00-snapshot.yml
+
+      - name: Test the Go commands
+        run: |
+          go -C cmd vet ./...
+          go -C cmd test -race -shuffle=on ./...
 
       # The build needs more space than the runner has free.
       - name: Free disk space
@@ -116,6 +120,17 @@ jobs:
             [worker.oci]
               gc = false
 
+      # The test stage is not in the recipe, so it is not in the released Containerfile.
+      - name: Add the test stage
+        run: |
+          cat Containerfile - > Containerfile.test <<'EOF'
+
+          FROM build AS test
+          COPY --from=docker.io/bats/bats:latest /opt/bats/ /bats/
+          COPY tests /tests
+          RUN /bats/bin/bats /tests
+          EOF
+
       # The published image is the cache for the base stage. The scheduled build uses no cache.
       # BUILD_ID makes each run install the latest packages in the build stage.
       - name: Build and test
@@ -125,7 +140,7 @@ jobs:
           build-contexts: ${{ env.BASE_IMAGE }}:latest=docker-image://${{ env.BASE_IMAGE }}@${{ needs.verify-image.outputs.digest }}
           cache-from: ${{ github.event_name != 'schedule' && format('type=registry,ref={0}:latest', env.IMAGE_URL) || '' }}
           context: .
-          file: Containerfile
+          file: Containerfile.test
           outputs: type=cacheonly
           platforms: linux/amd64
           provenance: false

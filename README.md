@@ -115,7 +115,7 @@ Podman reuses both stages until a file changes. To get new versions of the packa
 just test
 ```
 
-The tests in `tests/` run inside the built image, one file per module, with bats from the `bats/bats` image. The workflow runs them too, and publishes the image only when they pass.
+The tests in `tests/` run inside the built image, one file per module, with bats from the `bats/bats` image. The recipe does not run them. The workflow does, together with the Go tests of `cmd/` (`go -C cmd test ./...`), and publishes the image only when they pass.
 
 Each week, the workflow builds with the newest Debian snapshot and commits it when the tests pass. `just upgrade` updates the other pinned versions.
 

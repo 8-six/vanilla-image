@@ -12,13 +12,13 @@ load helpers
 @test "disk-alert is enabled for every user" {
     is_enabled_for_users disk-alert.path
     is_enabled_for_users disk-alert.service
-    XDG_RUNTIME_DIR="${BATS_TEST_TMPDIR}" systemd-analyze --user --man=no verify /etc/systemd/user/disk-alert.path /etc/systemd/user/disk-alert.service
+    XDG_RUNTIME_DIR="${BATS_TEST_TMPDIR}" systemd-analyze --user --man=no verify /usr/lib/systemd/user/disk-alert.path /usr/lib/systemd/user/disk-alert.service
 }
 
 # disk-alert.path cannot start a service that is already active.
 @test "each warning shows a notification" {
-    grep -qx 'PathChanged=/run/disk-alert' /etc/systemd/user/disk-alert.path
-    run ! grep -q '^RemainAfterExit=' /etc/systemd/user/disk-alert.service
+    grep -qx 'PathChanged=/run/disk-alert' /usr/lib/systemd/user/disk-alert.path
+    run ! grep -q '^RemainAfterExit=' /usr/lib/systemd/user/disk-alert.service
 }
 
 @test "smartd is installed and starts at boot" {

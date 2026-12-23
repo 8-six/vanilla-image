@@ -7,27 +7,17 @@ stages:
   - id: tools
     base: docker.io/library/golang:1.27
 
-    # The tests of upgrade read the pinned versions.
     copy:
       - srcdst:
-          .github: /src/.github
-      - srcdst:
           cmd: /src/cmd
-      - srcdst:
-          modules: /src/modules
-      - srcdst:
-          dprint.json recipe.yml vib.sha256: /src/
 
     modules:
       - name: tools-build
         type: shell
         commands:
           - cd /src/cmd
-          - go vet ./...
-          - go test -race -shuffle=on ./...
           - CGO_ENABLED=0 go build -trimpath -ldflags=-s -o /out/ ./gorun
 
-  # The slow steps. This stage does not use includes.container, so a change there does not rebuild it.
   - id: base
     base: ghcr.io/vanilla-os/gnome:latest
 
@@ -61,7 +51,6 @@ stages:
     base: base
     addincludes: true
 
-    # The workflow sets BUILD_ID to a new value, so that this stage installs the latest packages.
     args:
       BUILD_ID: local
       DEBIAN_FRONTEND: noninteractive
@@ -100,19 +89,3 @@ stages:
 
           # systemd runs its update services only if /usr is newer than /etc/.updated.
           - touch /usr
-
-  - id: test
-    base: build
-
-    copy:
-      - from: docker.io/bats/bats:latest
-        srcdst:
-          /opt/bats/: /bats/
-      - srcdst:
-          tests: /tests
-
-    modules:
-      - name: test-run
-        type: shell
-        commands:
-          - /bats/bin/bats /tests

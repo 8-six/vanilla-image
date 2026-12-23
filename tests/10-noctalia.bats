@@ -1,7 +1,7 @@
 #!/usr/bin/env bats
 load helpers
 
-readonly LIBEXEC="/usr/libexec/vanilla-image"
+readonly LIBEXEC="/usr/libexec/vanilla-image/firstsetup"
 readonly FIRST_SETUP_SCRIPTS="/usr/share/org.vanillaos.FirstSetup/vanilla_first_setup/scripts"
 
 readonly KEYBOARD_FILES=(/etc/vconsole.conf /etc/xdg/umbriel/keyboard.toml /etc/xdg/fcitx5/profile)
@@ -20,7 +20,7 @@ teardown() {
 }
 
 @test "greetd keeps the greeter config without a First Setup user" {
-    "${LIBEXEC}/firstsetup-greetd-config"
+    "${LIBEXEC}/greetd-config"
 
     cmp /etc/greetd/noctalia-greeter.toml /run/greetd-firstsetup.toml
 }
@@ -29,10 +29,10 @@ teardown() {
     groupadd -f vanilla-first-setup
     useradd -M -G vanilla-first-setup firstsetup-test
 
-    "${LIBEXEC}/firstsetup-greetd-config"
+    "${LIBEXEC}/greetd-config"
 
     grep -qx 'user = "firstsetup-test"' /run/greetd-firstsetup.toml
-    grep -qx "command = \"${LIBEXEC}/firstsetup-session\"" /run/greetd-firstsetup.toml
+    grep -qx "command = \"${LIBEXEC}/session\"" /run/greetd-firstsetup.toml
 }
 
 @test "greetd starts at boot and Noctalia and fcitx5 start with the session" {
@@ -92,7 +92,12 @@ teardown() {
 }
 
 @test "Luciole opens folders and picks files" {
-    grep -qx 'inode/directory=dev.noctalia.luciole.desktop' /etc/xdg/umbriel-mimeapps.list
+    HOME="${BATS_TEST_TMPDIR}" XDG_CURRENT_DESKTOP=Umbriel run xdg-mime query default inode/directory
+    [[ "${output}" == "dev.noctalia.luciole.desktop" ]]
+
+    HOME="${BATS_TEST_TMPDIR}" XDG_CURRENT_DESKTOP=Umbriel run gio mime inode/directory
+    [[ "${lines[0]}" == *"dev.noctalia.luciole.desktop" ]]
+
     grep -qx 'org.freedesktop.impl.portal.FileChooser=luciole;gtk' /etc/xdg-desktop-portal/umbriel-portals.conf
 }
 
@@ -119,7 +124,7 @@ teardown() {
 @test "the First Setup scripts are executable and parse" {
     local script
 
-    for script in "${LIBEXEC}"/firstsetup-* "${FIRST_SETUP_SCRIPTS}"/keyboard \
+    for script in "${LIBEXEC}"/* "${FIRST_SETUP_SCRIPTS}"/keyboard \
         "${FIRST_SETUP_SCRIPTS}"/live-keyboard "${FIRST_SETUP_SCRIPTS}"/open-accessibility-settings \
         "${FIRST_SETUP_SCRIPTS}"/open-network-settings; do
         [[ -x "${script}" ]]
@@ -130,7 +135,7 @@ teardown() {
     grep -q umbriel "${FIRST_SETUP_SCRIPTS}"/keyboard
     grep -q umbriel "${FIRST_SETUP_SCRIPTS}"/live-keyboard
     grep -q setsid "${FIRST_SETUP_SCRIPTS}"/open-accessibility-settings "${FIRST_SETUP_SCRIPTS}"/open-network-settings
-    grep -qx "Exec=${LIBEXEC}/firstsetup-session" /usr/share/wayland-sessions/firstsetup.desktop
+    grep -qx "Exec=${LIBEXEC}/session" /usr/share/wayland-sessions/firstsetup.desktop
 }
 
 @test "the Noctalia repository uses the installed key" {
@@ -146,7 +151,7 @@ teardown() {
 
 @test "the user units and drop-ins parse" {
     XDG_RUNTIME_DIR="${BATS_TEST_TMPDIR}" systemd-analyze --user --man=no verify \
-        /etc/systemd/user/noctalia.service /etc/systemd/user/fcitx5.service
+        /usr/lib/systemd/user/noctalia.service /usr/lib/systemd/user/fcitx5.service
 
     run systemctl cat user@.service
     [[ "${output}" == *"LimitRTPRIO=1"* ]]
