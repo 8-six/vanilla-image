@@ -2,6 +2,21 @@ name: upgrade
 type: shell
 
 modules:
+  # Vanilla OS replaces these files of Debian packages. A diversion keeps the upgrade from restoring the originals.
+  # /usr/sbin/init mounts /var and /etc before it starts systemd.
+  - name: upgrade-diversions
+    type: shell
+    commands:
+      - >-
+        for file in
+        /usr/sbin/grub-mkconfig
+        /usr/sbin/init
+        /usr/sbin/locale-gen
+        /usr/sbin/update-grub
+        /usr/share/polkit-1/actions/org.freedesktop.policykit.policy;
+        do dpkg-divert --local --no-rename --add "$file" || exit 1;
+        done
+
   # apt-get opens one connection per server. 16 connections are about 7 times faster.
   # apt-get does not verify files that are already in archives/, so sha256sum does.
   - name: upgrade-packages
@@ -35,6 +50,15 @@ commands:
     | grep -vF -e "-${kernel%-amd64}"
     | xargs --no-run-if-empty apt-get purge -y
   - find /usr/lib/modules -mindepth 1 -maxdepth 1 ! -name "$kernel" -exec rm -r {} +
+
+  # ABRoot moves the files of the kernel to the boot volume and fails if one is missing. Debian has no System.map.
+  - rm -f /boot/System.map-*
+  - touch "/boot/System.map-$kernel"
+  - echo "$kernel" > /usr/share/vanilla/kernel-version
+
+  # Changes of the base image that the upgrade reverts
+  - rm -f /usr/lib/*/gnome-software/plugins-*/libgs_plugin_packagekit.so
+  - grep -q vanilla-bgrt /usr/share/initramfs-tools/hooks/plymouth || sed -i 's/spinner|bgrt/spinner|bgrt|vanilla-bgrt/' /usr/share/initramfs-tools/hooks/plymouth
 
   # The base image has an empty initrd. The upgrade fills it only if it installs a new kernel.
   - test -s "/boot/initrd.img-$kernel" || update-initramfs -c -k "$kernel"

@@ -65,5 +65,8 @@ commands:
   # fcitx5 recommends im-config, but Umbriel sets the input method variables.
   - apt-get --solver internal purge -y im-config
 
+  # The removal of Ptyxis installs xterm, which xdg-terminal-exec prefers to kitty.
+  - apt-get --solver internal purge -y xterm
+
   - systemctl enable greetd.service
   - systemctl --global enable fcitx5.service noctalia.service

@@ -80,6 +80,13 @@ teardown() {
     HOME="${BATS_TEST_TMPDIR}" XDG_CONFIG_HOME="${BATS_TEST_TMPDIR}" umbriel config validate
 }
 
+@test "kitty is the default terminal" {
+    HOME="${BATS_TEST_TMPDIR}" XDG_CURRENT_DESKTOP=Umbriel run xdg-terminal-exec --print-id
+    [[ "${output}" == "kitty.desktop" ]]
+
+    [[ "$(readlink -f /usr/bin/x-terminal-emulator)" == "/usr/bin/kitty" ]]
+}
+
 @test "live-keyboard splits layout+variant" {
     mkdir -p "${BATS_TEST_TMPDIR}/bin"
     printf '#!/bin/sh\necho "$@"\n' >"${BATS_TEST_TMPDIR}/bin/umbriel"

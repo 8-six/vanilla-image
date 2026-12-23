@@ -1,6 +1,11 @@
 #!/usr/bin/env bats
 load helpers
 
+# On an upgrade, ABRoot takes the users and groups of the new image from /sysconf, not from /etc.
+@test "/sysconf is a copy of /etc" {
+    [[ -z "${SYSCONF_DIFF_AT_START}" ]]
+}
+
 @test "dpkg has no broken or half-removed packages" {
     [[ -z "$(dpkg --audit)" ]]
     [[ -z "$(dpkg -l | awk '/^rc/')" ]]
@@ -25,4 +30,8 @@ load helpers
 
 @test "the image has no Go caches of the base image" {
     [[ ! -e /root/.cache/go-build && ! -e /root/go ]]
+}
+
+@test "the image has no machine ID" {
+    [[ ! -s /etc/machine-id && ! -e /var/lib/dbus/machine-id ]]
 }
