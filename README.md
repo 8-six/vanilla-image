@@ -31,7 +31,7 @@ System:
 - BFQ and writeback limits for hard disks and USB drives
 - ufw denies incoming traffic, rpcbind masked
 - Tailscale
-- Samba, disabled until enabled, reachable only over Tailscale; `cifs-utils` to mount shares
+- Samba, disabled until enabled, reachable over Tailscale and from the local network; `cifs-utils` to mount shares
 - Sunshine, disabled until enabled, reachable over Tailscale and from the local network
 - smartd, with a desktop notification when a disk reports a problem
 - udiskie mounts removable media and shows a notification
@@ -76,7 +76,7 @@ By default, Tailscale adds a firewall rule that accepts all traffic from your ta
 
 ## Samba
 
-Samba is off until you add a share. Only machines in your tailnet can reach it: `smb.conf` allows only Tailscale addresses, and ufw opens port 445 only on `tailscale0`. Other ports stay closed to the tailnet only with `--netfilter-mode=off`, see above.
+Samba is off until you add a share. Only machines in your tailnet and in private IPv4 networks, such as the one of your router, can reach it. Other ports stay closed to the tailnet only with `--netfilter-mode=off`, see above.
 
 1. Add one section per folder to `/etc/samba/local.conf`. The file has a commented example.
 2. Check the config, set a Samba password for your user and start the server:
@@ -87,7 +87,7 @@ Samba is off until you add a share. Only machines in your tailnet can reach it: 
    pkexec systemctl enable --now smbd.service
    ```
 
-3. From another machine in the tailnet, connect to `smb://<machine-name>/<share>`, where `<machine-name>` is the name in `tailscale status`.
+3. From another machine, connect to `smb://<machine-name>/<share>`, where `<machine-name>` is the name in `tailscale status` or the IP address on the local network.
 
 To mount a share of another machine, `cifs-utils` is installed:
 
@@ -97,49 +97,25 @@ pkexec mount -t cifs //<machine-name>/<share> /mnt -o username="$USER",uid="$(id
 
 ## Sunshine
 
-[Sunshine](https://docs.lizardbyte.dev/projects/sunshine/latest/) streams this machine to [Moonlight](https://moonlight-stream.org/). It is off until you enable it. ufw opens its ports only on `tailscale0` and to private IPv4 networks (`10.0.0.0/8`, `172.16.0.0/12` and `192.168.0.0/16`).
+[Sunshine](https://docs.lizardbyte.dev/projects/sunshine/latest/) streams this machine to [Moonlight](https://moonlight-stream.org/). It is off until you enable it, and reachable from the same networks as Samba.
 
-1. Set the user and password of the web UI before the first start. Until they exist, anyone who reaches the web UI can set them:
-
-   ```bash
-   read -rsp 'Password: ' password && sunshine --creds "$USER" "$password"; unset password
-   ```
-
-2. Start it now and at each login:
+1. Set the user and password of the web UI, then start Sunshine. Without them, anyone who reaches the web UI can set them:
 
    ```bash
+   sunshine --creds <user> <password>
    systemctl --user enable --now app-dev.lizardbyte.app.Sunshine.service
    ```
 
-3. In Moonlight, add the machine by its IP address on the local network or by its name in `tailscale status`. Enter the PIN that Moonlight shows in the web UI, under **PIN**.
+2. In Moonlight, add the machine by its name in `tailscale status` or by its IP address on the local network.
+3. Open `https://localhost:47990` and enter the PIN that Moonlight shows. The certificate is self-signed, so the browser shows a warning.
 
-Sunshine runs only while you are logged in. To stop it, run `systemctl --user disable --now app-dev.lizardbyte.app.Sunshine.service`.
+For a certificate that browsers trust, turn on HTTPS in the [DNS page](https://login.tailscale.com/admin/dns) of Tailscale and serve the web UI to your tailnet:
 
-### HTTPS
+```bash
+tailscale serve --bg https+insecure://localhost:47990
+```
 
-The web UI always uses HTTPS. At `https://localhost:47990` and `https://<ip-address>:47990`, the certificate is self-signed, so the browser shows a warning once.
-
-For a certificate that browsers trust, let Tailscale serve the web UI. Turn on MagicDNS and HTTPS certificates in the [DNS page](https://login.tailscale.com/admin/dns) of Tailscale first. The name of the machine then appears in a public certificate log.
-
-1. Serve the web UI to your tailnet:
-
-   ```bash
-   tailscale serve --bg https+insecure://localhost:47990
-   ```
-
-2. Add the address that the command prints, without the last `/`, to `~/.config/sunshine/sunshine.conf`. Without this line, Sunshine refuses changes from that address:
-
-   ```ini
-   csrf_allowed_origins = https://<machine-name>.<tailnet>.ts.net
-   ```
-
-3. Restart Sunshine:
-
-   ```bash
-   systemctl --user restart app-dev.lizardbyte.app.Sunshine.service
-   ```
-
-Do not set the Tailscale certificate as `cert` in Sunshine. Moonlight pairs with that certificate, and it changes every few months.
+Then add `csrf_allowed_origins = https://<machine-name>.<tailnet>.ts.net` to `~/.config/sunshine/sunshine.conf` and restart Sunshine, or it refuses changes from that address.
 
 ## Build
 

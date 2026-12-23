@@ -11,4 +11,7 @@ modules:
           - samba
 
 commands:
-  - ufw allow in on tailscale0 to any port 445 proto tcp comment 'Samba over Tailscale'
+  - |-
+    for source in 'in on tailscale0' 'from 10.0.0.0/8' 'from 172.16.0.0/12' 'from 192.168.0.0/16'; do \
+      ufw allow $source to any port 445 proto tcp comment 'Samba' || exit 1; \
+    done

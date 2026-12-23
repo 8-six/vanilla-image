@@ -36,7 +36,12 @@ load helpers
     [[ -d /var/lib/samba/private ]]
 }
 
-@test "ufw allows SMB only on tailscale0" {
-    grep -A1 'in_tailscale0' /etc/ufw/user.rules | grep -q -- '-i tailscale0 -p tcp --dport 445 -j ACCEPT'
-    [[ "$(grep -c -- '--dport 445' /etc/ufw/user.rules /etc/ufw/user6.rules | awk -F: '{ n += $2 } END { print n }')" -eq 2 ]]
+@test "ufw allows SMB only on tailscale0 and from private networks" {
+    local rules
+
+    rules="$(grep -hE '^-A .*--dport 445 ' /etc/ufw/user.rules /etc/ufw/user6.rules)"
+
+    # tailscale0 with IPv4 and IPv6, and three networks
+    [[ "$(wc -l <<<"${rules}")" -eq 5 ]]
+    run ! grep -vE -- '-i tailscale0 |-s (10\.0\.0\.0/8|172\.16\.0\.0/12|192\.168\.0\.0/16) ' <<<"${rules}"
 }
