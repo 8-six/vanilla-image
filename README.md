@@ -1,4 +1,4 @@
-# Vanilla OS Custom Image
+# Vanilla Image
 
 Containerfile for building a personal Vanilla OS image.
 
@@ -7,7 +7,7 @@ Containerfile for building a personal Vanilla OS image.
 >
 > This image should NOT be used as an "initial image" before [#489](https://github.com/Vanilla-OS/vanilla-installer/pull/489) is merged. Use `abroot rebase` instead.
 
-This image is based on top of [`vanillaos/gnome-nvidia-modern`](https://github.com/Vanilla-OS/nvidia-exp-image/pkgs/container/gnome-nvidia-modern) and replaces GNOME with the [Noctalia](https://docs.noctalia.dev/) shell on the [Umbriel](https://docs.noctalia.dev/umbriel/) compositor.
+This image is based on [`vanilla-os/gnome`](https://github.com/Vanilla-OS/desktop-image). It adds the NVIDIA driver, as [`nvidia-exp-image`](https://github.com/Vanilla-OS/nvidia-exp-image) does, and replaces GNOME with the [Noctalia](https://docs.noctalia.dev/) shell on the [Umbriel](https://docs.noctalia.dev/umbriel/) compositor.
 
 ## Changes
 
@@ -21,10 +21,11 @@ Desktop:
 - GNOME Keyring unlocks at login and provides the Secret portal
 - First Setup runs in its own Umbriel session
 - kitty as the default terminal
-- Umbriel keybinds and window rules, Noctalia idle settings, and the US international keyboard layout unless First Setup sets another one
+- Umbriel keybinds after niri, window rules for common apps in `~/.config/umbriel/extra/rules.toml`, Noctalia idle settings, and the US international keyboard layout unless First Setup sets another one
 
 System:
 
+- NVIDIA driver with the open kernel modules, and NVIDIA Container Toolkit
 - No unit is enabled on the first boot unless the image enables it
 - zram swap with zstd, journal limited to 500 MB, 15 second stop timeout
 - BFQ and writeback limits for hard disks and USB drives
@@ -45,8 +46,21 @@ Apps and games:
 ## Install
 
 ```bash
-pkexec abroot rebase ghcr.io/8-six/custom-image:latest
+pkexec abroot rebase ghcr.io/8-six/vanilla-image:latest
 ```
+
+## Keybinds
+
+The Umbriel keybinds follow [niri](https://niri-wm.github.io/niri/). The modifiers have the same meaning in every bind:
+
+| Modifier         | Action            |
+| ---------------- | ----------------- |
+| `Mod`            | Focus             |
+| `Mod+Ctrl`       | Move              |
+| `Mod+Shift`      | Focus a monitor   |
+| `Mod+Ctrl+Shift` | Move to a monitor |
+
+Unlike niri, `Mod+Down` and `Mod+Up` change the workspace. `Mod+J` and `Mod+K` focus the window below and above.
 
 ## Tailscale
 
@@ -88,6 +102,13 @@ just build
 
 `just vib <args>` runs Vib at the version of `recipe.yml`, and installs it in `~/.local/bin` and its plugins in `plugins/` when they are missing. `just build` uses it, then builds the image with Podman.
 
+The recipe has two main stages:
+
+- `base` has the slow steps: the Debian snapshot, the upgrade, the kernel and the NVIDIA driver (`modules/00-*` to `modules/03-*`).
+- `build` adds `includes.container` and the other modules. A change there does not rebuild `base`.
+
+Podman reuses both stages until a file changes. To get new versions of the packages, build with `just build --no-cache`.
+
 ## Test
 
 ```bash
@@ -107,5 +128,5 @@ Each week, the workflow builds with the newest Debian snapshot and commits it wh
 All the image builds/pushes are attested for build provenance and integrity using the [attest](https://github.com/actions/attest) action. The attestations can be verified [here](https://github.com/8-six/vanilla-image/attestations) or by having the latest version of [GitHub CLI](https://github.com/cli/cli/releases/latest) installed in your system. Then, execute the following command:
 
 ```sh
-gh attestation verify oci://ghcr.io/8-six/custom-image:latest --owner 8-six
+gh attestation verify oci://ghcr.io/8-six/vanilla-image:latest --owner 8-six
 ```

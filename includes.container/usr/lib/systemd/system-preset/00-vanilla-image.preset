@@ -1,2 +1,2 @@
-# On the first boot, the Debian default would enable every unit, such as ssh and the rootful podman.socket.
+# Without this file, the first boot enables every unit, such as ssh.service.
 ignore *

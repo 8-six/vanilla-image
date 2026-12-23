@@ -4,7 +4,7 @@
   "registry": "ghcr.io",
   "registryService": "registry.ghcr.io",
   "registryAPIVersion": "v2",
-  "name": "8-six/custom-image",
+  "name": "8-six/vanilla-image",
   "tag": "latest",
 
   "iPkgMngPre": "lpkg --unlock",

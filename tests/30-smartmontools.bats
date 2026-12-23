@@ -15,7 +15,7 @@ load helpers
     XDG_RUNTIME_DIR="${BATS_TEST_TMPDIR}" systemd-analyze --user --man=no verify /etc/systemd/user/disk-alert.path /etc/systemd/user/disk-alert.service
 }
 
-# While the service stays active, disk-alert.path does not start it again.
+# disk-alert.path cannot start a service that is already active.
 @test "each warning shows a notification" {
     grep -qx 'PathChanged=/run/disk-alert' /etc/systemd/user/disk-alert.path
     run ! grep -q '^RemainAfterExit=' /etc/systemd/user/disk-alert.service

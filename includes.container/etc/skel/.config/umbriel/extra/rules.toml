@@ -1,0 +1,86 @@
+# Rules for common applications.
+# `umbriel windows` lists the application IDs and titles of open windows.
+# Reference: https://docs.noctalia.dev/umbriel/window-rules/
+
+# ==============================================================================
+# Code editors
+
+# Two thirds of the screen
+[[window_rule]]
+match.app_id = [
+  "^[Cc]ode(-oss|-insiders)?$",
+  "^[Cc]ursor$",
+  "^(VSC|vsc|c)odium$",
+  "^com\\.google\\.AndroidStudio$",
+  "^com\\.jetbrains\\.",
+  "^com\\.visualstudio\\.code$",
+  "^dev\\.zed\\.Zed(-Dev|-Nightly|-Preview)?$",
+  "^jetbrains-",
+  "^sublime_text$",
+]
+default_scrolling_extent = 0.667
+
+[[window_rule]]
+match.title = "^Android Emulator - "
+default_floating = true
+
+# ==============================================================================
+# Browsers
+
+# Popups of extensions, such as password managers
+[[window_rule]]
+match.app_id = "^(firefox|org\\.mozilla\\.firefox)$"
+match.title = "^Extension: "
+default_floating = true
+
+# ==============================================================================
+# Password managers
+
+# Hidden from screenshots and screen sharing
+[[window_rule]]
+match.app_id = [
+  "^[Bb]itwarden$",
+  "^com\\.bitwarden\\.desktop$",
+  "^org\\.keepassxc\\.KeePassXC$",
+]
+block_capture = true
+
+# ==============================================================================
+# Recording
+
+# Keeps the preview active on a hidden workspace
+[[window_rule]]
+match.app_id = "^com\\.obsproject\\.Studio$"
+background_render = true
+
+# ==============================================================================
+# Settings and utilities
+
+[[window_rule]]
+match.app_id = [
+  "^blueman-manager$",
+  "^nm-connection-editor$",
+  "^nvidia-settings$",
+  "^org\\.blueman\\.Manager$",
+  "^org\\.fcitx\\.fcitx5-config-qt$",
+  "^org\\.gnome\\.Calculator$",
+  "^org\\.gnome\\.nm_connection_editor$",
+  "^org\\.pulseaudio\\.pavucontrol$",
+  "^pavucontrol$",
+  "^qt[56]ct$",
+]
+default_floating = true
+
+# ==============================================================================
+# Launchers
+
+# fuzzel uses the namespace "launcher".
+[[layer_rule]]
+match.namespace = [
+  "^launcher$",
+  "^rofi$",
+  "^vicinae$",
+  "^wofi$",
+]
+blur = true
+blur_ignore_alpha = 0.4

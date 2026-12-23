@@ -8,7 +8,7 @@ modules:
       - packages:
           - ufw
 
-# Other modules add rules while ufw is off. recipe.yml turns it on in finish-setup.
+# Other modules add their own rules. The recipe enables ufw at the end.
 commands:
   - systemctl enable ufw.service
   - systemctl mask rpcbind.service rpcbind.socket

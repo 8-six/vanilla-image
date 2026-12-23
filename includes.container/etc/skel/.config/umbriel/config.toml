@@ -1,2 +1,5 @@
 [include]
-files = ["/etc/xdg/umbriel/config.toml"]
+files = [
+  "/etc/xdg/umbriel/config.toml",
+  "extra/rules.toml",
+]

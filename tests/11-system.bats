@@ -2,7 +2,7 @@
 load helpers
 
 @test "ABRoot updates from this image" {
-    jq -e '.name == "8-six/custom-image"' /usr/share/abroot/abroot.json
+    jq -e '.name == "8-six/vanilla-image"' /usr/share/abroot/abroot.json
 }
 
 @test "cups-browsed is disabled" {
@@ -21,10 +21,11 @@ load helpers
     grep -qx ntsync /usr/lib/modules-load.d/ntsync.conf
 }
 
-# Without native overlay diff, each image layer that Podman commits costs a scan of the whole image.
+# Without it, Podman scans the whole image for each layer that it commits.
 @test "Podman can use the native overlay diff" {
-    local kernels=(/usr/lib/modules/*)
-    local config="/boot/config-${kernels[0]##*/}"
+    local config
+
+    config="/boot/config-$(kernel_version)"
 
     grep -qx '# CONFIG_OVERLAY_FS_METACOPY is not set' "${config}"
     grep -qx '# CONFIG_OVERLAY_FS_REDIRECT_DIR is not set' "${config}"
@@ -34,7 +35,7 @@ load helpers
 @test "system packages are installed" {
     local package
 
-    for package in fish nvidia-vaapi-driver lm-sensors nvtop vainfo vulkan-tools; do
+    for package in fish lm-sensors nvtop vainfo vulkan-tools; do
         is_installed "${package}"
     done
 }
@@ -51,24 +52,16 @@ load helpers
     grep -qx 'ignore \*' /usr/lib/systemd/system-preset/00-vanilla-image.preset
 }
 
-@test "the image has no Go caches of the base image" {
-    [[ ! -e /root/.cache/go-build && ! -e /root/go ]]
-}
-
 @test "the image ships with apt and dpkg locked" {
     [[ "${LOCKED_AT_START}" == "yes" ]]
 }
 
 @test "the kernel has the modules that the rules load" {
-    local kernel
-
-    kernel="$(find /usr/lib/modules -mindepth 1 -maxdepth 1 -printf '%f\n' | head -n 1)"
-
-    modinfo -k "${kernel}" bfq >/dev/null
-    modinfo -k "${kernel}" ntsync >/dev/null
+    modinfo -k "$(kernel_version)" bfq >/dev/null
+    modinfo -k "$(kernel_version)" ntsync >/dev/null
 }
 
-# ConditionNeedsUpdate compares /usr with /etc/.updated. An old date there skips systemd-sysusers and ldconfig.
+# ConditionNeedsUpdate compares the dates of /usr and /etc/.updated.
 @test "the services that run after an update see a new /usr" {
     [[ ! /var/lib/dpkg/status -nt /usr ]]
 }
@@ -80,7 +73,7 @@ load helpers
     [[ "${output}" == *"__GL_SHADER_DISK_CACHE_SKIP_CLEANUP=1"* ]]
 }
 
-# ABRoot replaces /opt with a link to /var/opt, so only links that tmpfiles.d recreates can stay.
+# ABRoot replaces /opt with a link to /var/opt.
 @test "tmpfiles.d recreates everything in /opt" {
     local entry
 

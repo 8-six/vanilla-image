@@ -1,0 +1,42 @@
+name: upgrade
+type: shell
+
+modules:
+  # apt-get opens one connection per server. 16 connections are about 7 times faster.
+  # apt-get does not verify files that are already in archives/, so sha256sum does.
+  - name: upgrade-packages
+    type: shell
+    commands:
+      - cd /var/cache/apt/archives
+      - apt-get full-upgrade -qq --print-uris -o Acquire::ForceHash=SHA256 | tr -d "'" > /tmp/packages
+
+      # The list is empty when the base image already has the packages of the snapshot.
+      - >-
+        if [ -s /tmp/packages ]; then
+        awk '{print "url=" $1 "\noutput=" $2}' /tmp/packages
+        | curl -fsSL --http1.1 --parallel --parallel-max 16 --retry 3 --config -
+        && awk '{sub("SHA256:", "", $4); print $4 "  " $2}' /tmp/packages
+        | sha256sum --check --quiet;
+        fi
+      - rm /tmp/packages
+
+      - >-
+        apt-get full-upgrade -y
+        -o Dpkg::Options::=--force-confdef
+        -o Dpkg::Options::=--force-confold
+        -o Dpkg::Options::=--force-unsafe-io
+      - apt-get clean
+
+# ABRoot boots the newest kernel in /boot. The hold prevents a second kernel on the installed system.
+commands:
+  - kernel="$(linux-version list | linux-version sort | tail -n 1)"
+  - >-
+    dpkg-query -W -f='${Package}\n' 'linux-*-[0-9]*'
+    | grep -vF -e "-${kernel%-amd64}"
+    | xargs --no-run-if-empty apt-get purge -y
+  - find /usr/lib/modules -mindepth 1 -maxdepth 1 ! -name "$kernel" -exec rm -r {} +
+
+  # The base image has an empty initrd. The upgrade fills it only if it installs a new kernel.
+  - test -s "/boot/initrd.img-$kernel" || update-initramfs -c -k "$kernel"
+
+  - apt-mark hold linux-headers-amd64 linux-image-amd64

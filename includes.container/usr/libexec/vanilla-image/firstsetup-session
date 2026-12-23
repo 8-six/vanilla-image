@@ -1,6 +1,9 @@
 #!/bin/sh
-# Umbriel session with vanilla-first-setup as the only client.
-# The runtime mask keeps Noctalia, fcitx5 and autostart out; firstsetup-client removes it.
+# Starts Umbriel with First Setup as the only client.
+
 set -e
+
+# Prevents the start of Noctalia, Fcitx5 and autostart entries. firstsetup-client removes the mask.
 systemctl --user --runtime mask umbriel-session.target
+
 exec umbriel -c /usr/share/vanilla-image/firstsetup/umbriel.toml -s /usr/libexec/vanilla-image/firstsetup-client

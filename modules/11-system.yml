@@ -7,9 +7,8 @@ modules:
     sources:
       - packages:
           - fish
-          - nvidia-vaapi-driver
 
-      # Diagnostics: VA-API, Vulkan, GPU usage and temperatures.
+      # Diagnostics
       - packages:
           - lm-sensors
           - nvtop

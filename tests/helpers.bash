@@ -31,7 +31,8 @@ is_installed() {
 
     status="$(dpkg-query -W -f='${Status}' "${package}" 2>/dev/null)"
 
-    [[ "${status}" == "install ok installed" ]]
+    # The first word is "hold" for a held package.
+    [[ "${status}" == *" ok installed" ]]
 }
 
 is_masked() {
@@ -40,7 +41,11 @@ is_masked() {
     [[ "$(systemctl is-enabled "${unit}" 2>/dev/null)" == "masked" ]]
 }
 
-# Prints the PAM rules of a service for one type, also those of the files that it includes.
+kernel_version() {
+    linux-version list | linux-version sort | tail -n 1
+}
+
+# Prints the PAM rules of a service for one type, with its included files.
 pam_rules() {
     local service="$1"
     local type="$2"

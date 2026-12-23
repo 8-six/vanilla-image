@@ -9,7 +9,7 @@ load helpers
     is_installed gamemode
 }
 
-# On a machine with its own /etc/group, the group of the image can be missing.
+# /etc/group is local to each machine.
 @test "systemd-sysusers creates the gamemode group at boot" {
     grep -q '^g gamemode ' /usr/lib/sysusers.d/gamemode.conf
 }

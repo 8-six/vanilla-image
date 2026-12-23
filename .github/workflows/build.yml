@@ -13,14 +13,14 @@ on:
 
 permissions: {}
 
-# A scheduled build and a push must not publish out of order.
+# Prevents parallel builds from publishing out of order.
 concurrency:
   group: build-${{ github.ref }}
 
 env:
-  BASE_IMAGE: ghcr.io/vanilla-os/gnome-nvidia-modern
+  BASE_IMAGE: ghcr.io/vanilla-os/gnome
   BUILDX_NO_DEFAULT_ATTESTATIONS: 1
-  IMAGE_URL: ghcr.io/8-six/custom-image
+  IMAGE_URL: ghcr.io/8-six/vanilla-image
 
 jobs:
   verify-image:
@@ -30,7 +30,7 @@ jobs:
       digest: ${{ steps.base.outputs.digest }}
 
     steps:
-      # The build uses this digest, so it cannot get another image than the verified one.
+      # The build uses the verified digest, not the tag.
       - name: Verify Base Image Integrity
         id: base
         run: |
@@ -69,19 +69,22 @@ jobs:
         if: ${{ github.event_name == 'schedule' }}
         with:
           name: snapshot
-          path: modules/10-repos.yml
+          path: modules/00-snapshot.yml
 
-      # The image does not fit in the default free space of the runner.
+      # The build needs more space than the runner has free.
       - name: Free disk space
         run: sudo rm -rf /usr/local/lib/android /usr/share/dotnet /opt/ghc /opt/hostedtoolcache/CodeQL
 
       - name: Build the Containerfile with Vib
         run: |
           version="$(sed -n 's/^vibversion: //p' recipe.yml)"
+
           curl -fsSL --remote-name-all "https://github.com/Vanilla-OS/Vib/releases/download/v$version/{vib-amd64,plugins-amd64.tar.gz}"
           sha256sum --check vib.sha256
+
           mkdir plugins
           tar -xzf plugins-amd64.tar.gz -C plugins --strip-components=2
+
           chmod +x vib-amd64
           ./vib-amd64 build --arch amd64 recipe.yml
 
@@ -95,7 +98,7 @@ jobs:
         uses: docker/metadata-action@dc802804100637a589fabce1cb79ff13a1411302 # v6.2.0
         with:
           images: ${{ env.IMAGE_URL }}
-          # Only main moves latest. By default, a version tag moves it too.
+          # By default, a version tag also moves latest.
           flavor: latest=false
           labels: org.opencontainers.image.created={{commit_date 'YYYY-MM-DDTHH:mm:ss.SSS[Z]'}}
           tags: |
@@ -105,7 +108,7 @@ jobs:
             type=ref,event=branch
             type=raw,value=latest,enable=${{ github.ref == 'refs/heads/main' }}
 
-      # Without garbage collection, the push below reuses every tested layer and builds nothing again.
+      # Garbage collection could remove tested layers before the push.
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
         with:
@@ -113,18 +116,20 @@ jobs:
             [worker.oci]
               gc = false
 
-      # There is no cache between runs: it would keep old versions of 1Password, Tailscale and Noctalia,
-      # and package lists that name packages which their repositories no longer have.
+      # The published image is the cache for the base stage. The scheduled build uses no cache.
+      # BUILD_ID makes each run install the latest packages in the build stage.
       - name: Build and test
         uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
         with:
+          build-args: BUILD_ID=${{ github.run_id }}-${{ github.run_attempt }}
+          build-contexts: ${{ env.BASE_IMAGE }}:latest=docker-image://${{ env.BASE_IMAGE }}@${{ needs.verify-image.outputs.digest }}
+          cache-from: ${{ github.event_name != 'schedule' && format('type=registry,ref={0}:latest', env.IMAGE_URL) || '' }}
           context: .
           file: Containerfile
-          target: test
-          platforms: linux/amd64
-          build-contexts: ${{ env.BASE_IMAGE }}:latest=docker-image://${{ env.BASE_IMAGE }}@${{ needs.verify-image.outputs.digest }}
-          provenance: false
           outputs: type=cacheonly
+          platforms: linux/amd64
+          provenance: false
+          target: test
 
       - name: Login to GitHub Package Registry
         if: ${{ github.event_name != 'pull_request' }}
@@ -139,15 +144,17 @@ jobs:
         if: ${{ github.event_name != 'pull_request' }}
         uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
         with:
+          build-args: BUILD_ID=${{ github.run_id }}-${{ github.run_attempt }}
+          build-contexts: ${{ env.BASE_IMAGE }}:latest=docker-image://${{ env.BASE_IMAGE }}@${{ needs.verify-image.outputs.digest }}
+          cache-to: type=inline
           context: .
           file: Containerfile
-          target: build
-          platforms: linux/amd64
-          build-contexts: ${{ env.BASE_IMAGE }}:latest=docker-image://${{ env.BASE_IMAGE }}@${{ needs.verify-image.outputs.digest }}
-          tags: ${{ steps.meta.outputs.tags }}
           labels: ${{ steps.meta.outputs.labels }}
+          platforms: linux/amd64
           provenance: false
           push: true
+          tags: ${{ steps.meta.outputs.tags }}
+          target: build
 
       - name: Attest pushed image
         if: ${{ github.event_name != 'pull_request' }}
@@ -173,7 +180,7 @@ jobs:
           name: snapshot
           path: modules
 
-      # A push with this token starts no other build.
+      # A push with GITHUB_TOKEN does not start a build.
       - name: Commit the tested snapshot
         run: |
           if git diff --quiet; then
@@ -185,7 +192,7 @@ jobs:
           git commit --all --message 'build: update the Debian snapshot'
           git push
 
-      # GitHub disables the schedule after 60 days without activity in the repository.
+      # GitHub disables the schedule after 60 days without repository activity.
       - name: Keep the schedule enabled
         if: ${{ always() }}
         run: gh api --method PUT "repos/$GITHUB_REPOSITORY/actions/workflows/build.yml/enable"

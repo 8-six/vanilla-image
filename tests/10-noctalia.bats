@@ -50,7 +50,7 @@ teardown() {
     grep -qx 'After=remove-first-setup-user.service' <<<"${unit}"
 }
 
-# The common files that greetd includes already have the module.
+# The PAM files that greetd includes already load the module.
 @test "greetd unlocks the keyring once" {
     local type
 
@@ -126,14 +126,19 @@ teardown() {
         sh -n "${script}"
     done
 
-    # A vanilla-first-setup upgrade would replace these files with the GNOME versions.
+    # An upgrade of vanilla-first-setup would restore the GNOME versions.
     grep -q umbriel "${FIRST_SETUP_SCRIPTS}"/keyboard
     grep -q umbriel "${FIRST_SETUP_SCRIPTS}"/live-keyboard
     grep -q setsid "${FIRST_SETUP_SCRIPTS}"/open-accessibility-settings "${FIRST_SETUP_SCRIPTS}"/open-network-settings
     grep -qx "Exec=${LIBEXEC}/firstsetup-session" /usr/share/wayland-sessions/firstsetup.desktop
 }
 
-# One QT_QPA_PLATFORMTHEME for both Qt versions works only while the qt6ct plugin keeps the qt5ct key.
+@test "the Noctalia repository uses the installed key" {
+    is_installed nickh-archive-keyring
+    [[ -s /usr/share/keyrings/nickh-archive-keyring.gpg ]]
+}
+
+# Qt 5 and Qt 6 share QT_QPA_PLATFORMTHEME.
 @test "the qt6ct plugin answers to qt5ct" {
     grep -q 'QT_QPA_PLATFORMTHEME = "qt5ct"' /etc/xdg/umbriel/config.toml
     grep -aq 'qt6cteqt5ct' /usr/lib/x86_64-linux-gnu/qt6/plugins/platformthemes/libqt6ct.so
@@ -158,12 +163,16 @@ teardown() {
     [[ "$(stat -c '%U:%G' /var/lib/noctalia-greeter)" == "_greetd:_greetd" ]]
 }
 
+@test "Umbriel accepts the config of new users" {
+    HOME="${BATS_TEST_TMPDIR}" XDG_CONFIG_HOME=/etc/skel/.config umbriel config validate
+}
+
 @test "Umbriel and Noctalia accept the system configs" {
     HOME="${BATS_TEST_TMPDIR}" XDG_CONFIG_HOME="${BATS_TEST_TMPDIR}" umbriel config validate
     HOME="${BATS_TEST_TMPDIR}" XDG_CONFIG_HOME="${BATS_TEST_TMPDIR}" noctalia config validate
 }
 
-# The values of config.toml win over the ones of the files that it includes.
+# config.toml overrides the files that it includes.
 @test "Umbriel reads the keyboard layout that First Setup writes" {
     grep -q '"/etc/xdg/umbriel/keyboard.toml"' /etc/xdg/umbriel/config.toml
     run ! grep -q '^\[input.keyboard\]' /etc/xdg/umbriel/config.toml

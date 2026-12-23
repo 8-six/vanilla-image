@@ -1,0 +1,43 @@
+# Based on https://github.com/Vanilla-OS/nvidia-exp-image.
+# Runs after the upgrade, so that DKMS builds the module for one kernel only.
+name: nvidia
+type: shell
+
+modules:
+  - name: nvidia-repo
+    type: shell
+    sources:
+      - type: file
+        url: https://developer.download.nvidia.com/compute/cuda/repos/debian13/x86_64/cuda-keyring_1.1-1_all.deb
+        checksum: d0d4ef986a44400f9db33c600ef33a985175e7cc63d805a10e1839c7a1e78f5f
+    commands:
+      - dpkg -i /sources/nvidia-repo/cuda-keyring_1.1-1_all/nvidia-repo.deb
+      - apt-get update --error-on=any
+
+  - name: nvidia-packages
+    type: apt
+    sources:
+      - packages:
+          - nvidia-container-toolkit
+          - nvidia-open
+          - nvidia-vaapi-driver
+          - switcheroo-control
+
+    # DKMS creates this private key during the build. A published key must not sign modules.
+    cleanup:
+      - /var/lib/dkms/mok.key
+
+  # GPU selection on machines with two GPUs. The Vanilla PRIME Utility calls prime-switch,
+  # which stores the profile in /etc/prime-discrete and applies it with ABRoot.
+  - name: nvidia-prime
+    type: shell
+    sources:
+      - type: tar
+        url: https://github.com/Vanilla-OS/vanilla-tools/releases/download/v1.0.1/vanilla-tools-amd64.tar.gz
+        checksum: aef32f07820e0993e534e6bccfa1a6daae6c8c6f0543d3e073f4f121f2ef2e31
+    commands:
+      - install -m 755 /sources/nvidia-prime/vanilla-tools*/vanilla-tools/nrun /usr/bin/nrun
+      - install -m 755 /sources/nvidia-prime/vanilla-tools*/vanilla-tools/prime-switch /usr/bin/prime-switch
+
+commands:
+  - apt-mark hold nvidia-container-toolkit nvidia-open

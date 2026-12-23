@@ -3,7 +3,6 @@ Description=Mount removable media
 PartOf=graphical-session.target
 After=graphical-session.target
 
-# The notification of each mount has an action that opens the folder.
 [Service]
 Type=simple
 ExecStart=/usr/bin/udiskie --automount --notify --no-tray --no-file-manager

@@ -1,9 +1,12 @@
 #!/bin/sh
-# Copies the greeter config. Adds an initial_session for the first member of vanilla-first-setup.
+# Writes the greetd config. Logs in the First Setup user if one exists.
+
 set -eu
+
 out=/run/greetd-firstsetup.toml
 
 cp /etc/greetd/noctalia-greeter.toml "$out"
+
 members=$(getent group vanilla-first-setup | cut -d: -f4)
 user=${members%%,*}
 

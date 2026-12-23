@@ -14,8 +14,8 @@ launch_apps_as_systemd_services = true
 polkit_agent = true
 
 [theme.templates]
-builtin_ids = ["gtk3", "gtk4", "kitty", "luciole", "qt", "umbriel"]
-community_ids = ["chromium-based", "fcitx5", "libreoffice"]
-
 enable_builtin_templates = true
+builtin_ids = ["gtk3", "gtk4", "kitty", "luciole", "qt", "umbriel"]
+
 enable_community_templates = true
+community_ids = ["chromium-based", "fcitx5", "libreoffice"]

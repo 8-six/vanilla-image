@@ -1,0 +1,69 @@
+name: noctalia
+type: shell
+
+modules:
+  - name: noctalia-repo
+    type: shell
+    sources:
+      - type: file
+        url: https://pkg.noctalia.dev/deb/nickh-archive-keyring.deb
+        checksum: 2f58e934a5983b41dbd0d9e30fbf246f7eaef1d0c02132cf1d6f69cb87c1074f
+    commands:
+      - dpkg -i /sources/noctalia-repo/nickh-archive-keyring/noctalia-repo.deb
+      - apt-get update --error-on=any
+
+  - name: noctalia-packages
+    type: apt
+    sources:
+      # Desktop
+      - packages:
+          - luciole
+          - noctalia
+          - noctalia-greeter
+          - umbriel
+          - xdg-desktop-portal-gtk
+          - xdg-desktop-portal-umbriel
+          - xwayland
+
+      # Services that Noctalia uses
+      - packages:
+          - bluez
+          - ddcutil
+          - geoclue-2.0
+          - gnome-keyring
+          - libsecret-tools
+          - sound-theme-freedesktop
+          - upower
+          - wl-clipboard
+
+      # Input method and Qt themes
+      - packages:
+          - fcitx5
+          - fcitx5-config-qt
+          - fcitx5-frontend-gtk3
+          - fcitx5-frontend-gtk4
+          - fcitx5-frontend-qt6
+          - qt5ct
+          - qt6-wayland
+          - qt6ct
+
+      # Terminal
+      - packages:
+          - kitty
+          - xdg-terminal-exec
+
+  - name: noctalia-theme
+    type: shell
+    sources:
+      - type: tar
+        url: https://github.com/lassekongo83/adw-gtk3/releases/download/v6.5/adw-gtk3v6.5.tar.xz
+        checksum: a81780fadfc432be0fc3d89c4ebb41aa28e4f032d42c36f9789c57dd10cfa41c
+    commands:
+      - cp -r /sources/noctalia-theme/*/adw-gtk3 /sources/noctalia-theme/*/adw-gtk3-dark /usr/share/themes/
+
+commands:
+  # fcitx5 recommends im-config, but Umbriel sets the input method variables.
+  - apt-get --solver internal purge -y im-config
+
+  - systemctl enable greetd.service
+  - systemctl --global enable fcitx5.service noctalia.service

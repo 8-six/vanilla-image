@@ -1,14 +1,19 @@
 #!/bin/sh
-# Saves the layout for the console, Umbriel and Fcitx5. The packaged script only writes /etc/vconsole.conf.
+# Saves the keyboard layout for the console, Umbriel and Fcitx5.
+
 set -eu
+
 usage='usage: keyboard <model> <layout> [variant]'
 model=${1:?$usage}
 layout=${2:?$usage}
 variant=${3:-}
+
 input_method=keyboard-$layout${variant:+-$variant}
 
 printf 'XKBMODEL=%s\nXKBLAYOUT=%s\nXKBVARIANT=%s\nBACKSPACE=guess\n' "$model" "$layout" "$variant" >/etc/vconsole.conf
+
 printf '[input.keyboard]\nlayout = "%s"\nvariant = "%s"\n' "$layout" "$variant" >/etc/xdg/umbriel/keyboard.toml
+
 sed -i -e "s/^Default Layout=.*/Default Layout=${input_method#keyboard-}/" \
     -e "s/^DefaultIM=keyboard-.*/DefaultIM=$input_method/" \
     -e "s/^Name=keyboard-.*/Name=$input_method/" /etc/xdg/fcitx5/profile

@@ -6,12 +6,13 @@ name: Vanilla Image
 stages:
   - id: tools
     base: docker.io/library/golang:1.27
-    # A test of upgrade reads the files with pinned versions.
+
+    # The tests of upgrade read the pinned versions.
     copy:
       - srcdst:
-          cmd: /src/cmd
-      - srcdst:
           .github: /src/.github
+      - srcdst:
+          cmd: /src/cmd
       - srcdst:
           modules: /src/modules
       - srcdst:
@@ -26,14 +27,14 @@ stages:
           - go test -race -shuffle=on ./...
           - CGO_ENABLED=0 go build -trimpath -ldflags=-s -o /out/ ./gorun
 
-  - id: build
-    base: ghcr.io/vanilla-os/gnome-nvidia-modern:latest
-    addincludes: true
+  # The slow steps. This stage does not use includes.container, so a change there does not rebuild it.
+  - id: base
+    base: ghcr.io/vanilla-os/gnome:latest
 
     args:
       DEBIAN_FRONTEND: noninteractive
 
-    cleanup:
+    cleanup: &cleanup
       - /var/cache/apt/pkgcache.bin
       - /var/cache/apt/srcpkgcache.bin
       - /var/cache/debconf
@@ -42,26 +43,43 @@ stages:
       - /var/cache/man
       - /var/log/*
 
+    modules:
+      - name: base-unlock
+        type: shell
+        commands:
+          - lpkg --unlock
+
+      - name: base-modules
+        type: includes
+        includes:
+          - modules/00-snapshot.yml
+          - modules/01-remove-gnome.yml
+          - modules/02-upgrade.yml
+          - modules/03-nvidia.yml
+
+  - id: build
+    base: base
+    addincludes: true
+
+    # The workflow sets BUILD_ID to a new value, so that this stage installs the latest packages.
+    args:
+      BUILD_ID: local
+      DEBIAN_FRONTEND: noninteractive
+
+    cleanup: *cleanup
+
     copy:
       - from: tools
         srcdst:
           /out/: /usr/bin/
 
+    # 10-19 desktop and system, 20-29 network, 30-39 storage, 40-49 applications, 50-59 games, 90-99 cleanup
     modules:
-      - name: init-setup
-        type: shell
-        commands:
-          - lpkg --unlock
-
-      # The number gives the group of a module, as in rules.d:
-      # 10-19 system, 20-29 network and firewall, 30-39 hardware and storage, 40-49 apps, 50-59 games.
-      - name: modules
+      - name: build-modules
         type: includes
         includes:
-          - modules/10-repos.yml
-          - modules/11-noctalia.yml
-          - modules/12-remove-gnome.yml
-          - modules/13-system.yml
+          - modules/10-noctalia.yml
+          - modules/11-system.yml
           - modules/20-ufw.yml
           - modules/21-tailscale.yml
           - modules/22-samba.yml
@@ -69,22 +87,23 @@ stages:
           - modules/31-udiskie.yml
           - modules/40-1password.yml
           - modules/50-gamemode.yml
+          - modules/90-cleanup.yml
 
-      - name: finish-setup
+      - name: build-finish
         type: shell
         commands:
-          # With ufw on, "ufw allow" in a module applies the rule to iptables and fails in the build.
+          # If ufw is enabled earlier, "ufw allow" changes iptables and fails.
           - sed -i 's/^ENABLED=no/ENABLED=yes/' /etc/ufw/ufw.conf
+
           - apt-get clean
-          # The base image leaves its Go caches here.
-          - rm -rf /root/.cache /root/go
           - lpkg --lock
-          # systemd-sysusers, ldconfig and systemd-hwdb only run after an update when /usr is newer than /etc/.updated.
+
+          # systemd runs its update services only if /usr is newer than /etc/.updated.
           - touch /usr
 
-  # The workflow publishes the build stage only when this one passes.
   - id: test
     base: build
+
     copy:
       - from: docker.io/bats/bats:latest
         srcdst:
@@ -93,7 +112,7 @@ stages:
           tests: /tests
 
     modules:
-      - name: run-tests
+      - name: test-run
         type: shell
         commands:
           - /bats/bin/bats /tests

@@ -1,4 +1,4 @@
-# GNOME Shell mounted removable media. Noctalia does not, so udiskie does it for each session.
+# Mounts removable media, which Noctalia does not do.
 name: udiskie
 type: shell
 

@@ -1,0 +1,75 @@
+name: remove-gnome
+type: shell
+
+# Runs before the upgrade, so that the build does not download GNOME updates.
+# 90-cleanup.yml removes the dependencies that no other package uses.
+modules:
+  - name: remove-gnome-files
+    type: shell
+    commands:
+      # These files belong to no package.
+      - >-
+        rm -f
+        /etc/gdm3/custom.conf
+        /etc/opt/chrome/native-messaging-hosts/org.gnome.chrome_gnome_shell.json
+        /usr/share/glib-2.0/schemas/90-nautilus-terminal-rightclick.gschema.override
+        /usr/share/glib-2.0/schemas/com.github.stunkymonkey.nautilus-open-any-terminal.gschema.xml
+        /usr/share/nautilus-python/extensions/nautilus_open_any_terminal.py
+
+      # First Setup runs in Umbriel, see firstsetup.desktop.
+      - rm -r /usr/lib/systemd/user/gnome-session@firstsetup.target.d
+
+  - name: remove-gnome-session
+    type: shell
+    commands:
+      - apt-mark unhold gnome-control-center
+      - apt-mark manual systemd-oomd
+
+      - systemctl disable fix-gdm-permissions.service gdm3.service
+      - systemctl mask fix-gdm-permissions.service
+
+      - >-
+        apt-get --solver internal purge -y
+        gdm3
+        gnome-browser-connector
+        gnome-classic
+        gnome-control-center
+        gnome-session
+        'gnome-shell*'
+        ibus
+        ibus-gtk
+        ibus-gtk3
+        ibus-gtk4
+        ibus-table
+        im-config
+        mutter
+        mutter-common
+        xdg-desktop-portal-gnome
+
+# Applications and services
+commands:
+  - >-
+    apt-get --solver internal purge -y
+    evolution-data-server
+    gnome-accessibility-themes
+    gnome-backgrounds
+    gnome-bluetooth-sendto
+    gnome-color-manager
+    gnome-disk-utility
+    gnome-epub-thumbnailer
+    gnome-menus
+    gnome-online-accounts
+    gnome-pkg-tools
+    gnome-remote-desktop
+    gnome-sushi
+    gnome-user-docs
+    gnome-user-share
+    localsearch
+    nautilus
+    ptyxis
+    python3-nautilus
+    rygel
+    ssh-askpass-gnome
+    tinysparql
+    vanilla-gnome-default-settings
+    yelp

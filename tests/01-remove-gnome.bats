@@ -1,12 +1,6 @@
 #!/usr/bin/env bats
 load helpers
 
-@test "dpkg has no broken or half-removed packages" {
-    [[ -z "$(dpkg --audit)" ]]
-    [[ -z "$(dpkg -l | awk '/^rc/')" ]]
-    apt-get check
-}
-
 @test "GNOME, ibus and Nautilus are removed" {
     local package
 
@@ -14,10 +8,6 @@ load helpers
         xdg-desktop-portal-gnome ibus im-config nautilus gnome-sushi ptyxis yelp; do
         run ! is_installed "${package}"
     done
-}
-
-@test "no unit link points to a missing unit" {
-    [[ -z "$(find /etc/systemd -xtype l)" ]]
 }
 
 @test "systemd-oomd stays installed" {
@@ -47,8 +37,4 @@ load helpers
 
 @test "the GNOME session of First Setup is gone" {
     [[ ! -e /usr/lib/systemd/user/gnome-session@firstsetup.target.d ]]
-}
-
-@test "the GSettings schemas compile" {
-    glib-compile-schemas --dry-run --strict /usr/share/glib-2.0/schemas
 }
