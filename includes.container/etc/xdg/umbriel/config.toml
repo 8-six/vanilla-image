@@ -1,8 +1,6 @@
 [include]
 files = [
   "/usr/share/umbriel/config.toml",
-
-  # Written by First Setup
   "/etc/xdg/umbriel/keyboard.toml",
 ]
 
@@ -16,15 +14,9 @@ QT_QPA_PLATFORM = "wayland;xcb"
 # Applies to Qt 5 and Qt 6, because the qt6ct plugin also accepts "qt5ct".
 QT_QPA_PLATFORMTHEME = "qt5ct"
 
-# ==============================================================================
-# Layer rules
-
 [[layer_rule]]
 match.namespace = "^noctalia-window-switcher$"
 blur = true
-
-# ==============================================================================
-# Window rules
 
 [[window_rule]]
 match.app_id = "^com\\.onepassword\\.OnePassword$"
@@ -40,7 +32,6 @@ default_floating = true
 match.app_id = "^steam$"
 default_floating = true
 
-# Main window
 [[window_rule]]
 match.app_id = "^steam$"
 match.title = "^[Ss]team$"
@@ -53,118 +44,3 @@ confine_pointer = true
 [[window_rule]]
 match.app_id = "^zenity$"
 default_floating = true
-
-# ==============================================================================
-# Keybinds
-#
-# Mod             focus
-# Mod+Ctrl        move
-# Mod+Shift       focus a monitor
-# Mod+Ctrl+Shift  move to a monitor
-#
-# /usr/share/umbriel/config.toml defines the binds that are not listed here.
-
-[keybinds]
-# Applications
-"Alt+Shift+S" = "spawn noctalia msg screenshot-region"
-"Ctrl+Shift+Space" = { action = "spawn 1password --quick-access", repeat = false }
-"Mod+Alt+L" = { action = "spawn noctalia msg session lock", repeat = false }
-"Mod+Comma" = "spawn noctalia msg settings-toggle"
-"Mod+Ctrl+A" = "spawn noctalia msg annotate"
-"Mod+S" = "spawn noctalia msg panel-toggle control-center"
-"Mod+Shift+A" = "spawn noctalia msg screenshot-annotate"
-"Mod+Space" = "spawn noctalia msg panel-toggle launcher"
-"XF86AudioMicMute" = { action = "spawn noctalia msg mic-mute", allow_when_locked = true, repeat = false }
-
-# Window switcher and overview
-"Alt+Shift+Tab" = "spawn noctalia msg window-switcher hold reverse"
-"Alt+Tab" = "spawn noctalia msg window-switcher hold"
-"Mod+Tab" = { action = "overview-toggle", repeat = false }
-
-# Focus a window
-"Alt+WheelDown" = { action = "window-focus-right", cooldown_ms = 150 }
-"Alt+WheelUp" = { action = "window-focus-left", cooldown_ms = 150 }
-"Mod+H" = "window-focus-left"
-"Mod+J" = "window-focus-down"
-"Mod+K" = "window-focus-up"
-"Mod+L" = "window-focus-right"
-"Mod+Left" = "window-focus-left"
-"Mod+Right" = "window-focus-right"
-
-# Move a window or column
-"Mod+BracketLeft" = "window-consume-or-expel-left"
-"Mod+BracketRight" = "window-consume-or-expel-right"
-"Mod+C" = "column-center"
-"Mod+Ctrl+Down" = "window-move-down"
-"Mod+Ctrl+H" = "column-move-left"
-"Mod+Ctrl+J" = "window-move-down"
-"Mod+Ctrl+K" = "window-move-up"
-"Mod+Ctrl+L" = "column-move-right"
-"Mod+Ctrl+Left" = "column-move-left"
-"Mod+Ctrl+Right" = "column-move-right"
-"Mod+Ctrl+Up" = "window-move-up"
-
-# Window size and state
-"Mod+Equal" = "window-modify-primary-extent +0.1"
-"Mod+F" = { action = "window-toggle-maximize", repeat = false }
-"Mod+Minus" = "window-modify-primary-extent -0.1"
-"Mod+Shift+Equal" = "window-modify-secondary-extent +0.1"
-"Mod+Shift+F" = { action = "window-toggle-fullscreen", repeat = false }
-"Mod+Shift+Minus" = "window-modify-secondary-extent -0.1"
-"Mod+Shift+V" = { action = "window-focus-switch-floating", repeat = false }
-"Mod+V" = { action = "window-toggle-floating", repeat = false }
-
-# Focus a workspace
-"Mod+Down" = "workspace-next"
-"Mod+I" = "workspace-previous"
-"Mod+Page_Down" = "workspace-next"
-"Mod+Page_Up" = "workspace-previous"
-"Mod+U" = "workspace-next"
-"Mod+Up" = "workspace-previous"
-"Mod+WheelDown" = { action = "workspace-next", cooldown_ms = 150 }
-"Mod+WheelUp" = { action = "workspace-previous", cooldown_ms = 150 }
-
-# Move a column to a workspace
-"Mod+Ctrl+1" = "column-move-to-workspace --index 1"
-"Mod+Ctrl+2" = "column-move-to-workspace --index 2"
-"Mod+Ctrl+3" = "column-move-to-workspace --index 3"
-"Mod+Ctrl+4" = "column-move-to-workspace --index 4"
-"Mod+Ctrl+5" = "column-move-to-workspace --index 5"
-"Mod+Ctrl+6" = "column-move-to-workspace --index 6"
-"Mod+Ctrl+7" = "column-move-to-workspace --index 7"
-"Mod+Ctrl+8" = "column-move-to-workspace --index 8"
-"Mod+Ctrl+9" = "column-move-to-workspace --index 9"
-"Mod+Ctrl+I" = "column-move-to-workspace-previous"
-"Mod+Ctrl+Page_Down" = "column-move-to-workspace-next"
-"Mod+Ctrl+Page_Up" = "column-move-to-workspace-previous"
-"Mod+Ctrl+U" = "column-move-to-workspace-next"
-
-# Reorder workspaces
-"Mod+Shift+I" = "workspace-move-up"
-"Mod+Shift+Page_Down" = "workspace-move-down"
-"Mod+Shift+Page_Up" = "workspace-move-up"
-"Mod+Shift+U" = "workspace-move-down"
-
-# Focus a monitor
-"Mod+Shift+Down" = "output-focus-down"
-"Mod+Shift+H" = "output-focus-left"
-"Mod+Shift+J" = "output-focus-down"
-"Mod+Shift+K" = "output-focus-up"
-"Mod+Shift+L" = "output-focus-right"
-"Mod+Shift+Left" = "output-focus-left"
-"Mod+Shift+Right" = "output-focus-right"
-"Mod+Shift+Up" = "output-focus-up"
-
-# Move a column to a monitor
-"Mod+Ctrl+Shift+Down" = "column-move-to-output-down"
-"Mod+Ctrl+Shift+H" = "column-move-to-output-left"
-"Mod+Ctrl+Shift+J" = "column-move-to-output-down"
-"Mod+Ctrl+Shift+K" = "column-move-to-output-up"
-"Mod+Ctrl+Shift+L" = "column-move-to-output-right"
-"Mod+Ctrl+Shift+Left" = "column-move-to-output-left"
-"Mod+Ctrl+Shift+Right" = "column-move-to-output-right"
-"Mod+Ctrl+Shift+Up" = "column-move-to-output-up"
-
-# Scratchpad
-"Mod+Alt+Space" = "scratchpad-toggle"
-"Mod+Ctrl+Space" = { action = "window-toggle-scratchpad", repeat = false }

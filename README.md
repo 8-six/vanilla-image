@@ -50,9 +50,15 @@ Apps and games:
 pkexec abroot rebase ghcr.io/8-six/vanilla-image:latest
 ```
 
+A user created before the rebase does not have the default files of this image, such as the Umbriel keybinds. After the restart, copy the missing ones:
+
+```bash
+cp -r --update=none /etc/skel/. ~/
+```
+
 ## Keybinds
 
-The Umbriel keybinds follow [niri](https://niri-wm.github.io/niri/). The modifiers have the same meaning in every bind:
+The Umbriel keybinds are in `~/.config/umbriel/config.toml` and follow [niri](https://niri-wm.github.io/niri/). The modifiers have the same meaning in every bind:
 
 | Modifier         | Action            |
 | ---------------- | ----------------- |

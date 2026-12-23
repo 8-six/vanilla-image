@@ -1,11 +1,3 @@
-# Rules for common applications.
-# `umbriel windows` lists the application IDs and titles of open windows.
-# Reference: https://docs.noctalia.dev/umbriel/window-rules/
-
-# ==============================================================================
-# Code editors
-
-# Two thirds of the screen
 [[window_rule]]
 match.app_id = [
   "^[Cc]ode(-oss|-insiders)?$",
@@ -24,19 +16,11 @@ default_scrolling_extent = 0.667
 match.title = "^Android Emulator - "
 default_floating = true
 
-# ==============================================================================
-# Browsers
-
-# Popups of extensions, such as password managers
 [[window_rule]]
 match.app_id = "^(firefox|org\\.mozilla\\.firefox)$"
 match.title = "^Extension: "
 default_floating = true
 
-# ==============================================================================
-# Password managers
-
-# Hidden from screenshots and screen sharing
 [[window_rule]]
 match.app_id = [
   "^[Bb]itwarden$",
@@ -45,16 +29,9 @@ match.app_id = [
 ]
 block_capture = true
 
-# ==============================================================================
-# Recording
-
-# Keeps the preview active on a hidden workspace
 [[window_rule]]
 match.app_id = "^com\\.obsproject\\.Studio$"
 background_render = true
-
-# ==============================================================================
-# Settings and utilities
 
 [[window_rule]]
 match.app_id = [
@@ -70,9 +47,6 @@ match.app_id = [
   "^qt[56]ct$",
 ]
 default_floating = true
-
-# ==============================================================================
-# Launchers
 
 # fuzzel uses the namespace "launcher".
 [[layer_rule]]

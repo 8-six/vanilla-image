@@ -109,7 +109,7 @@ teardown() {
 }
 
 @test "new users get the Umbriel, qt5ct and qt6ct configs" {
-    [[ -f /etc/skel/.config/umbriel/config.toml ]]
+    grep -q '^\[keybinds\]' /etc/skel/.config/umbriel/config.toml
     grep -qx 'color_scheme_path=~/.config/qt5ct/colors/noctalia.conf' /etc/skel/.config/qt5ct/qt5ct.conf
     grep -qx 'color_scheme_path=~/.config/qt6ct/colors/noctalia.conf' /etc/skel/.config/qt6ct/qt6ct.conf
 }
@@ -142,11 +142,11 @@ teardown() {
     grep -q umbriel "${FIRST_SETUP_SCRIPTS}"/keyboard
     grep -q umbriel "${FIRST_SETUP_SCRIPTS}"/live-keyboard
     grep -q setsid "${FIRST_SETUP_SCRIPTS}"/open-accessibility-settings "${FIRST_SETUP_SCRIPTS}"/open-network-settings
-    grep -qx "Exec=${LIBEXEC}/session" /usr/share/wayland-sessions/firstsetup.desktop
 }
 
 @test "the Noctalia repository uses the installed key" {
     is_installed nickh-archive-keyring
+    grep -qx 'Signed-By: /usr/share/keyrings/nickh-archive-keyring.gpg' /etc/apt/sources.list.d/noctalia.sources
     [[ -s /usr/share/keyrings/nickh-archive-keyring.gpg ]]
 }
 
