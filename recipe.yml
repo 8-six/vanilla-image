@@ -4,20 +4,6 @@ id: vanilla-image
 name: Vanilla Image
 
 stages:
-  - id: tools
-    base: docker.io/library/golang:1.27
-
-    copy:
-      - srcdst:
-          cmd: /src/cmd
-
-    modules:
-      - name: tools-build
-        type: shell
-        commands:
-          - cd /src/cmd
-          - CGO_ENABLED=0 go build -trimpath -ldflags=-s -o /out/ ./gorun
-
   - id: base
     base: ghcr.io/vanilla-os/gnome:latest
 
@@ -56,11 +42,6 @@ stages:
       DEBIAN_FRONTEND: noninteractive
 
     cleanup: *cleanup
-
-    copy:
-      - from: tools
-        srcdst:
-          /out/: /usr/bin/
 
     modules:
       - name: build-modules

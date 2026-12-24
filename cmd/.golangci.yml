@@ -70,10 +70,6 @@ linters:
       - path: _test\.go
         linters: [dupl, funlen, goconst, maintidx]
 
-      - path: gorun/
-        linters: [gosec]
-        text: ^(G204|G304|G306|G702|G703)
-
       - path: upgrade/
         linters: [gosec]
         text: ^(G204|G304|G306)

@@ -42,7 +42,6 @@ Apps and games:
 - 1Password
 - GameMode. First Setup adds new users to the `gamemode` group; add an existing user with `pkexec usermod -aG gamemode "$USER"`
 - NVIDIA shader cache of 12 GB without cleanup, and `ntsync` for Proton
-- `gorun`, which runs Go files as scripts (needs `go` in `PATH`, for example from a Distrobox or Homebrew)
 
 ## Install
 

@@ -24,7 +24,7 @@ sources:
   - url: https://example.org/key.asc
     checksum: %s
 `
-	oldRecipe = "vibversion: 1.0.0\nbase: docker.io/library/golang:1.26\n"
+	oldRecipe = "vibversion: 1.0.0\n"
 	oldDprint = `{ "plugins": ["npm:dprint-plugin-yaml@0.5.1"] }`
 )
 
@@ -57,7 +57,6 @@ func setup(t *testing.T) remote {
 
 	pages := map[string]string{
 		snapshotURL:                          ".20260404T000000Z.tmp/\n20260202T000000Z\n20260303T000000Z\n",
-		goURL:                                "go1.27.5\ntime x\n",
 		npmURL + "dprint-plugin-yaml/latest": `{"version":"0.6.0"}`,
 		"https://github.com/" + vibRepo + "/releases/download/v1.1.0/vib-amd64": "vib 1.1.0",
 		"https://github.com/o/theme/releases/download/v1.1/theme-v1.1.tar.xz":   "theme 1.1",
@@ -99,7 +98,7 @@ func TestRun_AppliesConfirmedUpdates(t *testing.T) {
 		"grep 'repo3.vanillaos.org/20260303T000000Z'",
 		"download/v1.1/theme-v1.1.tar.xz\n    checksum: " + checksum("theme 1.1"),
 		"key.asc\n    checksum: " + checksum("new key"),
-		"vibversion: 1.1.0\n", "golang:1.27\n",
+		"vibversion: 1.1.0\n",
 		checksum("vib 1.1.0") + "  vib-amd64\n",
 		strings.Repeat(usesAction("v5"), 2),
 		"npm:dprint-plugin-yaml@0.6.0",
@@ -155,7 +154,7 @@ func TestRun_ChangesNothingWithoutAnswer(t *testing.T) {
 		t.Error("files changed without a yes")
 	}
 
-	if !strings.Contains(out.String(), "0 of 7 updates") {
+	if !strings.Contains(out.String(), "0 of 6 updates") {
 		t.Errorf("unexpected summary:\n%s", out.String())
 	}
 }

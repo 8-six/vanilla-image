@@ -39,7 +39,6 @@ func source(url, content string) string {
 func TestChecks_FindNothingWhenCurrent(t *testing.T) {
 	r := fakeRemote(map[string]string{
 		snapshotURL: "20260101T000000Z\n20260202T000000Z\n",
-		goURL:       "go1.27.5\n",
 		tomlURL:     `{"version":"0.7.0"}`,
 		themeURL:    "theme",
 	}, "v1.0")
@@ -51,7 +50,6 @@ func TestChecks_FindNothingWhenCurrent(t *testing.T) {
 		"snapshot": {checkSnapshot, "s#repo3.vanillaos.org/20260101T000000Z#repo3.vanillaos.org/20260202T000000Z#'"},
 		"sources":  {checkSources, source(themeURL, "theme")},
 		"vib":      {checkVib, "vibversion: 1.0"},
-		"go":       {checkGo, "library/golang:1.27"},
 		"actions":  {checkActions, "uses: o/action@" + commit("v1.0") + " # v1.0"},
 		"dprint":   {checkDprint, `"npm:@dprint/toml@0.7.0"`},
 	} {
@@ -69,14 +67,13 @@ func TestChecks_FindNothingWhenCurrent(t *testing.T) {
 func TestChecks_RejectUnexpectedPages(t *testing.T) {
 	const page = "<html>maintenance</html>"
 
-	r := fakeRemote(map[string]string{snapshotURL: page, goURL: page, tomlURL: page})
+	r := fakeRemote(map[string]string{snapshotURL: page, tomlURL: page})
 
 	for name, test := range map[string]struct {
 		find check
 		text string
 	}{
 		"snapshot": {checkSnapshot, "#repo3.vanillaos.org/20260202T000000Z#'"},
-		"go":       {checkGo, "library/golang:1.27"},
 		"dprint":   {checkDprint, `"npm:@dprint/toml@0.7.0"`},
 	} {
 		t.Run(name, func(t *testing.T) {
@@ -173,7 +170,6 @@ func TestPins_MatchThisRepository(t *testing.T) {
 	}{
 		"actions":  {actionPin, strings.Count(text, "uses: ")},
 		"dprint":   {dprintPin, strings.Count(text, `"npm:`)},
-		"go":       {goPin, strings.Count(text, "library/golang:")},
 		"snapshot": {snapshotPin, strings.Count(text, "sed -i -E 's#repo3")},
 		"sources":  {sourcePin, strings.Count(text, "checksum: ")},
 		"vib":      {vibPin, 1},

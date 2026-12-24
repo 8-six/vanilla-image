@@ -14,7 +14,6 @@ import (
 
 const (
 	snapshotURL = "https://repo3.vanillaos.org/"
-	goURL       = "https://go.dev/VERSION?m=text"
 	npmURL      = "https://registry.npmjs.org/"
 	vibRepo     = "Vanilla-OS/Vib"
 )
@@ -30,15 +29,13 @@ var (
 	actionPin    = regexp.MustCompile(`(?m)uses: ([\w.-]+/[\w.-]+)@([0-9a-f]{40}) # (v[\d.]+)$`)
 	vibPin       = regexp.MustCompile(`vibversion: ([\d.]+)`)
 	vibFile      = regexp.MustCompile(`(?m)^([0-9a-f]{64})  (\S+)$`)
-	goPin        = regexp.MustCompile(`library/golang:(\d+\.\d+)`)
-	goRelease    = regexp.MustCompile(`^go(\d+\.\d+)`)
 	dprintPin    = regexp.MustCompile(`"npm:((?:@[\w.-]+/)?[\w.-]+)@([\d.]+)"`)
 )
 
 type check func(ctx context.Context, r remote, text string) ([]update, error)
 
 func findUpdates(ctx context.Context, r remote, f files) ([]update, error) {
-	checks := []check{checkSnapshot, checkSources, checkVib, checkGo, checkActions, checkDprint}
+	checks := []check{checkSnapshot, checkSources, checkVib, checkActions, checkDprint}
 	errs := make([]error, 0, len(checks))
 	text := f.text()
 
@@ -175,33 +172,6 @@ func checkVib(ctx context.Context, r remote, text string) ([]update, error) {
 	}
 
 	return []update{{name: "Vib", from: pin[1], to: latest, edits: edits}}, nil
-}
-
-func checkGo(ctx context.Context, r remote, text string) ([]update, error) {
-	pin := goPin.FindStringSubmatch(text)
-	if pin == nil {
-		return nil, nil
-	}
-
-	body, err := r.get(ctx, goURL)
-	if err != nil {
-		return nil, err
-	}
-
-	release := goRelease.FindStringSubmatch(string(body))
-	if release == nil {
-		return nil, fmt.Errorf("read %s: %w", goURL, errNotFound)
-	}
-
-	latest := newestSameShape(pin[1], release[1:])
-	if latest == pin[1] {
-		return nil, nil
-	}
-
-	return []update{{
-		name: "Go", from: pin[1], to: latest, note: "https://go.dev/doc/go" + latest,
-		edits: []edit{{pin[0], "library/golang:" + latest}},
-	}}, nil
 }
 
 func checkActions(ctx context.Context, r remote, text string) ([]update, error) {
