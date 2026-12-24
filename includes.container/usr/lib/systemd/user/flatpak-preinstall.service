@@ -1,0 +1,15 @@
+[Unit]
+Description=Install the Flatpak apps of the image
+PartOf=graphical-session.target
+After=graphical-session.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/flatpak remote-add --user --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
+ExecStart=/usr/bin/flatpak preinstall --user --noninteractive
+# Tries again until there is a network.
+Restart=on-failure
+RestartSec=30
+
+[Install]
+WantedBy=graphical-session.target

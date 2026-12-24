@@ -39,6 +39,7 @@ System:
 
 Apps and games:
 
+- Bazaar as the app store, instead of GNOME Software. It installs from Flathub on the first login
 - 1Password
 - GameMode. First Setup adds new users to the `gamemode` group; add an existing user with `pkexec usermod -aG gamemode "$USER"`
 - NVIDIA shader cache of 12 GB without cleanup, and `ntsync` for Proton

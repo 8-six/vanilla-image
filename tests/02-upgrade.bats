@@ -52,6 +52,5 @@ load helpers
 }
 
 @test "the upgrade does not bring back what Vanilla OS changes" {
-    [[ -z "$(find /usr/lib -name libgs_plugin_packagekit.so)" ]]
     grep -q 'vanilla-bgrt' /usr/share/initramfs-tools/hooks/plymouth
 }

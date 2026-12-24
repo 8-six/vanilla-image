@@ -57,6 +57,8 @@ commands:
       gnome-online-accounts \
       gnome-pkg-tools \
       gnome-remote-desktop \
+      gnome-software \
+      gnome-software-common \
       gnome-sushi \
       gnome-user-docs \
       gnome-user-share \

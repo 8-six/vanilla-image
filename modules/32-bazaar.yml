@@ -1,0 +1,5 @@
+name: bazaar
+type: shell
+
+commands:
+  - systemctl --global enable flatpak-preinstall.service
