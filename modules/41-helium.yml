@@ -1,0 +1,27 @@
+# Installs the archive in /usr/lib/helium. The .deb has no signature and installs in /opt, which ABRoot replaces with a
+# link to /var/opt.
+name: helium
+type: shell
+
+sources:
+  - type: file
+    url: https://raw.githubusercontent.com/imputnet/helium-linux/main/pubkey.asc
+    checksum: e25c51e39b68d79d89bd26fc1200791f590f2e780efb946d62ca25ff5487d022
+
+commands:
+  - cd /sources/helium
+
+  - export GNUPGHOME="$(mktemp -d)"
+  - gpg --import pubkey/helium.asc
+
+  - version="$(curl -fsSLI -o /dev/null -w '%{url_effective}' https://github.com/imputnet/helium-linux/releases/latest | sed 's|.*/||')"
+  - curl -fsSL --remote-name-all "https://github.com/imputnet/helium-linux/releases/download/$version/helium-$version-x86_64_linux.tar.xz{,.asc}"
+  - gpg --verify "helium-$version-x86_64_linux.tar.xz.asc" "helium-$version-x86_64_linux.tar.xz"
+  - rm -rf "$GNUPGHOME"
+
+  - mkdir /usr/lib/helium
+  - tar -xJf "helium-$version-x86_64_linux.tar.xz" -C /usr/lib/helium --strip-components=1 --no-same-owner
+
+  - install -D -m 644 /usr/lib/helium/product_logo_256.png /usr/share/icons/hicolor/256x256/apps/helium.png
+  - install -m 644 /usr/lib/helium/helium.desktop /usr/share/applications/
+  - update-desktop-database

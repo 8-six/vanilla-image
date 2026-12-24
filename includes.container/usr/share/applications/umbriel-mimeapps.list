@@ -1,2 +1,6 @@
 [Default Applications]
+application/xhtml+xml=helium.desktop
 inode/directory=dev.noctalia.luciole.desktop
+text/html=helium.desktop
+x-scheme-handler/http=helium.desktop
+x-scheme-handler/https=helium.desktop

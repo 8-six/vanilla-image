@@ -1,0 +1,6 @@
+#!/bin/sh
+flags="${XDG_CONFIG_HOME:-$HOME/.config}/helium-flags.conf"
+[ -f "$flags" ] || flags=/etc/helium/flags.conf
+
+# shellcheck disable=SC2046
+exec /usr/lib/helium/helium-wrapper $(grep -v '^#' "$flags") "$@"

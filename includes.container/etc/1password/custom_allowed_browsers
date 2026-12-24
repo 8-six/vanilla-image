@@ -1,0 +1,4 @@
+# 1Password answers these programs and the browsers that it knows.
+helium
+# Starts BrowserSupport for the Flatpak browsers.
+xdg-native-messaging-proxy

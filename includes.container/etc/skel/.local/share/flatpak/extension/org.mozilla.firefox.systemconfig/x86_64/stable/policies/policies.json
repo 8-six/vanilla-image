@@ -1,0 +1,10 @@
+{
+  "policies": {
+    "Preferences": {
+      "widget.use-xdg-desktop-portal.native-messaging-proxy": {
+        "Value": 1,
+        "Status": "default"
+      }
+    }
+  }
+}
