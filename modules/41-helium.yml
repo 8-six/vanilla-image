@@ -1,5 +1,4 @@
-# Installs the archive in /usr/lib/helium. The .deb has no signature and installs in /opt, which ABRoot replaces with a
-# link to /var/opt.
+# The .deb has no signature and installs in /opt, which ABRoot replaces with a link to /var/opt.
 name: helium
 type: shell
 

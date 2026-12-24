@@ -41,7 +41,7 @@ Apps and games:
 
 - Bazaar as the app store, instead of GNOME Software. It installs from Flathub on the first login
 - Helium as the default browser
-- 1Password, connected to Helium and to the Flatpak versions of Firefox and LibreWolf
+- 1Password, connected to Helium
 - GameMode. First Setup adds new users to the `gamemode` group; add an existing user with `pkexec usermod -aG gamemode "$USER"`
 - NVIDIA shader cache of 12 GB without cleanup, and `ntsync` for Proton
 
@@ -124,19 +124,13 @@ tailscale serve --bg https+insecure://localhost:47990
 
 Then add `csrf_allowed_origins = https://<machine-name>.<tailnet>.ts.net` to `~/.config/sunshine/sunshine.conf` and restart Sunshine, or it refuses changes from that address.
 
-## Browsers
+## Helium
 
-Install the 1Password extension in the browser, then turn on `Settings > Browser > Connect with 1Password in the browser` in the app. Helium, Firefox and LibreWolf then unlock together with the app.
+To unlock the 1Password extension together with the app, turn on `Settings > Browser > Connect with 1Password in the browser` in the app.
 
-Flatpak versions of Firefox and LibreWolf reach 1Password through [xdg-native-messaging-proxy](https://github.com/flatpak/xdg-native-messaging-proxy). They can start the programs that extensions use, but no other command outside the sandbox. A user created before this image needs the files of `/etc/skel`, see [Install](#install).
+The NVIDIA card decodes the videos, which Chromium calls experimental. If a video is black or Helium crashes, create an empty `~/.config/helium-flags.conf`, which replaces the flags of `/etc/helium/flags.conf`.
 
-Flatpak versions of Chrome and Chromium cannot use that service. The usual workaround lets the browser run any command outside the sandbox, so this image does not set it up. Use Helium instead.
-
-To add another browser, write the name of its program in `/etc/1password/custom_allowed_browsers` and restart 1Password.
-
-The NVIDIA card decodes the videos in Helium, which Chromium calls experimental. If a video is black or Helium crashes, copy `/etc/helium/flags.conf` to `~/.config/helium-flags.conf` and remove the flag there. `chrome://gpu` shows what is in use.
-
-Helium has the version of the day of the build and does not update itself. Restart after an ABRoot upgrade to get the new one.
+Helium does not update itself. Each build of the image has the newest version.
 
 ## Build
 
