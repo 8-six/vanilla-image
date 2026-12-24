@@ -6,41 +6,11 @@ files = [
 
 [environment]
 QT_IM_MODULE = "fcitx"
+QT_QPA_PLATFORM = "wayland;xcb"
+QT_QPA_PLATFORMTHEME = "qt5ct"
 XCOMPOSEFILE = "/etc/xdg/umbriel/XCompose"
 XMODIFIERS = "@im=fcitx"
-
-QT_QPA_PLATFORM = "wayland;xcb"
-
-# Applies to Qt 5 and Qt 6, because the qt6ct plugin also accepts "qt5ct".
-QT_QPA_PLATFORMTHEME = "qt5ct"
-
-[[layer_rule]]
-match.namespace = "^noctalia-window-switcher$"
-blur = true
 
 [[window_rule]]
 match.app_id = "^com\\.onepassword\\.OnePassword$"
 block_capture = true
-default_floating = true
-
-[[window_rule]]
-match.app_id = "^dev\\.zed\\.Zed$"
-match.is_dialog = true
-default_floating = true
-
-[[window_rule]]
-match.app_id = "^steam$"
-default_floating = true
-
-[[window_rule]]
-match.app_id = "^steam$"
-match.title = "^[Ss]team$"
-default_floating = false
-
-[[window_rule]]
-match.app_id = "^steam_app_.*$"
-confine_pointer = true
-
-[[window_rule]]
-match.app_id = "^zenity$"
-default_floating = true
