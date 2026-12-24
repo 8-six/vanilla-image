@@ -1,0 +1,4 @@
+Types: deb
+URIs: https://pkg.noctalia.dev/deb/
+Suites: unstable/
+Signed-By: /usr/share/keyrings/nickh-archive-keyring.gpg

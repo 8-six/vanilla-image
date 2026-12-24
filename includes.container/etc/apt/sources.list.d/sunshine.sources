@@ -1,0 +1,5 @@
+Types: deb
+URIs: https://dl.cloudsmith.io/public/lizardbyte/stable/deb/ubuntu
+Suites: resolute
+Components: main
+Signed-By: /usr/share/keyrings/lizardbyte-archive-keyring.asc

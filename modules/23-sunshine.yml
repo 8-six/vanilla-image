@@ -2,22 +2,6 @@ name: sunshine
 type: shell
 
 modules:
-  # The Debian packages are for trixie and need a library that sid no longer has. The Ubuntu 26.04 ones work on sid.
-  - name: sunshine-repo
-    type: shell
-    sources:
-      - type: file
-        url: https://dl.cloudsmith.io/public/lizardbyte/stable/gpg.04C871E8D308324E.key
-        checksum: 61d6a373c1c810e8f6e76a35dffc124f6f2f913f7f66641a05ab9e8d0c0c91d0
-    commands:
-      - install -m 644 /sources/sunshine-repo/gpg.04C871E8D308324E/sunshine-repo.key /usr/share/keyrings/lizardbyte-archive-keyring.asc
-
-      - |-
-        printf 'Types: deb\nURIs: https://dl.cloudsmith.io/public/lizardbyte/stable/deb/ubuntu\nSuites: resolute\nComponents: main\nSigned-By: /usr/share/keyrings/lizardbyte-archive-keyring.asc\n' \
-          > /etc/apt/sources.list.d/sunshine.sources
-
-      - apt-get update --error-on=any
-
   - name: sunshine-packages
     type: apt
     sources:

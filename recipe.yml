@@ -47,6 +47,7 @@ stages:
       - name: build-modules
         type: includes
         includes:
+          - modules/05-repositories.yml
           - modules/10-noctalia.yml
           - modules/11-system.yml
           - modules/20-ufw.yml
@@ -65,17 +66,14 @@ stages:
       - name: build-finish
         type: shell
         commands:
-          # If ufw is enabled earlier, "ufw allow" changes iptables and fails.
           - sed -i 's/^ENABLED=no/ENABLED=yes/' /etc/ufw/ufw.conf
 
           - apt-get clean
           - lpkg --lock
 
-          # Every machine creates its own ID.
           - rm -f /etc/machine-id /var/lib/dbus/machine-id
 
-          # ABRoot merges the users, groups and shells of /sysconf into the /etc of the machine.
-          # Docker mounts the excluded files during the build.
+          # ABRoot takes the users, groups and shells of an upgrade from /sysconf.
           - |-
             rsync -a --delete \
               --exclude=/hostname --exclude=/hosts --exclude=/resolv.conf \

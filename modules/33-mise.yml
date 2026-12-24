@@ -2,22 +2,6 @@ name: mise
 type: shell
 
 modules:
-  - name: mise-repo
-    type: shell
-    sources:
-      - type: file
-        url: https://mise.jdx.dev/gpg-key.pub
-        checksum: 91c72340c5cc84ae2ba98c1070083feacf789b0a4a3d34b2416147769e475d96
-    commands:
-      - install -m 644 /sources/mise-repo/gpg-key/mise-repo.pub /usr/share/keyrings/mise-archive-keyring.asc
-
-      - |-
-        printf 'Types: deb\nURIs: https://mise.jdx.dev/deb\nSuites: stable\nComponents: main\nSigned-By: /usr/share/keyrings/mise-archive-keyring.asc\n' \
-          > /etc/apt/sources.list.d/mise.sources
-
-      - apt-get update --error-on=any
-
-  # The package has the completions.
   - name: mise-packages
     type: apt
     sources:
@@ -27,5 +11,4 @@ modules:
 commands:
   - echo 'eval "$(mise activate bash)"' >> /etc/bash.bashrc
 
-  # "mise self-update" shows this message. The original one tells the user to run apt.
   - echo 'message = "mise is part of the system image. To update it, run pkexec abroot upgrade and restart."' > /usr/lib/mise/mise-self-update-instructions.toml

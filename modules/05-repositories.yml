@@ -1,0 +1,42 @@
+name: repositories
+type: shell
+
+modules:
+  - name: noctalia-key
+    type: shell
+    sources:
+      - type: file
+        url: https://pkg.noctalia.dev/deb/nickh-archive-keyring.deb
+        checksum: 2f58e934a5983b41dbd0d9e30fbf246f7eaef1d0c02132cf1d6f69cb87c1074f
+    commands:
+      - dpkg -i /sources/noctalia-key/nickh-archive-keyring/noctalia-key.deb
+
+  - name: tailscale-key
+    type: shell
+    sources:
+      - type: file
+        url: https://pkgs.tailscale.com/stable/debian/sid.noarmor.gpg
+        checksum: 3e03dacf222698c60b8e2f990b809ca1b3e104de127767864284e6c228f1fb39
+    commands:
+      - install -m 644 /sources/tailscale-key/sid.noarmor/tailscale-key.gpg /usr/share/keyrings/tailscale-archive-keyring.gpg
+
+  - name: sunshine-key
+    type: shell
+    sources:
+      - type: file
+        url: https://dl.cloudsmith.io/public/lizardbyte/stable/gpg.04C871E8D308324E.key
+        checksum: 61d6a373c1c810e8f6e76a35dffc124f6f2f913f7f66641a05ab9e8d0c0c91d0
+    commands:
+      - install -m 644 /sources/sunshine-key/gpg.04C871E8D308324E/sunshine-key.key /usr/share/keyrings/lizardbyte-archive-keyring.asc
+
+  - name: mise-key
+    type: shell
+    sources:
+      - type: file
+        url: https://mise.jdx.dev/gpg-key.pub
+        checksum: 91c72340c5cc84ae2ba98c1070083feacf789b0a4a3d34b2416147769e475d96
+    commands:
+      - install -m 644 /sources/mise-key/gpg-key/mise-key.pub /usr/share/keyrings/mise-archive-keyring.asc
+
+commands:
+  - apt-get update --error-on=any

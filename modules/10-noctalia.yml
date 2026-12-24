@@ -2,21 +2,6 @@ name: noctalia
 type: shell
 
 modules:
-  - name: noctalia-repo
-    type: shell
-    sources:
-      - type: file
-        url: https://pkg.noctalia.dev/deb/nickh-archive-keyring.deb
-        checksum: 2f58e934a5983b41dbd0d9e30fbf246f7eaef1d0c02132cf1d6f69cb87c1074f
-    commands:
-      - dpkg -i /sources/noctalia-repo/nickh-archive-keyring/noctalia-repo.deb
-
-      - |-
-        printf 'Types: deb\nURIs: https://pkg.noctalia.dev/deb/\nSuites: unstable/\nSigned-By: /usr/share/keyrings/nickh-archive-keyring.gpg\n' \
-          > /etc/apt/sources.list.d/noctalia.sources
-
-      - apt-get update --error-on=any
-
   - name: noctalia-packages
     type: apt
     sources:
@@ -63,10 +48,8 @@ modules:
       - cp -r /sources/noctalia-theme/*/adw-gtk3 /sources/noctalia-theme/*/adw-gtk3-dark /usr/share/themes/
 
 commands:
-  # fcitx5 recommends im-config, but Umbriel sets the input method variables.
   - apt-get --solver internal purge -y im-config
 
-  # The removal of Ptyxis installs xterm, which xdg-terminal-exec prefers to kitty.
   - apt-get --solver internal purge -y xterm
 
   - systemctl enable greetd.service
