@@ -15,7 +15,7 @@ polkit_agent = true
 
 [theme.templates]
 enable_builtin_templates = true
-builtin_ids = ["gtk3", "gtk4", "kitty", "luciole", "qt", "umbriel"]
+builtin_ids = ["gtk3", "gtk4", "kcolorscheme", "kitty", "luciole", "qt", "umbriel"]
 
 enable_community_templates = true
 community_ids = ["chromium-based", "fcitx5", "libreoffice"]

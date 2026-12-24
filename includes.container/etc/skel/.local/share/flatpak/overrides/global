@@ -1,0 +1,6 @@
+[Context]
+filesystems=xdg-config/gtk-3.0:ro;xdg-config/gtk-4.0:ro;
+
+[Environment]
+PLASMA_INTEGRATION_USE_PORTAL=1
+QT_QPA_PLATFORMTHEME=kde

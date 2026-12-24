@@ -3,3 +3,7 @@ plugins
 sources
 
 Containerfile*
+
+includes.container/etc/systemd/system/flatpak-system-setup.service
+includes.container/etc/systemd/user/flatpak-user-setup.service
+includes.container/usr/bin/user-flatpak-setup
