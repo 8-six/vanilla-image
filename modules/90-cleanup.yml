@@ -3,14 +3,8 @@ type: shell
 
 commands:
   - apt-get --solver internal autoremove -y --purge
-
-  # Vanilla OS uses pkexec. The sudo package refuses its removal without this variable.
   - SUDO_FORCE_REMOVE=yes apt-get --solver internal purge -y sudo
-
   - dpkg -l | awk '/^rc/ {print $2}' | xargs --no-run-if-empty dpkg --purge
-
   - find /etc/systemd -xtype l -delete
-
   - glib-compile-schemas /usr/share/glib-2.0/schemas
-
   - rm -rf /root/.cache /root/go

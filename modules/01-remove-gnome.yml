@@ -1,7 +1,6 @@
 name: remove-gnome
 type: shell
 
-# Runs before the upgrade, so that the build does not download GNOME updates.
 modules:
   - name: remove-gnome-files
     type: shell

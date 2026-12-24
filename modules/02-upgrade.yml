@@ -2,8 +2,7 @@ name: upgrade
 type: shell
 
 modules:
-  # Vanilla OS replaces these files of Debian packages. A diversion keeps the upgrade from restoring the originals.
-  # /usr/sbin/init mounts /var and /etc before it starts systemd.
+  # Without the diversions, the upgrade restores the Debian init, which does not mount /var and /etc.
   - name: upgrade-diversions
     type: shell
     commands:
@@ -18,15 +17,12 @@ modules:
           dpkg-divert --local --no-rename --add "$file" || exit 1; \
         done
 
-  # apt-get opens one connection per server. 16 connections are about 7 times faster.
-  # apt-get does not verify files that are already in archives/, so sha256sum does.
   - name: upgrade-packages
     type: shell
     commands:
       - cd /var/cache/apt/archives
       - apt-get full-upgrade -qq --print-uris -o Acquire::ForceHash=SHA256 | tr -d "'" > /tmp/packages
 
-      # The list is empty when the base image already has the packages of the snapshot.
       - |-
         if [ -s /tmp/packages ]; then \
           awk '{print "url=" $1 "\noutput=" $2}' /tmp/packages \
@@ -43,7 +39,6 @@ modules:
           -o Dpkg::Options::=--force-unsafe-io
       - apt-get clean
 
-# ABRoot boots the newest kernel in /boot. The hold prevents a second kernel on the installed system.
 commands:
   - kernel="$(linux-version list | linux-version sort | tail -n 1)"
   - |-
@@ -52,15 +47,13 @@ commands:
       | xargs --no-run-if-empty apt-get purge -y
   - find /usr/lib/modules -mindepth 1 -maxdepth 1 ! -name "$kernel" -exec rm -r {} +
 
-  # ABRoot moves the files of the kernel to the boot volume and fails if one is missing. Debian has no System.map.
+  # ABRoot fails without a System.map, which Debian does not ship.
   - rm -f /boot/System.map-*
   - touch "/boot/System.map-$kernel"
   - echo "$kernel" > /usr/share/vanilla/kernel-version
 
-  # The upgrade reverts this change of the base image.
   - grep -q vanilla-bgrt /usr/share/initramfs-tools/hooks/plymouth || sed -i 's/spinner|bgrt/spinner|bgrt|vanilla-bgrt/' /usr/share/initramfs-tools/hooks/plymouth
 
-  # The base image has an empty initrd. The upgrade fills it only if it installs a new kernel.
   - test -s "/boot/initrd.img-$kernel" || update-initramfs -c -k "$kernel"
 
   - apt-mark hold linux-headers-amd64 linux-image-amd64

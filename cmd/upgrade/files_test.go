@@ -25,8 +25,6 @@ func TestFilesText_HasStableOrder(t *testing.T) {
 
 func TestUpdateApply_WritesOnlyFilesWithTheVersion(t *testing.T) {
 	t.Chdir(t.TempDir())
-
-	// The files do not exist yet, so a write shows which ones apply touched.
 	f := files{"a.yml": "v1 and v1", "b.yml": "v1", "other.yml": "v3"}
 
 	err := update{edits: []edit{{"v1", "v2"}}}.apply(f)

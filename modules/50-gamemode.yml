@@ -8,7 +8,6 @@ modules:
       - packages:
           - gamemode
 
-# The gamemode group can change the CPU governor. usermod fails for every group if one does not exist.
 commands:
   - systemd-sysusers /usr/lib/sysusers.d/gamemode.conf
 

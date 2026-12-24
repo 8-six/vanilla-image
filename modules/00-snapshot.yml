@@ -1,10 +1,8 @@
 name: snapshot
 type: shell
 
-# The scheduled build updates this date and commits it when the tests pass.
 commands:
   - sed -i -E 's#repo3\.vanillaos\.org/[0-9]{8}T[0-9]{6}Z#repo3.vanillaos.org/20261215T082954Z#' /etc/apt/sources.list.d/vanilla-base.sources
   - "grep -qx 'URIs: https://repo3.vanillaos.org/20261215T082954Z' /etc/apt/sources.list.d/vanilla-base.sources"
 
-  # Without --error-on=any, a failed repository leaves the old package lists and no error.
   - apt-get update --error-on=any

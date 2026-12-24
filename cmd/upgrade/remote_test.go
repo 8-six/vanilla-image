@@ -22,8 +22,6 @@ func TestHTTPGet_ReturnsBody(t *testing.T) {
 		t.Errorf("httpGet = %q, %v", body, err)
 	}
 }
-
-// An error page must never become the content behind a new checksum.
 func TestHTTPGet_RejectsErrorStatus(t *testing.T) {
 	server := httptest.NewServer(http.NotFoundHandler())
 	defer server.Close()
@@ -33,8 +31,6 @@ func TestHTTPGet_RejectsErrorStatus(t *testing.T) {
 		t.Errorf("httpGet = %q, %v, want errStatus", body, err)
 	}
 }
-
-// redirectGitHub makes git read https://github.com/ from a local directory, which it returns.
 func redirectGitHub(t *testing.T) string {
 	t.Helper()
 
@@ -73,8 +69,6 @@ func TestGitTags_ListsTagsAndCommits(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-
-	// An action pinned to the hash of an annotated tag does not resolve to a commit.
 	for _, tag := range tags {
 		hash, err := gitCommit(t.Context(), "o/theme", tag)
 		if err != nil || hash != strings.TrimSpace(string(head)) {

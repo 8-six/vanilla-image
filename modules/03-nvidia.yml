@@ -1,4 +1,3 @@
-# Runs after the upgrade, so that DKMS builds the module for one kernel only.
 name: nvidia
 type: shell
 
@@ -22,11 +21,10 @@ modules:
           - nvidia-vaapi-driver
           - switcheroo-control
 
-    # DKMS creates this private key during the build. A published key must not sign modules.
+    # This private key signs kernel modules and must not be published.
     cleanup:
       - /var/lib/dkms/mok.key
 
-  # The Vanilla PRIME Utility calls prime-switch.
   - name: nvidia-prime
     type: shell
     sources:

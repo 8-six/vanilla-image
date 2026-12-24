@@ -2,7 +2,6 @@
 
 vanilla-first-setup --force-configure-mode
 
-# The user manager outlives the session, so the mask would affect the next login.
 systemctl --user --runtime unmask umbriel-session.target
 
 exec umbriel msg session-quit skip-confirmation

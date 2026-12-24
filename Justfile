@@ -23,7 +23,6 @@ build *args: (vib "build" "--arch" "amd64" "recipe.yml")
 
 # Run the tests inside the image
 test image=image:
-    # The image mount below does not pull.
     {{ podman }} image pull -q docker.io/bats/bats:latest > /dev/null
 
     {{ podman }} run --rm --security-opt label=disable -v ./tests:/tests:ro \

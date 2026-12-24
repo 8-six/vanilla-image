@@ -1,4 +1,3 @@
 #!/bin/sh
 
-# First Setup waits until the output is closed, so setsid detaches the process.
 setsid --fork kitty --class vanilla-network nmtui </dev/null >/dev/null 2>&1

@@ -9,7 +9,6 @@ modules:
           - smartmontools
 
 commands:
-  # Fails on each warning, because the image has no mail command.
   - rm /etc/smartmontools/run.d/10mail
 
   - systemctl enable smartmontools.service

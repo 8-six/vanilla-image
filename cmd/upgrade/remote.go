@@ -63,7 +63,6 @@ func gitTags(ctx context.Context, repo string) ([]string, error) {
 	var tags []string
 
 	for _, ref := range refs {
-		// An annotated tag has a second line, for its commit.
 		if !strings.HasSuffix(ref.name, "^{}") {
 			tags = append(tags, strings.TrimPrefix(ref.name, "refs/tags/"))
 		}
@@ -72,7 +71,6 @@ func gitTags(ctx context.Context, repo string) ([]string, error) {
 	return tags, nil
 }
 
-// gitCommit returns the commit of a tag. For an annotated tag, that is not the hash of the tag itself.
 func gitCommit(ctx context.Context, repo, tag string) (string, error) {
 	name := "refs/tags/" + tag
 
@@ -88,7 +86,6 @@ func gitCommit(ctx context.Context, repo, tag string) (string, error) {
 	return refs[len(refs)-1].hash, nil
 }
 
-// gitRefs reads over git, because the GitHub API limits anonymous requests.
 func gitRefs(ctx context.Context, repo string, patterns ...string) ([]gitRef, error) {
 	ctx, cancel := context.WithTimeout(ctx, requestTimeout)
 	defer cancel()
@@ -96,7 +93,6 @@ func gitRefs(ctx context.Context, repo string, patterns ...string) ([]gitRef, er
 	url := "https://github.com/" + repo
 
 	cmd := exec.CommandContext(ctx, "git", append([]string{"ls-remote", url}, patterns...)...)
-	// GitHub asks for a login when a repository does not exist.
 	cmd.Env = append(os.Environ(), "GIT_TERMINAL_PROMPT=0")
 
 	out, err := cmd.Output()

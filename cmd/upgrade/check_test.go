@@ -28,8 +28,6 @@ func fakeRemote(pages map[string]string, tags ...string) remote {
 		commit: func(_ context.Context, _, tag string) (string, error) { return commit(tag), nil },
 	}
 }
-
-// commit returns a fake commit hash of 40 digits for a tag.
 func commit(tag string) string { return checksum(tag)[:40] }
 
 func source(url, content string) string {
@@ -98,8 +96,6 @@ func TestCheckSources_WarnsAboutChangedKey(t *testing.T) {
 		t.Errorf("unexpected update: %+v", u)
 	}
 }
-
-// A tag can exist before its release has files. The other sources must still be checked.
 func TestCheckSources_ReportsReleaseWithoutFile(t *testing.T) {
 	const url = "https://example.org/key.asc"
 
@@ -142,8 +138,6 @@ func TestCheckActions_ListsRepeatedActionOnce(t *testing.T) {
 		t.Errorf("new pin = %q, want %q", updates[0].edits[0].new, want)
 	}
 }
-
-// The files of a release and the version that names them must change together.
 func TestCheckVib_FailsWithoutReleaseFiles(t *testing.T) {
 	text := "vibversion: 1.0.0\n" + checksum("vib") + "  vib-amd64\n"
 
@@ -152,8 +146,6 @@ func TestCheckVib_FailsWithoutReleaseFiles(t *testing.T) {
 		t.Errorf("updates %+v, error %v, want errOffline", updates, err)
 	}
 }
-
-// A pin in a form that its check does not read never gets an update, and nothing reports it.
 func TestPins_MatchThisRepository(t *testing.T) {
 	t.Chdir("../..")
 

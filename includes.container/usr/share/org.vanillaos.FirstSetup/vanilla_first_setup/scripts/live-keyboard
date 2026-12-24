@@ -9,7 +9,6 @@ case $layout in
 *+*) variant=${layout#*+} layout=${layout%%+*} ;;
 esac
 
-# The new layout may not have the old variant.
 umbriel config set input.keyboard.variant '""'
 umbriel config set input.keyboard.layout "\"$layout\""
 umbriel config set input.keyboard.variant "\"$variant\""

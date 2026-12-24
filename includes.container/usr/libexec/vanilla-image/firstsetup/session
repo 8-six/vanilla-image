@@ -2,7 +2,6 @@
 
 set -e
 
-# Prevents the start of Noctalia, Fcitx5 and autostart entries. The client script removes the mask.
 systemctl --user --runtime mask umbriel-session.target
 
 exec umbriel -c /usr/share/vanilla-image/firstsetup/umbriel.toml -s /usr/libexec/vanilla-image/firstsetup/client

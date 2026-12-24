@@ -1,4 +1,3 @@
 #!/bin/sh
-# smartd-runner calls this script for each warning. disk-alert.path watches the file.
 
 printf '%s\n' "$SMARTD_MESSAGE" >>/run/disk-alert

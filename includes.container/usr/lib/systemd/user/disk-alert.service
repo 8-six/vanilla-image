@@ -2,8 +2,6 @@
 Description=Show disk warnings from smartd
 ConditionPathExists=/run/disk-alert
 After=graphical-session.target
-
-# With a limit, repeated warnings would stop disk-alert.path.
 StartLimitIntervalSec=0
 
 [Service]

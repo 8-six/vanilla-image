@@ -62,7 +62,6 @@ func chdir(args []string) error {
 	}
 }
 
-// run continues after a failed check, so that one unreachable site does not hide the other updates.
 func run(ctx context.Context, r remote, in io.Reader, out io.Writer) error {
 	files, err := loadFiles()
 	if err != nil {

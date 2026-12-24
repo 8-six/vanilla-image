@@ -39,7 +39,6 @@ func newest(current string, tags []string) string {
 	return best
 }
 
-// newestSameShape only accepts as many numbers as current has: v4 can become v5 but not v5.1.0.
 func newestSameShape(current string, tags []string) string {
 	dots := strings.Count(current, ".")
 

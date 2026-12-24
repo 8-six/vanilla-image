@@ -21,7 +21,6 @@ const (
 var (
 	errNotFound = errors.New("no version found")
 
-	// Matches the replacement of the sed command in modules/00-snapshot.yml.
 	snapshotPin  = regexp.MustCompile(`#repo3\.vanillaos\.org/(\d{8}T\d{6}Z)#'`)
 	snapshotLine = regexp.MustCompile(`(?m)^\d{8}T\d{6}Z$`)
 	sourcePin    = regexp.MustCompile(`url: (\S+)\n\s+checksum: ([0-9a-f]{64})`)
@@ -102,7 +101,6 @@ func sha256Hex(content []byte) string {
 	return hex.EncodeToString(sum[:])
 }
 
-// checkSource returns an empty update when the source did not change.
 func checkSource(ctx context.Context, r remote, block, url, checksum string) (update, error) {
 	u := update{
 		name: url, from: checksum,
