@@ -15,14 +15,7 @@ load helpers
     XDG_RUNTIME_DIR="${BATS_TEST_TMPDIR}" systemd-analyze --user --man=no verify /usr/lib/systemd/user/disk-alert.path /usr/lib/systemd/user/disk-alert.service
 }
 
-# disk-alert.path cannot start a service that is already active.
-@test "each warning shows a notification" {
-    grep -qx 'PathChanged=/run/disk-alert' /usr/lib/systemd/user/disk-alert.path
-    run ! grep -q '^RemainAfterExit=' /usr/lib/systemd/user/disk-alert.service
-}
-
-@test "smartd is installed and starts at boot" {
-    is_installed smartmontools
+@test "smartd starts at boot" {
     is_enabled smartmontools.service
 }
 

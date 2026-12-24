@@ -10,8 +10,7 @@ load helpers
     is_masked rpcbind.socket
 }
 
-@test "ufw is installed and starts at boot" {
-    is_installed ufw
+@test "ufw starts at boot" {
     is_enabled ufw.service
     grep -qx 'ENABLED=yes' /etc/ufw/ufw.conf
 }

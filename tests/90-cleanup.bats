@@ -1,7 +1,6 @@
 #!/usr/bin/env bats
 load helpers
 
-# On an upgrade, ABRoot takes the users and groups of the new image from /sysconf, not from /etc.
 @test "/sysconf is a copy of /etc" {
     [[ -z "${SYSCONF_DIFF_AT_START}" ]]
 }

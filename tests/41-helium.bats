@@ -4,7 +4,6 @@ load helpers
 @test "helium starts and belongs to root" {
     HOME="${BATS_TEST_TMPDIR}" helium --version | grep -q '^Helium'
 
-    # 1Password refuses a browser that others can change.
     [[ "$(stat -c '%U %a' /usr/lib/helium/helium)" == "root 755" ]]
 }
 

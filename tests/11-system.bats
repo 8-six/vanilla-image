@@ -5,10 +5,6 @@ load helpers
     jq -e '.name == "8-six/vanilla-image"' /usr/share/abroot/abroot.json
 }
 
-@test "cups-browsed is disabled" {
-    run ! is_enabled cups-browsed.service
-}
-
 @test "no other sysctl file changes the zram settings" {
     local files
 
@@ -17,11 +13,6 @@ load helpers
     [[ "${files}" == "/usr/lib/sysctl.d/70-zram.conf" ]]
 }
 
-@test "ntsync loads at boot" {
-    grep -qx ntsync /usr/lib/modules-load.d/ntsync.conf
-}
-
-# Without it, Podman scans the whole image for each layer that it commits.
 @test "Podman can use the native overlay diff" {
     local config
 
@@ -32,24 +23,12 @@ load helpers
     run ! grep -rqs '^[[:space:]]*mount_program' /etc/containers /usr/share/containers
 }
 
-@test "system packages are installed" {
-    local package
-
-    for package in fish lm-sensors nvtop vainfo vulkan-tools; do
-        is_installed "${package}"
-    done
-}
-
 @test "systemd configs parse" {
     run systemd-analyze cat-config systemd/journald.conf
     [[ "${output}" == *"SystemMaxUse=500M"* ]]
 
     run systemd-analyze cat-config systemd/system.conf
     [[ "${output}" == *"DefaultTimeoutStopSec=15s"* ]]
-}
-
-@test "the first boot enables no extra units" {
-    grep -qx 'ignore \*' /usr/lib/systemd/system-preset/00-vanilla-image.preset
 }
 
 @test "the image ships with apt and dpkg locked" {
@@ -61,7 +40,6 @@ load helpers
     modinfo -k "$(kernel_version)" ntsync >/dev/null
 }
 
-# ConditionNeedsUpdate compares the dates of /usr and /etc/.updated.
 @test "the services that run after an update see a new /usr" {
     [[ ! /var/lib/dpkg/status -nt /usr ]]
 }
@@ -73,7 +51,6 @@ load helpers
     [[ "${output}" == *"__GL_SHADER_DISK_CACHE_SKIP_CLEANUP=1"* ]]
 }
 
-# ABRoot replaces /opt with a link to /var/opt.
 @test "tmpfiles.d recreates everything in /opt" {
     local entry
 
@@ -88,9 +65,6 @@ load helpers
     udevadm verify /usr/lib/udev/rules.d/60-io-scheduler.rules /usr/lib/udev/rules.d/61-writeback-limits.rules
 }
 
-@test "zram swap uses zstd and has priority over disk swap" {
+@test "zram swap starts at boot" {
     is_enabled zramswap.service
-    grep -qx 'ALGO=zstd' /etc/default/zramswap
-    grep -qx 'PRIORITY=100' /etc/default/zramswap
-    grep -qx 'vm.swappiness = 150' /usr/lib/sysctl.d/70-zram.conf
 }

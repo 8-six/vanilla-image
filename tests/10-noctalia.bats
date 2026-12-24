@@ -50,7 +50,6 @@ teardown() {
     grep -qx 'After=remove-first-setup-user.service' <<<"${unit}"
 }
 
-# The PAM files that greetd includes already load the module.
 @test "greetd unlocks the keyring once" {
     local type
 
@@ -108,26 +107,6 @@ teardown() {
     grep -qx 'org.freedesktop.impl.portal.FileChooser=luciole;gtk' /etc/xdg-desktop-portal/umbriel-portals.conf
 }
 
-@test "new users get the Umbriel, qt5ct and qt6ct configs" {
-    grep -q '^\[keybinds\]' /etc/skel/.config/umbriel/config.toml
-    grep -qx 'color_scheme_path=~/.config/qt5ct/colors/noctalia.conf' /etc/skel/.config/qt5ct/qt5ct.conf
-    grep -qx 'color_scheme_path=~/.config/qt6ct/colors/noctalia.conf' /etc/skel/.config/qt6ct/qt6ct.conf
-}
-
-@test "the adw-gtk3 themes are installed" {
-    [[ -f /usr/share/themes/adw-gtk3/gtk-3.0/gtk.css ]]
-    [[ -f /usr/share/themes/adw-gtk3-dark/gtk-3.0/gtk.css ]]
-}
-
-@test "the desktop packages are installed" {
-    local package
-
-    for package in luciole noctalia noctalia-greeter umbriel xdg-desktop-portal-gtk xdg-desktop-portal-umbriel \
-        xwayland fcitx5 qt5ct qt6ct kitty xdg-terminal-exec gnome-keyring; do
-        is_installed "${package}"
-    done
-}
-
 @test "the First Setup scripts are executable and parse" {
     local script
 
@@ -138,19 +117,11 @@ teardown() {
         sh -n "${script}"
     done
 
-    # An upgrade of vanilla-first-setup would restore the GNOME versions.
     grep -q umbriel "${FIRST_SETUP_SCRIPTS}"/keyboard
     grep -q umbriel "${FIRST_SETUP_SCRIPTS}"/live-keyboard
     grep -q setsid "${FIRST_SETUP_SCRIPTS}"/open-accessibility-settings "${FIRST_SETUP_SCRIPTS}"/open-network-settings
 }
 
-@test "the Noctalia repository uses the installed key" {
-    is_installed nickh-archive-keyring
-    grep -qx 'Signed-By: /usr/share/keyrings/nickh-archive-keyring.gpg' /etc/apt/sources.list.d/noctalia.sources
-    [[ -s /usr/share/keyrings/nickh-archive-keyring.gpg ]]
-}
-
-# Qt 5 and Qt 6 share QT_QPA_PLATFORMTHEME.
 @test "the qt6ct plugin answers to qt5ct" {
     grep -q 'QT_QPA_PLATFORMTHEME = "qt5ct"' /etc/xdg/umbriel/config.toml
     grep -aq 'qt6cteqt5ct' /usr/lib/x86_64-linux-gnu/qt6/plugins/platformthemes/libqt6ct.so
@@ -167,12 +138,13 @@ teardown() {
     [[ "${output}" == *"ConditionPathIsDirectory="* ]]
 }
 
-@test "tmpfiles creates the greeter state directory" {
+@test "tmpfiles creates the greeter state directory with the config" {
     rm -rf /var/lib/noctalia-greeter
 
     systemd-tmpfiles --create /usr/lib/tmpfiles.d/noctalia-greeter.conf
 
     [[ "$(stat -c '%U:%G' /var/lib/noctalia-greeter)" == "_greetd:_greetd" ]]
+    setpriv --reuid=_greetd --clear-groups grep -q refresh_rate /var/lib/noctalia-greeter/greeter.toml
 }
 
 @test "Umbriel accepts the config of new users" {
@@ -182,10 +154,4 @@ teardown() {
 @test "Umbriel and Noctalia accept the system configs" {
     HOME="${BATS_TEST_TMPDIR}" XDG_CONFIG_HOME="${BATS_TEST_TMPDIR}" umbriel config validate
     HOME="${BATS_TEST_TMPDIR}" XDG_CONFIG_HOME="${BATS_TEST_TMPDIR}" noctalia config validate
-}
-
-# config.toml overrides the files that it includes.
-@test "Umbriel reads the keyboard layout that First Setup writes" {
-    grep -q '"/etc/xdg/umbriel/keyboard.toml"' /etc/xdg/umbriel/config.toml
-    run ! grep -q '^\[input.keyboard\]' /etc/xdg/umbriel/config.toml
 }

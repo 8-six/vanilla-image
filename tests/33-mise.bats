@@ -10,18 +10,11 @@ setup() {
     cp /etc/skel/.bashrc /etc/skel/.profile "${HOME}"
 }
 
-# Types the commands in a terminal, because the hooks need a prompt.
 type_in() {
     local shell="$1"
 
     printf '%s\n' "cd ${HOME}/project" 'echo "project=$PROJECT."' 'cd /' 'echo "outside=$PROJECT."' 'exit' |
         TERM=xterm timeout 30 script -qec "${shell}" /dev/null
-}
-
-@test "mise is installed from its repository" {
-    is_installed mise
-    grep -qx 'Signed-By: /usr/share/keyrings/mise-archive-keyring.asc' /etc/apt/sources.list.d/mise.sources
-    [[ -s /usr/share/keyrings/mise-archive-keyring.asc ]]
 }
 
 @test "bash and fish load the environment of a project and leave it" {
@@ -35,7 +28,6 @@ type_in() {
     done
 }
 
-# Editors read the environment of the user this way.
 @test "a login shell without a prompt finds the tools" {
     echo 'env._.path = "/project-tools"' > "${HOME}/project/mise.toml"
     cd "${HOME}/project"

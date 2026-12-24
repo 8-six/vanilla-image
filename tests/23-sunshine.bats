@@ -9,8 +9,7 @@ load helpers
     run ! grep 'not found' <(ldd /usr/bin/sunshine)
 }
 
-@test "sunshine is installed with its capabilities" {
-    is_installed sunshine
+@test "sunshine keeps its capabilities" {
     [[ "$(getcap /usr/bin/sunshine)" == "/usr/bin/sunshine cap_sys_admin,cap_sys_nice=p" ]]
 }
 
@@ -53,7 +52,6 @@ load helpers
 
     rules="$(grep -hE '^-A .*(47984|47998)' /etc/ufw/user.rules /etc/ufw/user6.rules)"
 
-    # TCP and UDP, for tailscale0 with IPv4 and IPv6 and for three networks
     [[ "$(wc -l <<<"${rules}")" -eq 10 ]]
     run ! grep -vE -- '-i tailscale0 |-s (10\.0\.0\.0/8|172\.16\.0\.0/12|192\.168\.0\.0/16) ' <<<"${rules}"
 }

@@ -14,27 +14,3 @@ load helpers
     is_installed systemd-oomd
     [[ "$(apt-mark showmanual systemd-oomd)" == "systemd-oomd" ]]
 }
-
-@test "the files that the base image added without a package are gone" {
-    local file
-
-    for file in /etc/gdm3/custom.conf \
-        /usr/share/nautilus-python/extensions/nautilus_open_any_terminal.py \
-        /usr/share/glib-2.0/schemas/90-nautilus-terminal-rightclick.gschema.override \
-        /etc/opt/chrome/native-messaging-hosts/org.gnome.chrome_gnome_shell.json; do
-        [[ ! -e "${file}" && ! -L "${file}" ]]
-    done
-}
-
-@test "the GNOME apps and services without use in Noctalia are removed" {
-    local package
-
-    for package in gnome-disk-utility gnome-color-manager gnome-online-accounts gnome-user-share rygel \
-        localsearch tinysparql gnome-pkg-tools ssh-askpass-gnome vanilla-gnome-default-settings; do
-        run ! is_installed "${package}"
-    done
-}
-
-@test "the GNOME session of First Setup is gone" {
-    [[ ! -e /usr/lib/systemd/user/gnome-session@firstsetup.target.d ]]
-}

@@ -31,7 +31,6 @@ is_installed() {
 
     status="$(dpkg-query -W -f='${Status}' "${package}" 2>/dev/null)"
 
-    # The first word is "hold" for a held package.
     [[ "${status}" == *" ok installed" ]]
 }
 

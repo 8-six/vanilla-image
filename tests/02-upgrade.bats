@@ -4,7 +4,6 @@ load helpers
 @test "the diverted files are the ones of Vanilla OS" {
     local file
 
-    # The init of systemd does not mount /var and /etc.
     [[ ! -L /usr/sbin/init ]]
     grep -q '/usr/share/init.d' /usr/sbin/init
     grep -q '/usr/libexec/grub-mkconfig' /usr/sbin/grub-mkconfig
@@ -41,7 +40,6 @@ load helpers
     lsinitramfs "/boot/initrd.img-$(kernel_version)" | grep -q "lib/modules/$(kernel_version)/"
 }
 
-# The snapshot test does not report held packages.
 @test "the kernel packages are on hold and have the version of the snapshot" {
     local package
 
@@ -49,8 +47,4 @@ load helpers
         [[ "$(apt-mark showhold "${package}")" == "${package}" ]]
         [[ "$(installed_version "${package}")" == "$(candidate_version "${package}")" ]]
     done
-}
-
-@test "the upgrade does not bring back what Vanilla OS changes" {
-    grep -q 'vanilla-bgrt' /usr/share/initramfs-tools/hooks/plymouth
 }

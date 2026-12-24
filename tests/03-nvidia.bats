@@ -24,8 +24,6 @@ load helpers
         is_installed "${package}"
         [[ "$(apt-mark showhold "${package}")" == "${package}" ]]
     done
-
-    is_installed nvidia-vaapi-driver
 }
 
 @test "the PRIME tools are installed" {

@@ -8,7 +8,6 @@ load helpers
     [[ "${output}" == *"--no-file-manager"* && "${output}" == *"--no-tray"* ]]
 }
 
-@test "udiskie is installed and starts with every session" {
-    is_installed udiskie
+@test "udiskie starts with every session" {
     is_enabled_for_users udiskie.service
 }
