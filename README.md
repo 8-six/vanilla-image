@@ -35,6 +35,7 @@ System:
 - Sunshine, disabled until enabled, reachable over Tailscale and from the local network
 - smartd, with a desktop notification when a disk reports a problem
 - udiskie mounts removable media and shows a notification
+- [mise](https://mise.jdx.dev/) for development tools, active in bash and fish, with completions. In fish, `set -Ux MISE_FISH_AUTO_ACTIVATE 0` turns it off
 - `vainfo`, `vulkan-tools`, `nvtop` and `lm-sensors` for diagnostics
 
 Apps and games:
