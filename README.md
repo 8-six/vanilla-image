@@ -26,8 +26,8 @@ This image is based on [`vanilla-os/gnome`](https://github.com/Vanilla-OS/deskto
 | **Firewall** | ufw denies incoming traffic |
 | **Disks** | smartd warnings on the desktop, udiskie for removable media, BFQ for hard disks and USB drives |
 | **Memory** | zram swap with zstd |
-| **Shell** | [mise](https://mise.jdx.dev/) and direnv in bash and fish |
-| **Developer tools** | The [command line tools](modules/34-devtools.yml) that are useful in every project; languages come from mise |
+| **Shell** | fish, with [aliases](includes.container/usr/share/fish/vendor_conf.d/vanilla-image.fish) for the developer tools; [mise](https://mise.jdx.dev/) and direnv also in bash |
+| **Developer tools** | The [command line tools](modules/33-devtools.yml) that are useful in every project; languages come from mise |
 | **Diagnostics** | `lm-sensors`, `nvtop`, `vainfo`, `vulkan-tools` |
 
 ## Install
@@ -36,11 +36,11 @@ This image is based on [`vanilla-os/gnome`](https://github.com/Vanilla-OS/deskto
 pkexec abroot rebase ghcr.io/8-six/vanilla-image:latest
 ```
 
-After the restart, a user created before the rebase needs the default files of this image and the `gamemode` group:
+After the restart, a user created before the rebase needs the default files of this image, the `gamemode` group and fish as the shell:
 
 ```bash
 cp -r --update=none /etc/skel/. ~/
-pkexec usermod -aG gamemode "$USER"
+pkexec usermod -aG gamemode -s /usr/bin/fish "$USER"
 ```
 
 ## Tailscale

@@ -9,6 +9,7 @@ modules:
           - direnv
           - fish
           - micro
+          - mise
           - tealdeer
           - tmux
 
@@ -52,11 +53,17 @@ modules:
           - xh
 
 commands:
-  # Debian renames these two because other packages had the names first.
   - ln -s batcat /usr/bin/bat
   - ln -s fdfind /usr/bin/fd
 
+  - echo 'eval "$(mise activate bash)"' >> /etc/bash.bashrc
   - echo 'eval "$(direnv hook bash)"' >> /etc/bash.bashrc
+  - echo 'message = "mise is part of the system image. To update it, run pkexec abroot upgrade and restart."' > /usr/lib/mise/mise-self-update-instructions.toml
+
+  # First Setup asks for bash, and without --shell adduser uses DSHELL.
+  - echo 'DSHELL=/usr/bin/fish' >> /etc/adduser.conf
+  - grep -q -- ' --shell /bin/bash ' /usr/share/org.vanillaos.FirstSetup/vanilla_first_setup/scripts/user
+  - sed -i 's| --shell /bin/bash | |' /usr/share/org.vanillaos.FirstSetup/vanilla_first_setup/scripts/user
 
   - git config --system core.pager delta
   - git config --system interactive.diffFilter 'delta --color-only'
