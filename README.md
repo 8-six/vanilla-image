@@ -77,6 +77,10 @@ systemctl --user enable --now app-dev.lizardbyte.app.Sunshine.service
 
 Add the machine in [Moonlight](https://moonlight-stream.org/) and enter its PIN at `https://localhost:47990`.
 
+Each stream gets its own virtual monitor, at the resolution and frame rate of the client. Steam Big Picture and Proton games open on it. With `PROTON_USE_WAYLAND=1`, also set `WAYLANDDRV_PRIMARY_MONITOR=sunshine` in the launch options of the game.
+
+If you already have a `~/.config/sunshine/sunshine.conf`, copy the lines of `/usr/share/vanilla-image/sunshine.conf` into it and restart Sunshine.
+
 ## Helium
 
 To unlock the 1Password extension with the app, turn on `Settings > Browser > Connect with 1Password in the browser` in the app.

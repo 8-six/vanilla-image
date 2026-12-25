@@ -14,3 +14,13 @@ XMODIFIERS = "@im=fcitx"
 [[window_rule]]
 match.app_id = "^com\\.onepassword\\.OnePassword$"
 block_capture = true
+
+[[window_rule]]
+match.app_id = "^steam$"
+match.title = "[Bb]ig [Pp]icture"
+default_output = "sunshine"
+default_fullscreen = true
+
+[[window_rule]]
+match.app_id = "^steam_app_"
+default_output = "sunshine"

@@ -55,3 +55,48 @@ load helpers
     [[ "$(wc -l <<<"${rules}")" -eq 10 ]]
     run ! grep -vE -- '-i tailscale0 |-s (10\.0\.0\.0/8|172\.16\.0\.0/12|192\.168\.0\.0/16) ' <<<"${rules}"
 }
+
+fake_umbriel() {
+    mkdir "${BATS_TEST_TMPDIR}/bin"
+    cat >"${BATS_TEST_TMPDIR}/bin/umbriel" <<'FAKE'
+#!/bin/sh
+case "$*" in
+'windows --json')
+    if [ -e "$BATS_TEST_TMPDIR/moved" ]; then
+        echo '[]'
+    else
+        echo '[{"id":7,"workspace":"sunshine:1"},{"id":8,"workspace":"DP-1:1"}]'
+    fi
+    ;;
+'workspaces --json')
+    echo '[{"name":"1","output":"sunshine","active":true,"focused":true},
+        {"name":"2","output":"DP-1","active":true,"focused":false}]'
+    ;;
+*)
+    echo "$*" >>"$BATS_TEST_TMPDIR/calls"
+    case "$*" in *move-to-workspace*) touch "$BATS_TEST_TMPDIR/moved" ;; esac
+    ;;
+esac
+FAKE
+    chmod +x "${BATS_TEST_TMPDIR}/bin/umbriel"
+    export PATH="${BATS_TEST_TMPDIR}/bin:${PATH}"
+}
+
+@test "a stream creates a monitor with the mode of the client" {
+    fake_umbriel
+
+    SUNSHINE_CLIENT_WIDTH=2560 SUNSHINE_CLIENT_HEIGHT=1600 SUNSHINE_CLIENT_FPS=90 \
+        /usr/libexec/vanilla-image/umbriel-output create
+
+    grep -qx 'output-create sunshine 2560x1600@90' "${BATS_TEST_TMPDIR}/calls"
+}
+
+@test "the end of a stream moves the windows and removes the monitor" {
+    fake_umbriel
+
+    /usr/libexec/vanilla-image/umbriel-output remove
+
+    [[ "$(<"${BATS_TEST_TMPDIR}/calls")" == "msg window-focus 7
+msg window-move-to-workspace-silent 2/DP-1
+output-destroy sunshine" ]]
+}
