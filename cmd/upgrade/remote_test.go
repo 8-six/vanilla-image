@@ -22,6 +22,7 @@ func TestHTTPGet_ReturnsBody(t *testing.T) {
 		t.Errorf("httpGet = %q, %v", body, err)
 	}
 }
+
 func TestHTTPGet_RejectsErrorStatus(t *testing.T) {
 	server := httptest.NewServer(http.NotFoundHandler())
 	defer server.Close()
@@ -31,6 +32,7 @@ func TestHTTPGet_RejectsErrorStatus(t *testing.T) {
 		t.Errorf("httpGet = %q, %v, want errStatus", body, err)
 	}
 }
+
 func redirectGitHub(t *testing.T) string {
 	t.Helper()
 
@@ -69,6 +71,7 @@ func TestGitTags_ListsTagsAndCommits(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
+
 	for _, tag := range tags {
 		hash, err := gitCommit(t.Context(), "o/theme", tag)
 		if err != nil || hash != strings.TrimSpace(string(head)) {

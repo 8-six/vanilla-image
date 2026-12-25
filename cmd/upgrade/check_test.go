@@ -96,6 +96,7 @@ func TestCheckSources_WarnsAboutChangedKey(t *testing.T) {
 		t.Errorf("unexpected update: %+v", u)
 	}
 }
+
 func TestCheckSources_ReportsReleaseWithoutFile(t *testing.T) {
 	const url = "https://example.org/key.asc"
 
@@ -138,6 +139,7 @@ func TestCheckActions_ListsRepeatedActionOnce(t *testing.T) {
 		t.Errorf("new pin = %q, want %q", updates[0].edits[0].new, want)
 	}
 }
+
 func TestCheckVib_FailsWithoutReleaseFiles(t *testing.T) {
 	text := "vibversion: 1.0.0\n" + checksum("vib") + "  vib-amd64\n"
 
@@ -146,6 +148,7 @@ func TestCheckVib_FailsWithoutReleaseFiles(t *testing.T) {
 		t.Errorf("updates %+v, error %v, want errOffline", updates, err)
 	}
 }
+
 func TestPins_MatchThisRepository(t *testing.T) {
 	t.Chdir("../..")
 
