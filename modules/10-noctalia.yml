@@ -53,4 +53,4 @@ commands:
   - apt-get --solver internal purge -y xterm
 
   - systemctl enable greetd.service
-  - systemctl --global enable fcitx5.service noctalia.service
+  - systemctl --global enable fcitx5.service noctalia.service umbriel-refresh.service

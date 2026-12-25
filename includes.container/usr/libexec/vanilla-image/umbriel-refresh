@@ -1,0 +1,17 @@
+#!/bin/sh
+set -eu
+
+# Umbriel has no setting for every monitor, and "highest_refresh" can lower the resolution.
+umbriel subscribe outputs |
+    jq --unbuffered -r '.data[]
+        | .name as $name
+        | (first(.modes[] | select(.preferred)) // first(.modes[] | select(.current))) as $native
+        | [.modes[] | select(.width == $native.width and .height == $native.height)]
+        | (max_by(.refresh_mhz)) as $best
+        | select(any(.[]; .current and .refresh_mhz == $best.refresh_mhz) | not)
+        | "\($name) \($best.width)x\($best.height)@\($best.refresh_mhz / 1000)"' |
+    while read -r name mode; do
+        key="output.\"$name\".mode"
+        # "config get" fails for a key without a value, so a mode that the user chose stays.
+        umbriel config get "$key" >/dev/null 2>&1 || umbriel config set "$key" "\"$mode\"" || true
+    done

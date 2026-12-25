@@ -39,6 +39,7 @@ teardown() {
     is_enabled greetd.service
     is_enabled_for_users noctalia.service
     is_enabled_for_users fcitx5.service
+    is_enabled_for_users umbriel-refresh.service
 }
 
 @test "greetd starts with the First Setup config, after the First Setup user is removed" {
@@ -154,4 +155,29 @@ teardown() {
 @test "Umbriel and Noctalia accept the system configs" {
     HOME="${BATS_TEST_TMPDIR}" XDG_CONFIG_HOME="${BATS_TEST_TMPDIR}" umbriel config validate
     HOME="${BATS_TEST_TMPDIR}" XDG_CONFIG_HOME="${BATS_TEST_TMPDIR}" noctalia config validate
+}
+
+@test "each monitor gets its highest refresh rate at the native resolution, unless the user chose a mode" {
+    mkdir "${BATS_TEST_TMPDIR}/bin"
+    cat >"${BATS_TEST_TMPDIR}/bin/umbriel" <<'FAKE'
+#!/bin/sh
+mode() { printf '{"width":%s,"height":%s,"refresh_mhz":%s,"preferred":%s,"current":%s}' "$@"; }
+case "$1 $2" in
+'subscribe outputs')
+    native="$(mode 2560 1440 59951 true true)"
+    fast="$(mode 2560 1440 143999 false false)"
+    small="$(mode 1920 1080 240000 false false)"
+    virtual="$(mode 1920 1200 90000 false true)"
+    printf '{"event":"outputs","data":[{"name":"DP-1","modes":[%s,%s,%s]},' "$native" "$fast" "$small"
+    printf '{"name":"DP-2","modes":[%s,%s]},{"name":"sunshine","modes":[%s]}]}\n' "$native" "$fast" "$virtual"
+    ;;
+'config get') [ "$3" = 'output."DP-2".mode' ] ;;
+'config set') echo "$3 $4" >>"$BATS_TEST_TMPDIR/calls" ;;
+esac
+FAKE
+    chmod +x "${BATS_TEST_TMPDIR}/bin/umbriel"
+
+    PATH="${BATS_TEST_TMPDIR}/bin:${PATH}" /usr/libexec/vanilla-image/umbriel-refresh
+
+    [[ "$(<"${BATS_TEST_TMPDIR}/calls")" == 'output."DP-1".mode "2560x1440@143.999"' ]]
 }
