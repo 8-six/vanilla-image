@@ -6,9 +6,6 @@ modules:
     type: apt
     sources:
       - packages:
-          - fish
-
-      - packages:
           - lm-sensors
           - nvtop
           - vainfo

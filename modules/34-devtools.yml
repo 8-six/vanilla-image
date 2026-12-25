@@ -1,0 +1,62 @@
+name: devtools
+type: shell
+
+modules:
+  - name: devtools-packages
+    type: apt
+    sources:
+      - packages:
+          - direnv
+          - fish
+          - micro
+          - tealdeer
+          - tmux
+
+      - packages:
+          - 7zip
+          - bat
+          - du-dust
+          - duf
+          - eza
+          - fd-find
+          - ripgrep
+          - trash-cli
+          - tree
+
+      - packages:
+          - gh
+          - git-delta
+          - git-lfs
+          - lazygit
+
+      - packages:
+          - glow
+          - sd
+          - yq
+
+      - packages:
+          - entr
+          - hyperfine
+          - just
+          - podman-compose
+          - shellcheck
+          - shfmt
+          - tokei
+
+      - packages:
+          - bind9-dnsutils
+          - btop
+          - fastfetch
+          - mtr-tiny
+          - nmap
+          - xh
+
+commands:
+  # Debian renames these two because other packages had the names first.
+  - ln -s batcat /usr/bin/bat
+  - ln -s fdfind /usr/bin/fd
+
+  - echo 'eval "$(direnv hook bash)"' >> /etc/bash.bashrc
+
+  - git config --system core.pager delta
+  - git config --system interactive.diffFilter 'delta --color-only'
