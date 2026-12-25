@@ -38,5 +38,14 @@ modules:
     commands:
       - install -m 644 /sources/mise-key/gpg-key/mise-key.pub /usr/share/keyrings/mise-archive-keyring.asc
 
+  - name: 1password-key
+    type: shell
+    sources:
+      - type: file
+        url: https://downloads.1password.com/linux/keys/1password.asc
+        checksum: f39e7dd9dedc581ced85732832f217e0de5860a3b80279b5af4bc7c6d8157bae
+    commands:
+      - install -m 644 /sources/1password-key/1password/1password-key.asc /usr/share/keyrings/1password-archive-keyring.asc
+
 commands:
   - apt-get update --error-on=any

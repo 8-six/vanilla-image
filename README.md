@@ -19,7 +19,7 @@ This image is based on [`vanilla-os/gnome`](https://github.com/Vanilla-OS/deskto
 | **Theme** | GTK, Qt and Flatpak apps follow the Noctalia colors |
 | **Files and terminal** | Luciole and kitty |
 | **Input** | Fcitx5, US international keyboard by default |
-| **Apps** | Bazaar as the app store, Flatseal, Helium as the browser, 1Password connected to Helium |
+| **Apps** | Bazaar as the app store, Flatseal, Helium as the browser, 1Password connected to Helium, with its CLI |
 | **NVIDIA** | Open kernel modules, Container Toolkit, 12 GB shader cache, matching driver for Flatpak apps |
 | **Games** | Steam, Lutris, Heroic, Prism Launcher, Nadare, Sober, ProtonPlus, MangoHud, gamescope, GPU Screen Recorder, GameMode, `ntsync` for Proton |
 | **Remote** | Tailscale on; Samba and Sunshine installed, off until you enable them |
@@ -91,6 +91,14 @@ Add the machine in [Moonlight](https://moonlight-stream.org/) and enter its PIN 
 Each stream gets its own virtual monitor, at the resolution and frame rate of the client. Steam Big Picture and Proton games open on it. With `PROTON_USE_WAYLAND=1`, also set `WAYLANDDRV_PRIMARY_MONITOR=sunshine` in the launch options of the game.
 
 If you already have a `~/.config/sunshine/sunshine.conf`, copy the lines of `/usr/share/vanilla-image/sunshine.conf` into it and restart Sunshine.
+
+## 1Password CLI
+
+`op` signs in through the app. In the app, turn on `Settings > Security > Unlock using system authentication` and `Settings > Developer > Integrate with 1Password CLI`, then test it:
+
+```bash
+op vault list
+```
 
 ## Helium
 

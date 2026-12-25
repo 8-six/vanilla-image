@@ -41,3 +41,15 @@ load helpers
 @test "Helium finds BrowserSupport" {
     [[ -x "$(jq -r .path /etc/chromium/native-messaging-hosts/com.1password.1password.json)" ]]
 }
+
+@test "the app accepts the CLI by its group and setgid bit" {
+    [[ "$(stat -c '%U:%G %a' /usr/bin/op)" == "root:onepassword-cli 2755" ]]
+    [[ "$(getent group onepassword-cli)" == "onepassword-cli:x:31002:" ]]
+}
+
+@test "bash and fish complete op" {
+    bash -n /usr/share/bash-completion/completions/op
+    fish --no-execute /usr/share/fish/vendor_completions.d/op.fish
+    grep -q op /usr/share/bash-completion/completions/op
+    grep -q op /usr/share/fish/vendor_completions.d/op.fish
+}
