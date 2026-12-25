@@ -1,0 +1,51 @@
+name: remove-unused
+type: shell
+
+commands:
+  # ABRoot updates the system.
+  - systemctl mask apt-daily.timer apt-daily-upgrade.timer
+
+  # Only the VPN plugins depend on it, but it has codecs for videos.
+  - apt-mark manual gstreamer1.0-plugins-bad
+
+  - |-
+    apt-get --solver internal purge -y \
+      inputattach \
+      modemmanager \
+      network-manager-l2tp \
+      network-manager-openconnect \
+      network-manager-openvpn \
+      network-manager-ssh \
+      network-manager-vpnc \
+      nfs-common \
+      openvpn \
+      pcmciautils \
+      rpcbind \
+      setserial \
+      strongswan-starter
+
+  - |-
+    apt-get --solver internal purge -y \
+      blueprint-compiler \
+      buildah \
+      'imagemagick-*.q16' \
+      malcontent \
+      optipng \
+      xorg \
+      zsync
+
+  - |-
+    apt-get --solver internal purge -y \
+      fonts-freefont-ttf \
+      fonts-indic \
+      fonts-kacst-one \
+      fonts-khmeros \
+      fonts-lao \
+      fonts-lklug-sinhala \
+      fonts-noto-cjk-extra \
+      fonts-noto-extra \
+      fonts-noto-ui-extra \
+      fonts-sil-abyssinica \
+      fonts-sil-padauk \
+      fonts-thai-tlwg \
+      fonts-tibetan-machine

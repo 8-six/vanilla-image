@@ -10,4 +10,4 @@ modules:
 
 commands:
   - systemctl enable ufw.service
-  - systemctl mask cups-browsed.service rpcbind.service rpcbind.socket
+  - systemctl mask cups-browsed.service

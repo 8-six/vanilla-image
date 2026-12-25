@@ -30,8 +30,9 @@ stages:
         includes:
           - modules/00-snapshot.yml
           - modules/01-remove-gnome.yml
-          - modules/02-upgrade.yml
-          - modules/03-nvidia.yml
+          - modules/02-remove-unused.yml
+          - modules/03-upgrade.yml
+          - modules/04-nvidia.yml
 
   - id: build
     base: base
