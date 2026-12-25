@@ -60,7 +60,7 @@ stages:
           - modules/33-mise.yml
           - modules/40-1password.yml
           - modules/41-helium.yml
-          - modules/50-gamemode.yml
+          - modules/50-gaming.yml
           - modules/90-cleanup.yml
 
       - name: build-finish

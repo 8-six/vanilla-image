@@ -1,0 +1,10 @@
+[Unit]
+Description=Discord Rich Presence connection
+CollectMode=inactive-or-failed
+
+[Service]
+ExecStart=-/usr/libexec/vanilla-image/discord-ipc
+StandardInput=socket
+StandardError=journal
+# Games connect again and again while Discord is closed.
+LogLevelMax=notice

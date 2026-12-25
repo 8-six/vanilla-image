@@ -1,0 +1,38 @@
+#!/bin/sh
+set -u
+list=/usr/share/vanilla-image/flatpak-apps
+state="${XDG_STATE_HOME:-$HOME/.local/state}/vanilla-image/flatpak-apps"
+status=0
+
+mkdir -p "${state%/*}"
+touch "$state"
+
+user-flatpak-setup || status=1
+flatpak override --user --filesystem=xdg-run/discord-ipc-9 || status=1
+
+# An app in the state file was installed once, so it stays removed if the user removes it.
+while read -r app url; do
+    grep -qxF "$app" "$state" && continue
+
+    if flatpak info --user "$app" >/dev/null 2>&1 ||
+        flatpak install --user --noninteractive ${url:-flathub "$app"} </dev/null; then
+        echo "$app" >>"$state"
+    else
+        status=1
+    fi
+done <"$list"
+
+# MangoHud and gamescope load only in the apps with the same version of the Freedesktop runtime.
+versions="$(while read -r app _; do
+    runtime="$(flatpak info --user --show-runtime "$app" 2>/dev/null)" || continue
+    flatpak info --user --show-metadata "$runtime" |
+        sed -n '/^\[Extension org.freedesktop.Platform.VulkanLayer\]/,/^$/s/^version *= *//p'
+done <"$list" | sort -u)"
+
+for version in $versions; do
+    flatpak install --user --noninteractive flathub \
+        "org.freedesktop.Platform.VulkanLayer.MangoHud//$version" \
+        "org.freedesktop.Platform.VulkanLayer.gamescope//$version" || status=1
+done
+
+exit "$status"

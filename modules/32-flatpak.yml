@@ -8,7 +8,6 @@ modules:
       repo-name: flathub
       repo-url: https://dl.flathub.org/repo/flathub.flatpakrepo
       install:
-        - io.github.kolunmi.Bazaar
         - org.gtk.Gtk3theme.adw-gtk3
         - org.gtk.Gtk3theme.adw-gtk3-dark
         - $(flatpak --gl-drivers | sed -n 's|^nvidia-.*|org.freedesktop.Platform.GL.&//1.4 org.freedesktop.Platform.GL32.&//1.4|p')
