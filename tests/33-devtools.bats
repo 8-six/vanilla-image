@@ -6,7 +6,7 @@ setup() {
     export MISE_TRUSTED_CONFIG_PATHS="${HOME}"
 
     mkdir -p "${HOME}/project"
-    echo 'env.PROJECT = "loaded"' > "${HOME}/project/mise.toml"
+    echo 'env.PROJECT = "loaded"' >"${HOME}/project/mise.toml"
     cp /etc/skel/.bashrc /etc/skel/.profile "${HOME}"
 }
 
@@ -44,7 +44,7 @@ type_in() {
 }
 
 @test "a login shell without a prompt finds the tools" {
-    echo 'env._.path = "/project-tools"' > "${HOME}/project/mise.toml"
+    echo 'env._.path = "/project-tools"' >"${HOME}/project/mise.toml"
     cd "${HOME}/project"
 
     [[ "$(bash -lic 'echo "${PATH}"' 2>/dev/null)" == *"/project-tools:"* ]]
@@ -57,7 +57,7 @@ type_in() {
 }
 
 @test "bash and fish complete the commands of mise" {
-    bash -ic 'source /usr/share/bash-completion/bash_completion; _comp_load mise; complete -p mise' 2>/dev/null
+    bash_completes mise
     [[ "$(fish -c 'complete -C "mise activ"')" == activate* ]]
 }
 
@@ -74,6 +74,9 @@ type_in() {
 
     [[ "$(bat --plain note.txt)" == "hello" ]]
     [[ "$(fd note)" == "note.txt" ]]
+
+    bash_completes bat
+    [[ "$(fish -c 'complete -C "bat --pag"')" == *"--paging"* ]]
 }
 
 @test "git shows diffs with delta and downloads LFS files" {
@@ -81,15 +84,6 @@ type_in() {
     git init -q .
     [[ "$(git var GIT_PAGER)" == "delta" ]]
     [[ "$(git config filter.lfs.process)" == "git-lfs filter-process" ]]
-}
-
-@test "First Setup creates users with fish" {
-    grep -q '^adduser .* --gecos ' /usr/share/org.vanillaos.FirstSetup/vanilla_first_setup/scripts/user
-    run ! grep -q '/bin/bash ' /usr/share/org.vanillaos.FirstSetup/vanilla_first_setup/scripts/user
-
-    adduser --quiet --disabled-password --gecos "" shelltest
-    [[ "$(getent passwd shelltest)" == *":/usr/bin/fish" ]]
-    deluser --quiet --remove-home shelltest
 }
 
 @test "fish loads without errors and finds the programs of the user" {
@@ -118,6 +112,8 @@ in_terminal() {
     [[ "$(in_terminal 'find fold')" == *"folder"* ]]
     [[ "$(in_terminal 'grep "h\w+o" .note')" == *"hello"* ]]
 
+    [[ "$(fish -ic 'cat -e .note')" == 'hello$' ]]
+    [[ "$(fish -ic 'ls -t .note')" == ".note" ]]
     [[ "$(fish -ic 'du -s .note')" == "$(du -s .note)" ]]
     [[ "$(fish -ic 'df -h /')" == Filesystem* ]]
     [[ "$(fish -ic 'find . -name .note')" == "./.note" ]]
@@ -126,6 +122,10 @@ in_terminal() {
 }
 
 @test "micro is the editor unless the user chose one" {
-    [[ "$(env -u EDITOR -u VISUAL fish -c 'echo $EDITOR $VISUAL')" == "micro micro" ]]
-    [[ "$(env -u VISUAL EDITOR=nano fish -c 'echo $EDITOR $VISUAL')" == "nano nano" ]]
+    local shell
+
+    for shell in bash fish; do
+        [[ "$(env -u EDITOR -u VISUAL "${shell}" -lc 'echo $EDITOR $VISUAL')" == "micro micro" ]]
+        [[ "$(env -u VISUAL EDITOR=nano "${shell}" -lc 'echo $EDITOR $VISUAL')" == "nano nano" ]]
+    done
 }

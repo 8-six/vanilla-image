@@ -32,3 +32,10 @@ load helpers
     is_installed switcheroo-control
     is_enabled switcheroo-control.service
 }
+
+@test "the session gets the NVIDIA shader cache settings" {
+    run /usr/lib/systemd/user-environment-generators/30-systemd-environment-d-generator
+
+    [[ "${output}" == *"__GL_SHADER_DISK_CACHE_SIZE=12000000000"* ]]
+    [[ "${output}" == *"__GL_SHADER_DISK_CACHE_SKIP_CLEANUP=1"* ]]
+}

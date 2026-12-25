@@ -11,6 +11,7 @@ load helpers
 }
 
 @test "the app starts with the session, not from autostart" {
+    verify_user_units 1password.service
     is_enabled_for_users 1password.service
     [[ "$(readlink /etc/systemd/user/app-com.onepassword.OnePassword@autostart.service)" == "/dev/null" ]]
 }
@@ -48,8 +49,8 @@ load helpers
 }
 
 @test "bash and fish complete op" {
-    bash -n /usr/share/bash-completion/completions/op
-    fish --no-execute /usr/share/fish/vendor_completions.d/op.fish
-    grep -q op /usr/share/bash-completion/completions/op
-    grep -q op /usr/share/fish/vendor_completions.d/op.fish
+    export HOME="${BATS_TEST_TMPDIR}"
+
+    bash_completes op
+    [[ "$(fish -c 'complete -C "op vaul"')" == vault* ]]
 }

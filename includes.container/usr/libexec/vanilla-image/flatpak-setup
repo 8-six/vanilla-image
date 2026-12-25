@@ -1,4 +1,5 @@
 #!/bin/sh
+
 set -u
 list=/usr/share/vanilla-image/flatpak-apps
 state="${XDG_STATE_HOME:-$HOME/.local/state}/vanilla-image/flatpak-apps"

@@ -12,7 +12,7 @@ load helpers
 @test "disk-alert is enabled for every user" {
     is_enabled_for_users disk-alert.path
     is_enabled_for_users disk-alert.service
-    XDG_RUNTIME_DIR="${BATS_TEST_TMPDIR}" systemd-analyze --user --man=no verify /usr/lib/systemd/user/disk-alert.path /usr/lib/systemd/user/disk-alert.service
+    verify_user_units disk-alert.path disk-alert.service
 }
 
 @test "smartd starts at boot" {

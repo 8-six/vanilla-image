@@ -1,6 +1,14 @@
 #!/usr/bin/env bash
 bats_require_minimum_version 1.5.0
 
+readonly FIRST_SETUP_SCRIPTS="/usr/share/org.vanillaos.FirstSetup/vanilla_first_setup/scripts"
+
+bash_completes() {
+    local command="$1"
+
+    bash -ic "source /usr/share/bash-completion/bash_completion; _comp_load ${command}; complete -p ${command}" 2>/dev/null
+}
+
 candidate_version() {
     local package="$1"
 
@@ -52,4 +60,8 @@ pam_rules() {
     for file in "${service}" $(awk '$1 == "@include" {print $2}' "/etc/pam.d/${service}"); do
         grep "^${type}[[:space:]]" "/etc/pam.d/${file}" || true
     done
+}
+
+verify_user_units() {
+    XDG_RUNTIME_DIR="${BATS_TEST_TMPDIR}" systemd-analyze --user --man=no verify "${@/#//usr/lib/systemd/user/}"
 }

@@ -61,6 +61,7 @@ stages:
           - modules/40-1password.yml
           - modules/41-helium.yml
           - modules/50-gaming.yml
+          - modules/60-users.yml
           - modules/90-cleanup.yml
 
       - name: build-finish

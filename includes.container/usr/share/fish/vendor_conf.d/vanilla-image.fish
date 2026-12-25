@@ -10,49 +10,28 @@ if status is-interactive
         fastfetch
     end
 
-    alias ls='eza -al --group-directories-first --icons=auto'
-    alias la='eza -a --group-directories-first --icons=auto'
-    alias ll='eza -l --group-directories-first --icons=auto'
-    alias lt='eza -aT --group-directories-first --icons=auto'
-    alias l.='eza -a | string match ".*"'
-
-    alias cat='bat --style=plain --paging=never'
-    alias lg=lazygit
-    alias nano=micro
-    alias neofetch=fastfetch
-    alias top=btop
-
     # The options of the replacements differ, so a command with options runs the original.
-    function __has_options
-        string match -q -- '* -*' " $argv"
-    end
+    function __replace --argument-names original
+        set -l replacement $argv[2..]
 
-    function df --wraps=df
-        if __has_options $argv
-            command df $argv
-        else
-            duf $argv
+        function $original --wraps=$original --inherit-variable original --inherit-variable replacement
+            if string match -q -- '-*' $argv
+                command $original $argv
+            else
+                $replacement $argv
+            end
         end
     end
 
-    function diff --wraps=diff
-        if __has_options $argv
-            command diff $argv
-        else
-            delta $argv
-        end
-    end
-
-    function du --wraps=du
-        if __has_options $argv
-            command du $argv
-        else
-            dust $argv
-        end
-    end
+    __replace cat bat --style=plain --paging=never
+    __replace df duf
+    __replace diff delta
+    __replace du dust
+    __replace nano micro
+    __replace top btop
 
     function find --wraps=find
-        if __has_options $argv; or test -e "$argv[1]"
+        if string match -q -- '-*' $argv; or test -e "$argv[1]"
             command find $argv
         else
             fd $argv
@@ -60,13 +39,29 @@ if status is-interactive
     end
 
     function grep --wraps=grep
-        if __has_options $argv
+        if string match -q -- '-*' $argv
             command grep --color=auto $argv
         else
             rg $argv
         end
     end
 
+    # These options mean the same in eza.
+    function ls --wraps=ls
+        if string match -qr -- '^-[^-]*[^-aAdFhilnrR]' $argv
+            command ls --color=auto $argv
+        else
+            eza -al --group-directories-first --icons=auto $argv
+        end
+    end
+
+    alias la='eza -a --group-directories-first --icons=auto'
+    alias ll='eza -l --group-directories-first --icons=auto'
+    alias lt='eza -aT --group-directories-first --icons=auto'
+    alias l.='eza -a | string match ".*"'
+
+    alias lg=lazygit
+    alias neofetch=fastfetch
     alias psmem='ps aux --sort=-%mem | head'
 
     alias ..='cd ..'

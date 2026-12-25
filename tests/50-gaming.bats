@@ -1,15 +1,12 @@
 #!/usr/bin/env bats
 load helpers
 
-@test "First Setup adds new users to the gamemode group" {
-    grep -q 'usermod -a -G sudo,adm,lpadmin,gamemode ' /usr/share/org.vanillaos.FirstSetup/vanilla_first_setup/scripts/user
-}
-
 @test "the gamemode group exists" {
     getent group gamemode
 }
 
 @test "games reach Discord at a socket that stays open for the session" {
+    verify_user_units discord-ipc.socket discord-ipc@test.service
     is_enabled_for_users discord-ipc.socket
 }
 
@@ -29,4 +26,8 @@ load helpers
     kill "${pid}" 2>/dev/null || true
 
     [[ "${output}" == "Discord got handshake" ]]
+}
+
+@test "the kernel has ntsync" {
+    modinfo -k "$(kernel_version)" ntsync >/dev/null
 }

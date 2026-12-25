@@ -1,15 +1,9 @@
 name: system
-type: shell
+type: apt
 
-modules:
-  - name: system-packages
-    type: apt
-    sources:
-      - packages:
-          - lm-sensors
-          - nvtop
-          - vainfo
-          - vulkan-tools
-
-commands:
-  - systemctl disable cups-browsed.service
+sources:
+  - packages:
+      - lm-sensors
+      - nvtop
+      - vainfo
+      - vulkan-tools

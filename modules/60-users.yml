@@ -1,0 +1,11 @@
+name: users
+type: shell
+
+commands:
+  # First Setup asks for bash, and without --shell adduser uses DSHELL.
+  - echo 'DSHELL=/usr/bin/fish' >> /etc/adduser.conf
+  - grep -q -- ' --shell /bin/bash ' /usr/share/org.vanillaos.FirstSetup/vanilla_first_setup/scripts/user
+  - sed -i 's| --shell /bin/bash | |' /usr/share/org.vanillaos.FirstSetup/vanilla_first_setup/scripts/user
+
+  - grep -q 'usermod -a -G sudo,adm,lpadmin ' /usr/share/org.vanillaos.FirstSetup/vanilla_first_setup/scripts/user
+  - sed -i 's/usermod -a -G sudo,adm,lpadmin /usermod -a -G sudo,adm,lpadmin,gamemode /' /usr/share/org.vanillaos.FirstSetup/vanilla_first_setup/scripts/user

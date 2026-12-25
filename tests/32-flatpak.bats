@@ -104,8 +104,7 @@ EOF
 
     /usr/libexec/vanilla-image/flatpak-setup
 
-    [[ "$(grep -oE '(MangoHud|gamescope)//[0-9.]+' "${HOME}/calls" | xargs)" == \
-        "MangoHud//25.08 gamescope//25.08 MangoHud//26.08 gamescope//26.08" ]]
+    [[ "$(grep -oE '(MangoHud|gamescope)//[0-9.]+' "${HOME}/calls" | xargs)" == "MangoHud//25.08 gamescope//25.08 MangoHud//26.08 gamescope//26.08" ]]
 }
 
 @test "the apps install at login, but not for system users and First Setup" {

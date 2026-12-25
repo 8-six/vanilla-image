@@ -2,7 +2,6 @@
 load helpers
 
 readonly LIBEXEC="/usr/libexec/vanilla-image/firstsetup"
-readonly FIRST_SETUP_SCRIPTS="/usr/share/org.vanillaos.FirstSetup/vanilla_first_setup/scripts"
 
 readonly KEYBOARD_FILES=(/etc/vconsole.conf /etc/xdg/umbriel/keyboard.toml /etc/xdg/fcitx5/profile)
 
@@ -129,8 +128,7 @@ teardown() {
 }
 
 @test "the user units and drop-ins parse" {
-    XDG_RUNTIME_DIR="${BATS_TEST_TMPDIR}" systemd-analyze --user --man=no verify \
-        /usr/lib/systemd/user/noctalia.service /usr/lib/systemd/user/fcitx5.service
+    verify_user_units noctalia.service fcitx5.service umbriel-refresh.service
 
     run systemctl cat user@.service
     [[ "${output}" == *"LimitRTPRIO=1"* ]]

@@ -48,9 +48,7 @@ modules:
       - cp -r /sources/noctalia-theme/*/adw-gtk3 /sources/noctalia-theme/*/adw-gtk3-dark /usr/share/themes/
 
 commands:
-  - apt-get --solver internal purge -y im-config
-
-  - apt-get --solver internal purge -y xterm
+  - apt-get --solver internal purge -y im-config xterm
 
   - systemctl enable greetd.service
   - systemctl --global enable fcitx5.service noctalia.service umbriel-refresh.service

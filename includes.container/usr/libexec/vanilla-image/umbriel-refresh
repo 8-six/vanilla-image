@@ -1,4 +1,5 @@
 #!/bin/sh
+
 set -eu
 
 # Umbriel has no setting for every monitor, and "highest_refresh" can lower the resolution.

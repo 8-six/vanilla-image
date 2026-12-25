@@ -28,7 +28,7 @@ This image is based on [`vanilla-os/gnome`](https://github.com/Vanilla-OS/deskto
 | **Memory** | zram swap with zstd |
 | **Shell** | fish, with [aliases](includes.container/usr/share/fish/vendor_conf.d/vanilla-image.fish) for the developer tools; [mise](https://mise.jdx.dev/) and direnv also in bash |
 | **Developer tools** | The [command line tools](modules/33-devtools.yml) that are useful in every project; languages come from mise |
-| **Diagnostics** | `lm-sensors`, `nvtop`, `vainfo`, `vulkan-tools` |
+| **Diagnostics** | lm-sensors, nvtop, vainfo, vulkan-tools |
 
 ## Install
 
@@ -121,6 +121,6 @@ just upgrade  # update the pinned versions
 
 ## Verify Image Build Provenance Attestation
 
-```sh
+```bash
 gh attestation verify oci://ghcr.io/8-six/vanilla-image:latest --owner 8-six
 ```

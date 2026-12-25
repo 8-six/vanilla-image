@@ -5,7 +5,8 @@ load helpers
     grep -qx 'DEFAULT_INPUT_POLICY="DROP"' /etc/default/ufw
 }
 
-@test "rpcbind is masked" {
+@test "cups-browsed and rpcbind are masked" {
+    is_masked cups-browsed.service
     is_masked rpcbind.service
     is_masked rpcbind.socket
 }

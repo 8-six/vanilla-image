@@ -18,7 +18,7 @@ load helpers
     grep -q '^--enable-features=.*VaapiOnNvidiaGPUs' /etc/helium/flags.conf
     grep -qa VaapiOnNvidiaGPUs /usr/lib/helium/helium
 
-    echo '--version' > "${config}"
+    echo '--version' >"${config}"
     XDG_CONFIG_HOME="${BATS_TEST_TMPDIR}" helium | grep -q '^Helium'
 }
 

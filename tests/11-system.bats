@@ -35,20 +35,12 @@ load helpers
     [[ "${LOCKED_AT_START}" == "yes" ]]
 }
 
-@test "the kernel has the modules that the rules load" {
+@test "the kernel has the I/O scheduler that the udev rule sets" {
     modinfo -k "$(kernel_version)" bfq >/dev/null
-    modinfo -k "$(kernel_version)" ntsync >/dev/null
 }
 
 @test "the services that run after an update see a new /usr" {
     [[ ! /var/lib/dpkg/status -nt /usr ]]
-}
-
-@test "the session gets the NVIDIA shader cache settings" {
-    run /usr/lib/systemd/user-environment-generators/30-systemd-environment-d-generator
-
-    [[ "${output}" == *"__GL_SHADER_DISK_CACHE_SIZE=12000000000"* ]]
-    [[ "${output}" == *"__GL_SHADER_DISK_CACHE_SKIP_CLEANUP=1"* ]]
 }
 
 @test "tmpfiles.d recreates everything in /opt" {
