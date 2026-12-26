@@ -56,6 +56,10 @@ load helpers
     run ! grep -vE -- '-i tailscale0 |-s (10\.0\.0\.0/8|172\.16\.0\.0/12|192\.168\.0\.0/16) ' <<<"${rules}"
 }
 
+@test "ufw keeps the web UI closed to other machines" {
+    run ! grep -hE '^-A .*47990' /etc/ufw/user.rules /etc/ufw/user6.rules
+}
+
 fake_umbriel() {
     mkdir "${BATS_TEST_TMPDIR}/bin"
     cat >"${BATS_TEST_TMPDIR}/bin/umbriel" <<'FAKE'

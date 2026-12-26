@@ -78,7 +78,7 @@ The session sets the highest refresh rate that each monitor has at its native re
 
 ## Sunshine
 
-The networks that can reach Samba can also reach Sunshine. Set the password of the web UI before the first start. Without a password, the first person who opens the web UI can set it.
+The networks that can reach Samba can also stream from Sunshine. Only this machine can open the web UI. Set its password before the first start:
 
 ```bash
 sunshine --creds <user> <password>

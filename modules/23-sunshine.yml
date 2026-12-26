@@ -11,6 +11,6 @@ modules:
 commands:
   - |-
     for source in 'in on tailscale0' 'from 10.0.0.0/8' 'from 172.16.0.0/12' 'from 192.168.0.0/16'; do \
-      ufw allow $source to any port 47984,47989,47990,48010 proto tcp comment 'Sunshine' || exit 1; \
+      ufw allow $source to any port 47984,47989,48010 proto tcp comment 'Sunshine' || exit 1; \
       ufw allow $source to any port 47998:48000 proto udp comment 'Sunshine' || exit 1; \
     done
