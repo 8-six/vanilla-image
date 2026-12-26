@@ -1,9 +1,0 @@
-#!/bin/sh
-
-# Native Discord, the Flatpak of Discord, and Flatpak clients such as Vesktop, in this order.
-for socket in "$XDG_RUNTIME_DIR"/discord-ipc-[0-8] \
-    "$XDG_RUNTIME_DIR"/app/*/discord-ipc-[0-8] \
-    "$XDG_RUNTIME_DIR"/.flatpak/*/xdg-run/discord-ipc-[0-8]; do
-    # A closed Discord can leave its socket behind, and then socat fails and the next one is tried.
-    [ -S "$socket" ] && socat - "UNIX-CONNECT:$socket" 2>/dev/null && exit
-done

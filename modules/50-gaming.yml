@@ -7,9 +7,6 @@ modules:
     sources:
       - packages:
           - gamemode
-          - socat
 
 commands:
   - systemd-sysusers /usr/lib/sysusers.d/gamemode.conf
-
-  - systemctl --global enable discord-ipc.socket

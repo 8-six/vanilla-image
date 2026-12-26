@@ -9,7 +9,6 @@ mkdir -p "${state%/*}"
 touch "$state"
 
 user-flatpak-setup || status=1
-flatpak override --user --filesystem=xdg-run/discord-ipc-9 || status=1
 
 # An app in the state file was installed once, so it stays removed if the user removes it.
 while read -r app url; do

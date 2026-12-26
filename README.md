@@ -72,8 +72,6 @@ pkexec mount -t cifs //<machine-name>/<share> /mnt -o username="$USER",uid="$(id
 
 The first login downloads the [Flatpak apps](includes.container/usr/share/vanilla-image/flatpak-apps). An app that you remove does not come back.
 
-Discord is not installed. Discord and Vesktop, native or Flatpak, receive the status of native and Flatpak games. A Windows game that sends its own status also needs [rpc-bridge](https://github.com/EnderIce2/rpc-bridge) in its Wine prefix.
-
 ## Display
 
 The session sets the highest refresh rate that each monitor has at its native resolution. A `mode` in your `~/.config/umbriel/config.toml` wins. If you add it during a session, log in again to apply it.
