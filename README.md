@@ -15,7 +15,6 @@ This image is based on [`vanilla-os/gnome`](https://github.com/Vanilla-OS/deskto
 | --- | --- |
 | Desktop | [Noctalia](https://docs.noctalia.dev/) on [Umbriel](https://docs.noctalia.dev/umbriel/), without GNOME |
 | Login | Noctalia Greeter, at the highest refresh rate of the monitor |
-| Display | Each monitor at its highest refresh rate, VRR off |
 | Theme | GTK, Qt and Flatpak apps follow the Noctalia colors |
 | Files and terminal | Luciole and kitty |
 | Input | Fcitx5, US international keyboard by default |
@@ -71,10 +70,6 @@ pkexec mount -t cifs //<machine-name>/<share> /mnt -o username="$USER",uid="$(id
 ## Games
 
 Each login installs the missing [Flatpak apps](modules/32-flatpak.yml), including the apps that you removed.
-
-## Display
-
-The session sets the highest refresh rate that each monitor has at its native resolution. A `mode` in your `~/.config/umbriel/config.toml` replaces it. If you add it during a session, log in again to apply it.
 
 ## Sunshine
 
