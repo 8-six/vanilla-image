@@ -25,8 +25,7 @@ This image is based on [`vanilla-os/gnome`](https://github.com/Vanilla-OS/deskto
 | Firewall | ufw denies incoming traffic |
 | Disks | smartd warnings on the desktop, udiskie for removable media, BFQ for hard disks and USB drives |
 | Memory | zram swap with zstd |
-| Shell | [mise](https://mise.jdx.dev/) and direnv in bash and fish |
-| Developer tools | The [command line tools](modules/33-devtools.yml) that are useful in every project; languages come from mise |
+| Developer tools | [Command line tools](modules/33-devtools.yml), without any configuration |
 | Diagnostics | lm-sensors, nvtop, vainfo, vulkan-tools |
 
 ## Install

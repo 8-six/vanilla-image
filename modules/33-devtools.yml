@@ -1,64 +1,50 @@
 name: devtools
-type: shell
+type: apt
 
-modules:
-  - name: devtools-packages
-    type: apt
-    sources:
-      - packages:
-          - direnv
-          - fish
-          - micro
-          - mise
-          - tealdeer
-          - tmux
+sources:
+  - packages:
+      - direnv
+      - fish
+      - micro
+      - mise
+      - tealdeer
+      - tmux
 
-      - packages:
-          - 7zip
-          - bat
-          - du-dust
-          - duf
-          - eza
-          - fd-find
-          - ripgrep
-          - trash-cli
-          - tree
+  - packages:
+      - 7zip
+      - bat
+      - du-dust
+      - duf
+      - eza
+      - fd-find
+      - ripgrep
+      - trash-cli
+      - tree
 
-      - packages:
-          - gh
-          - git-delta
-          - git-lfs
-          - lazygit
+  - packages:
+      - gh
+      - git-delta
+      - git-lfs
+      - lazygit
 
-      - packages:
-          - glow
-          - sd
-          - yq
+  - packages:
+      - glow
+      - sd
+      - yq
 
-      - packages:
-          - entr
-          - hyperfine
-          - just
-          - podman-compose
-          - shellcheck
-          - shfmt
-          - tokei
+  - packages:
+      - entr
+      - hyperfine
+      - just
+      - podman-compose
+      - shellcheck
+      - shfmt
+      - tokei
 
-      - packages:
-          - bind9-dnsutils
-          - btop
-          - fastfetch
-          - mtr-tiny
-          - nmap
-          - xh
-
-commands:
-  - ln -s batcat /usr/bin/bat
-  - ln -s fdfind /usr/bin/fd
-
-  - echo 'eval "$(mise activate bash)"' >> /etc/bash.bashrc
-  - echo 'eval "$(direnv hook bash)"' >> /etc/bash.bashrc
-  - echo 'message = "mise is part of the system image. To update it, run pkexec abroot upgrade and restart."' > /usr/lib/mise/mise-self-update-instructions.toml
-
-  - git config --system core.pager delta
-  - git config --system interactive.diffFilter 'delta --color-only'
+  - packages:
+      - bind9-dnsutils
+      - btop
+      - fastfetch
+      - mtr-tiny
+      - nmap
+      - xh
