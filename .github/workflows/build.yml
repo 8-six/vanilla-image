@@ -1,4 +1,4 @@
-name: Vib Build
+name: Vib build
 
 on:
   push:
@@ -29,7 +29,7 @@ jobs:
       digest: ${{ steps.base.outputs.digest }}
 
     steps:
-      - name: Verify Base Image Integrity
+      - name: Verify the base image
         id: base
         run: |
           digest="$(docker buildx imagetools inspect "$BASE_IMAGE:latest" --format '{{.Manifest.Digest}}')"
@@ -117,7 +117,7 @@ jobs:
           name: Containerfile
           path: Containerfile
 
-      - name: Docker meta
+      - name: Set the image tags and labels
         id: meta
         uses: docker/metadata-action@dc802804100637a589fabce1cb79ff13a1411302 # v6.2.0
         with:
@@ -161,7 +161,7 @@ jobs:
           provenance: false
           target: test
 
-      - name: Login to GitHub Package Registry
+      - name: Log in to the GitHub container registry
         if: ${{ github.event_name != 'pull_request' }}
         uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
         with:
@@ -186,7 +186,7 @@ jobs:
           tags: ${{ steps.meta.outputs.tags }}
           target: build
 
-      - name: Attest pushed image
+      - name: Attest the pushed image
         if: ${{ github.event_name != 'pull_request' }}
         uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
         with:
@@ -241,12 +241,12 @@ jobs:
         with:
           name: Containerfile
 
-      - name: Create Release
+      - name: Create the release
         env:
           GH_TOKEN: ${{ github.token }}
         run: gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --generate-notes Containerfile
 
-      - name: Attest Release Files
+      - name: Attest the release files
         uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
         with:
           subject-path: Containerfile

@@ -1,6 +1,6 @@
 # Vanilla Image
 
-Containerfile for building a personal Vanilla OS image.
+A personal Vanilla OS image, built with [Vib](https://github.com/Vanilla-OS/Vib).
 
 > [!CAUTION]
 > This image is NOT officially maintained by Vanilla OS.
@@ -13,22 +13,22 @@ This image is based on [`vanilla-os/gnome`](https://github.com/Vanilla-OS/deskto
 
 | Area | What this image has |
 | --- | --- |
-| **Desktop** | [Noctalia](https://docs.noctalia.dev/) on [Umbriel](https://docs.noctalia.dev/umbriel/), without GNOME |
-| **Login** | Noctalia Greeter, at the highest refresh rate of the monitor |
-| **Display** | Each monitor at its highest refresh rate, VRR off |
-| **Theme** | GTK, Qt and Flatpak apps follow the Noctalia colors |
-| **Files and terminal** | Luciole and kitty |
-| **Input** | Fcitx5, US international keyboard by default |
-| **Apps** | Bazaar as the app store, Flatseal, Helium as the browser, 1Password connected to Helium, with its CLI |
-| **NVIDIA** | Open kernel modules, Container Toolkit, 12 GB shader cache, matching driver for Flatpak apps |
-| **Games** | Steam, Lutris, Heroic, Prism Launcher, Nadare, Sober, ProtonPlus, MangoHud, gamescope, GPU Screen Recorder, GameMode, `ntsync` for Proton |
-| **Remote** | Tailscale on; Samba and Sunshine installed, off until you enable them |
-| **Firewall** | ufw denies incoming traffic |
-| **Disks** | smartd warnings on the desktop, udiskie for removable media, BFQ for hard disks and USB drives |
-| **Memory** | zram swap with zstd |
-| **Shell** | [mise](https://mise.jdx.dev/) and direnv in bash and fish |
-| **Developer tools** | The [command line tools](modules/33-devtools.yml) that are useful in every project; languages come from mise |
-| **Diagnostics** | lm-sensors, nvtop, vainfo, vulkan-tools |
+| Desktop | [Noctalia](https://docs.noctalia.dev/) on [Umbriel](https://docs.noctalia.dev/umbriel/), without GNOME |
+| Login | Noctalia Greeter, at the highest refresh rate of the monitor |
+| Display | Each monitor at its highest refresh rate, VRR off |
+| Theme | GTK, Qt and Flatpak apps follow the Noctalia colors |
+| Files and terminal | Luciole and kitty |
+| Input | Fcitx5, US international keyboard by default |
+| Apps | Bazaar as the app store, Flatseal, Helium as the browser, 1Password connected to Helium, with its CLI |
+| NVIDIA | Open kernel modules, Container Toolkit, 12 GB shader cache, matching driver for Flatpak apps |
+| Games | Steam, Lutris, Heroic, Prism Launcher, Nadare, Sober, ProtonPlus, MangoHud, gamescope, GPU Screen Recorder, GameMode, `ntsync` for Proton |
+| Remote | Tailscale on; Samba and Sunshine installed, off until you enable them |
+| Firewall | ufw denies incoming traffic |
+| Disks | smartd warnings on the desktop, udiskie for removable media, BFQ for hard disks and USB drives |
+| Memory | zram swap with zstd |
+| Shell | [mise](https://mise.jdx.dev/) and direnv in bash and fish |
+| Developer tools | The [command line tools](modules/33-devtools.yml) that are useful in every project; languages come from mise |
+| Diagnostics | lm-sensors, nvtop, vainfo, vulkan-tools |
 
 ## Install
 
@@ -51,11 +51,11 @@ Log in once:
 pkexec tailscale up --operator="$USER" --netfilter-mode=off
 ```
 
-Without `--netfilter-mode=off`, Tailscale accepts all traffic from your tailnet before ufw sees it. Leave the option out on an exit node or a subnet router.
+Without `--netfilter-mode=off`, Tailscale accepts all traffic from your tailnet before ufw sees it. Do not use the option on an exit node or a subnet router.
 
 ## Samba
 
-Reachable from your tailnet and private IPv4 networks. Add a section per folder to `/etc/samba/local.conf`, then:
+Your tailnet and private IPv4 networks can reach Samba. Add a section for each folder to `/etc/samba/local.conf`, then run:
 
 ```bash
 pkexec smbpasswd -a "$USER"
@@ -70,15 +70,15 @@ pkexec mount -t cifs //<machine-name>/<share> /mnt -o username="$USER",uid="$(id
 
 ## Games
 
-Each login installs the missing [Flatpak apps](modules/32-flatpak.yml), including the ones that you removed.
+Each login installs the missing [Flatpak apps](modules/32-flatpak.yml), including the apps that you removed.
 
 ## Display
 
-The session sets the highest refresh rate that each monitor has at its native resolution. A `mode` in your `~/.config/umbriel/config.toml` wins. If you add it during a session, log in again to apply it.
+The session sets the highest refresh rate that each monitor has at its native resolution. A `mode` in your `~/.config/umbriel/config.toml` replaces it. If you add it during a session, log in again to apply it.
 
 ## Sunshine
 
-Reachable from the same networks as Samba. Set the password of the web UI before the first start, or anyone who reaches it can:
+The networks that can reach Samba can also reach Sunshine. Set the password of the web UI before the first start. Without a password, the first person who opens the web UI can set it.
 
 ```bash
 sunshine --creds <user> <password>
@@ -87,7 +87,7 @@ systemctl --user enable --now app-dev.lizardbyte.app.Sunshine.service
 
 Add the machine in [Moonlight](https://moonlight-stream.org/) and enter its PIN at `https://localhost:47990`.
 
-Each stream gets its own virtual monitor, at the resolution and frame rate of the client. Steam Big Picture and Proton games open on it. With `PROTON_USE_WAYLAND=1`, also set `WAYLANDDRV_PRIMARY_MONITOR=sunshine` in the launch options of the game.
+Umbriel creates a virtual monitor for each stream, at the resolution and frame rate of the client. Steam Big Picture and Proton games open on it. With `PROTON_USE_WAYLAND=1`, also set `WAYLANDDRV_PRIMARY_MONITOR=sunshine` in the launch options of the game.
 
 If you already have a `~/.config/sunshine/sunshine.conf`, copy the lines of `/usr/share/vanilla-image/sunshine.conf` into it and restart Sunshine.
 
@@ -101,7 +101,7 @@ op vault list
 
 ## Helium
 
-To unlock the 1Password extension with the app, turn on `Settings > Browser > Connect with 1Password in the browser` in the app.
+To unlock the 1Password extension through the app, turn on `Settings > Browser > Connect with 1Password in the browser` in the app.
 
 If a video is black or Helium crashes, create an empty `~/.config/helium-flags.conf` to turn off the NVIDIA video decoding.
 
@@ -117,7 +117,7 @@ just upgrade  # update the pinned versions
 
 [GPL-3.0](LICENSE)
 
-## Verify Image Build Provenance Attestation
+## Verify the build provenance
 
 ```bash
 gh attestation verify oci://ghcr.io/8-six/vanilla-image:latest --owner 8-six
