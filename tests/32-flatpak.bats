@@ -51,10 +51,6 @@ EOF
     [[ "${output}" == *"adw-gtk3"* && "${output}" != *nvidia* ]]
 }
 
-@test "Nadare has a flatpakref at its address" {
-    curl -fsSL "$(grep -o 'https://[^ ]*\.flatpakref' /usr/bin/user-flatpak-setup)" | grep -qx 'Name=io.github.frostlinuxdev.Nadare'
-}
-
 @test "the apps install at login, but not for system users and First Setup" {
     is_enabled_for_users flatpak-user-setup.service
     run ! is_enabled flatpak-system-setup.service

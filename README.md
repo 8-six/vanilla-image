@@ -18,9 +18,9 @@ This image is based on [`vanilla-os/gnome`](https://github.com/Vanilla-OS/deskto
 | Theme | GTK, Qt and Flatpak apps follow the Noctalia colors |
 | Files and terminal | Luciole and kitty |
 | Input | Fcitx5, US international keyboard by default |
-| Apps | Bazaar as the app store, Flatseal, Helium as the browser, 1Password connected to Helium, with its CLI |
+| Apps | Bazaar as the app store, Helium as the browser, 1Password connected to Helium, with its CLI |
 | NVIDIA | Open kernel modules, Container Toolkit, 12 GB shader cache, matching driver for Flatpak apps |
-| Games | Steam, Lutris, Heroic, Prism Launcher, Nadare, Sober, ProtonPlus, MangoHud, gamescope, GPU Screen Recorder, GameMode, `ntsync` for Proton |
+| Games | GameMode, `ntsync` for Proton, a `steam` command for the Flatpak app |
 | Remote | Tailscale on; Samba and Sunshine installed, off until you enable them |
 | Firewall | ufw denies incoming traffic |
 | Disks | smartd warnings on the desktop, udiskie for removable media, BFQ for hard disks and USB drives |
@@ -65,10 +65,6 @@ To mount a share of another machine:
 ```bash
 pkexec mount -t cifs //<machine-name>/<share> /mnt -o username="$USER",uid="$(id -u)",gid="$(id -g)"
 ```
-
-## Games
-
-Each login installs the missing [Flatpak apps](modules/32-flatpak.yml), including the apps that you removed.
 
 ## Sunshine
 
