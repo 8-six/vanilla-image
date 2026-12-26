@@ -4,6 +4,9 @@ files = [
   "/etc/xdg/umbriel/keyboard.toml",
 ]
 
+[include.optional]
+files = ["$XDG_RUNTIME_DIR/umbriel-sunshine.toml"]
+
 [environment]
 QT_IM_MODULE = "fcitx"
 QT_QPA_PLATFORM = "wayland;xcb"

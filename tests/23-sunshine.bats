@@ -74,12 +74,14 @@ case "$*" in
     ;;
 *)
     echo "$*" >>"$BATS_TEST_TMPDIR/calls"
+    [ "$*" != "msg window-focus $CLOSED_WINDOW" ] || exit 1
     case "$*" in *move-to-workspace*) touch "$BATS_TEST_TMPDIR/moved" ;; esac
     ;;
 esac
 FAKE
     chmod +x "${BATS_TEST_TMPDIR}/bin/umbriel"
     export PATH="${BATS_TEST_TMPDIR}/bin:${PATH}"
+    export XDG_RUNTIME_DIR="${BATS_TEST_TMPDIR}"
 }
 
 @test "a stream creates a monitor with the mode of the client" {
@@ -98,5 +100,27 @@ FAKE
 
     [[ "$(<"${BATS_TEST_TMPDIR}/calls")" == "msg window-focus 7
 msg window-move-to-workspace-silent 2/DP-1
-output-destroy sunshine" ]]
+output-destroy sunshine
+msg config-reload" ]]
+}
+
+@test "the end of a stream removes the monitor when a window closes too early" {
+    fake_umbriel
+
+    CLOSED_WINDOW=7 /usr/libexec/vanilla-image/umbriel-output remove
+
+    grep -qx 'output-destroy sunshine' "${BATS_TEST_TMPDIR}/calls"
+}
+
+@test "Umbriel reads the focus rule of Steam only during a stream" {
+    fake_umbriel
+    export HOME="${BATS_TEST_TMPDIR}" XDG_CONFIG_HOME=/etc/skel/.config
+
+    /usr/libexec/vanilla-image/umbriel-output create
+    /usr/bin/umbriel config validate
+    echo 'unknown = 1' >>"${XDG_RUNTIME_DIR}/umbriel-sunshine.toml"
+    run ! /usr/bin/umbriel config validate
+
+    /usr/libexec/vanilla-image/umbriel-output remove
+    [[ ! -e "${XDG_RUNTIME_DIR}/umbriel-sunshine.toml" ]]
 }
