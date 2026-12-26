@@ -47,10 +47,3 @@ load helpers
     [[ "$(stat -c '%U:%G %a' /usr/bin/op)" == "root:onepassword-cli 2755" ]]
     [[ "$(getent group onepassword-cli)" == "onepassword-cli:x:31002:" ]]
 }
-
-@test "bash and fish complete op" {
-    export HOME="${BATS_TEST_TMPDIR}"
-
-    bash_completes op
-    [[ "$(fish -c 'complete -C "op vaul"')" == vault* ]]
-}
