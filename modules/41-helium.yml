@@ -10,7 +10,6 @@ modules:
         checksum: e25c51e39b68d79d89bd26fc1200791f590f2e780efb946d62ca25ff5487d022
     commands:
       - cd /sources/helium-install
-
       - export GNUPGHOME="$(mktemp -d)"
       - gpg --import pubkey/helium-install.asc
 

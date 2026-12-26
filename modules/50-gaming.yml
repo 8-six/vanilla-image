@@ -10,6 +10,5 @@ modules:
 
 commands:
   - systemd-sysusers /usr/lib/sysusers.d/gamemode.conf
-
   - grep -q 'usermod -a -G sudo,adm,lpadmin ' /usr/share/org.vanillaos.FirstSetup/vanilla_first_setup/scripts/user
   - sed -i 's/usermod -a -G sudo,adm,lpadmin /usermod -a -G sudo,adm,lpadmin,gamemode /' /usr/share/org.vanillaos.FirstSetup/vanilla_first_setup/scripts/user

@@ -51,9 +51,6 @@ commands:
   - rm -f /boot/System.map-*
   - touch "/boot/System.map-$kernel"
   - echo "$kernel" > /usr/share/vanilla/kernel-version
-
   - grep -q vanilla-bgrt /usr/share/initramfs-tools/hooks/plymouth || sed -i 's/spinner|bgrt/spinner|bgrt|vanilla-bgrt/' /usr/share/initramfs-tools/hooks/plymouth
-
   - test -s "/boot/initrd.img-$kernel" || update-initramfs -c -k "$kernel"
-
   - apt-mark hold linux-headers-amd64 linux-image-amd64

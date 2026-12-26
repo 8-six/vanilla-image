@@ -10,6 +10,5 @@ modules:
 
 commands:
   - rm /etc/smartmontools/run.d/10mail
-
   - systemctl enable smartmontools.service
   - systemctl --global enable disk-alert.path disk-alert.service

@@ -4,5 +4,4 @@ type: shell
 commands:
   - sed -i -E 's#repo3\.vanillaos\.org/[0-9]{8}T[0-9]{6}Z#repo3.vanillaos.org/20261215T082954Z#' /etc/apt/sources.list.d/vanilla-base.sources
   - "grep -qx 'URIs: https://repo3.vanillaos.org/20261215T082954Z' /etc/apt/sources.list.d/vanilla-base.sources"
-
   - apt-get update --error-on=any

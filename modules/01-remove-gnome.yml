@@ -20,7 +20,6 @@ modules:
     commands:
       - apt-mark unhold gnome-control-center
       - apt-mark manual systemd-oomd
-
       - systemctl disable fix-gdm-permissions.service gdm3.service
       - systemctl mask fix-gdm-permissions.service
 

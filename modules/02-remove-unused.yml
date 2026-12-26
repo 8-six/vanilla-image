@@ -5,7 +5,7 @@ commands:
   # ABRoot updates the system.
   - systemctl mask apt-daily.timer apt-daily-upgrade.timer
 
-  # Only the VPN plugins depend on it, but it has codecs for videos.
+  # Only the VPN plugins depend on this package, but it has codecs for videos.
   - apt-mark manual gstreamer1.0-plugins-bad
 
   - |-

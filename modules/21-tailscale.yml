@@ -10,5 +10,4 @@ modules:
 
 commands:
   - systemctl enable tailscaled.service
-
   - ufw allow 41641/udp comment 'Tailscale direct connections'

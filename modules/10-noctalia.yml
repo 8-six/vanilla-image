@@ -49,6 +49,5 @@ modules:
 
 commands:
   - apt-get --solver internal purge -y im-config xterm
-
   - systemctl enable greetd.service
   - systemctl --global enable fcitx5.service noctalia.service umbriel-refresh.service
