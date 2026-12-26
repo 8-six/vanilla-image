@@ -8,8 +8,26 @@ modules:
       repo-name: flathub
       repo-url: https://dl.flathub.org/repo/flathub.flatpakrepo
       install:
+        - com.dec05eba.gpu_screen_recorder
+        - com.github.tchx84.Flatseal
+        - com.heroicgameslauncher.hgl
+        - com.valvesoftware.Steam
+        - com.vysp3r.ProtonPlus
+        - io.github.kolunmi.Bazaar
+        - net.lutris.Lutris
         - org.gtk.Gtk3theme.adw-gtk3
         - org.gtk.Gtk3theme.adw-gtk3-dark
+        - org.prismlauncher.PrismLauncher
+        - org.vinegarhq.Sober
+
+        # One version for each Freedesktop runtime that the apps use.
+        - org.freedesktop.Platform.VulkanLayer.MangoHud//25.08
+        - org.freedesktop.Platform.VulkanLayer.MangoHud//26.08
+        - org.freedesktop.Platform.VulkanLayer.gamescope//25.08
+        - org.freedesktop.Platform.VulkanLayer.gamescope//26.08
+
+        # Nadare is not on Flathub.
+        - $(flatpak install --user --noninteractive https://flatpak.nadare.app/nadare.flatpakref >&2)
         - $(flatpak --gl-drivers | sed -n 's|^nvidia-.*|org.freedesktop.Platform.GL.&//1.4 org.freedesktop.Platform.GL32.&//1.4|p')
 
 commands:

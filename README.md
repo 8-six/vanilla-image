@@ -70,7 +70,7 @@ pkexec mount -t cifs //<machine-name>/<share> /mnt -o username="$USER",uid="$(id
 
 ## Games
 
-The first login downloads the [Flatpak apps](includes.container/usr/share/vanilla-image/flatpak-apps). An app that you remove does not come back.
+Each login installs the missing [Flatpak apps](modules/32-flatpak.yml), including the ones that you removed.
 
 ## Display
 
