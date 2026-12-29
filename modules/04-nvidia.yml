@@ -43,4 +43,5 @@ modules:
       - install -m 755 /sources/nvidia-prime/vanilla-tools*/vanilla-tools/prime-switch /usr/bin/prime-switch
 
 commands:
+  - rm /etc/xdg/autostart/nvidia-settings-autostart.desktop
   - apt-mark hold nvidia-container-toolkit nvidia-open
