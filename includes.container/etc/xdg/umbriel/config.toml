@@ -8,6 +8,8 @@ files = [
 files = ["$XDG_RUNTIME_DIR/umbriel-sunshine.toml"]
 
 [environment]
+# Electron does not encrypt secrets on a desktop that it does not know.
+GNOME_DESKTOP_SESSION_ID = "this-is-deprecated"
 QT_IM_MODULE = "fcitx"
 QT_QPA_PLATFORM = "wayland;xcb"
 QT_QPA_PLATFORMTHEME = "qt5ct"
