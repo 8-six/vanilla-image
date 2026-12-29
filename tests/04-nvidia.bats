@@ -9,6 +9,16 @@ load helpers
     [[ ! -e /var/lib/dkms/mok.key ]]
 }
 
+@test "the initrd starts the NVIDIA driver and has no nouveau" {
+    local initrd
+
+    initrd="/boot/initrd.img-$(kernel_version)"
+
+    lsinitramfs "${initrd}" | grep -q '/nvidia-drm\.ko'
+    lsinitramfs "${initrd}" | grep -q '/firmware/nvidia/.*/gsp_.*\.bin'
+    run ! grep -q '/nouveau\.ko' <(lsinitramfs "${initrd}")
+}
+
 @test "the kernel has the NVIDIA module of the driver" {
     local driver
 
