@@ -15,7 +15,7 @@ load helpers
     local languages
 
     languages="$(cd "${FIRST_SETUP_SCRIPTS%/*/*}" &&
-        python3 -c 'import vanilla_first_setup.core.languages as l; print(*sorted(l.all_locales))')"
+        python3 -c 'import builtins; builtins._ = str; import vanilla_first_setup.core.languages as l; print(*sorted(l.all_locales))')"
 
     [[ "${languages}" == "en_US.UTF-8 pt_BR.UTF-8" ]]
 }
