@@ -110,7 +110,7 @@ teardown() {
     local script
 
     for script in "${LIBEXEC}"/* "${FIRST_SETUP_SCRIPTS}"/keyboard \
-        "${FIRST_SETUP_SCRIPTS}"/live-keyboard "${FIRST_SETUP_SCRIPTS}"/open-accessibility-settings \
+        "${FIRST_SETUP_SCRIPTS}"/live-keyboard \
         "${FIRST_SETUP_SCRIPTS}"/open-network-settings; do
         [[ -x "${script}" ]]
         sh -n "${script}"
@@ -118,7 +118,7 @@ teardown() {
 
     grep -q umbriel "${FIRST_SETUP_SCRIPTS}"/keyboard
     grep -q umbriel "${FIRST_SETUP_SCRIPTS}"/live-keyboard
-    grep -q setsid "${FIRST_SETUP_SCRIPTS}"/open-accessibility-settings "${FIRST_SETUP_SCRIPTS}"/open-network-settings
+    grep -q setsid "${FIRST_SETUP_SCRIPTS}"/open-network-settings
 }
 
 @test "the qt6ct plugin answers to qt5ct" {

@@ -1,6 +1,0 @@
-#!/bin/sh
-
-flags="${XDG_CONFIG_HOME:-$HOME/.config}/helium-flags.conf"
-[ -f "$flags" ] || flags=/etc/helium/flags.conf
-
-exec /usr/lib/helium/helium-wrapper $(cat "$flags") "$@"

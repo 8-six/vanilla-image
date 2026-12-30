@@ -31,6 +31,7 @@ stages:
           - modules/00-snapshot.yml
           - modules/01-remove-gnome.yml
           - modules/02-remove-unused.yml
+          - modules/02-slim-files.yml
           - modules/03-upgrade.yml
           - modules/04-nvidia.yml
 
@@ -51,6 +52,7 @@ stages:
           - modules/05-repositories.yml
           - modules/10-noctalia.yml
           - modules/11-system.yml
+          - modules/12-languages.yml
           - modules/20-ufw.yml
           - modules/21-tailscale.yml
           - modules/22-samba.yml
@@ -60,7 +62,6 @@ stages:
           - modules/32-flatpak.yml
           - modules/33-devtools.yml
           - modules/40-1password.yml
-          - modules/41-helium.yml
           - modules/50-gaming.yml
           - modules/90-cleanup.yml
 

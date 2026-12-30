@@ -1,0 +1,12 @@
+name: languages
+type: shell
+
+commands:
+  # Directories, because locale-gen deletes the archive.
+  - |-
+    for language in en_US pt_BR; do \
+      localedef --no-archive -i "$language" -f UTF-8 "/usr/lib/locale/$language.utf8" || exit 1; \
+    done
+
+  # First Setup offers the languages of this file.
+  - sed -i -E '/^(en_US|pt_BR)\.UTF-8 /!d' /usr/share/i18n/SUPPORTED

@@ -29,15 +29,6 @@ modules:
     commands:
       - install -m 644 /sources/sunshine-key/gpg.04C871E8D308324E/sunshine-key.key /usr/share/keyrings/lizardbyte-archive-keyring.asc
 
-  - name: mise-key
-    type: shell
-    sources:
-      - type: file
-        url: https://mise.jdx.dev/gpg-key.pub
-        checksum: 91c72340c5cc84ae2ba98c1070083feacf789b0a4a3d34b2416147769e475d96
-    commands:
-      - install -m 644 /sources/mise-key/gpg-key/mise-key.pub /usr/share/keyrings/mise-archive-keyring.asc
-
   - name: 1password-key
     type: shell
     sources:

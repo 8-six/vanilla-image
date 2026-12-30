@@ -1,3 +1,0 @@
-#!/bin/sh
-
-pkill -u "$(id -u)" -x orca || setsid --fork orca </dev/null >/dev/null 2>&1

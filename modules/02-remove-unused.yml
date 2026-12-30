@@ -28,9 +28,14 @@ commands:
     apt-get --solver internal purge -y \
       blueprint-compiler \
       buildah \
+      espeak-ng \
       'imagemagick-*.q16' \
+      locales-all \
       malcontent \
       optipng \
+      orca \
+      speech-dispatcher \
+      vanilla-backgrounds \
       xorg \
       zsync
 
@@ -42,6 +47,7 @@ commands:
       fonts-khmeros \
       fonts-lao \
       fonts-lklug-sinhala \
+      fonts-noto-cjk \
       fonts-noto-cjk-extra \
       fonts-noto-extra \
       fonts-noto-ui-extra \
@@ -49,3 +55,19 @@ commands:
       fonts-sil-padauk \
       fonts-thai-tlwg \
       fonts-tibetan-machine
+
+  # Drivers of printers, and the firmware of nouveau, which the NVIDIA driver replaces.
+  - |-
+    apt-get --solver internal purge -y \
+      firmware-nvidia-graphics \
+      hplip \
+      printer-driver-brlaser \
+      printer-driver-escpr
+
+  # Without Orca, the accessibility button of First Setup has nothing to open.
+  - |-
+    for view in welcome welcome_update welcome_user; do \
+      file="/usr/share/org.vanillaos.FirstSetup/vanilla_first_setup/views/$view.py"; \
+      sed -i 's/^\( *\)self\.btn_access\.connect(.*/&\n\1self.btn_access.set_visible(False)/' "$file"; \
+      grep -q 'btn_access.set_visible(False)' "$file" || exit 1; \
+    done

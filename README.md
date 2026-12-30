@@ -16,16 +16,17 @@ This image is based on [`vanilla-os/gnome`](https://github.com/Vanilla-OS/deskto
 | Desktop | [Noctalia](https://docs.noctalia.dev/) on [Umbriel](https://docs.noctalia.dev/umbriel/), without GNOME |
 | Login | Noctalia Greeter, at the highest refresh rate of the monitor |
 | Theme | GTK, Qt and Flatpak apps follow the Noctalia colors |
+| Languages | English and Portuguese (Brazil), without Chinese, Japanese and Korean fonts |
 | Files and terminal | Luciole and kitty |
 | Input | Fcitx5, US international keyboard by default |
-| Apps | Bazaar as the app store, Helium as the browser, 1Password connected to Helium, with its CLI |
+| Apps | Bazaar as the app store, with Flathub and Flathub Beta; 1Password, with its CLI. No browser |
 | NVIDIA | Open kernel modules, Container Toolkit, 12 GB shader cache, matching driver for Flatpak apps |
 | Games | GameMode, `ntsync` for Proton, a `steam` command for the Flatpak app |
 | Remote | Tailscale on; Samba and Sunshine installed, off until you enable them |
 | Firewall | ufw denies incoming traffic |
 | Disks | smartd warnings on the desktop, udiskie for removable media, BFQ for hard disks and USB drives |
 | Memory | zram swap with zstd |
-| Developer tools | [Command line tools](modules/33-devtools.yml), without any configuration |
+| Command line | fish, git, dig and mtr. Install other tools in your home folder or in a container |
 | Diagnostics | lm-sensors, nvtop, vainfo, vulkan-tools |
 
 ## Install
@@ -89,11 +90,28 @@ If you already have a `~/.config/sunshine/sunshine.conf`, copy the lines of `/us
 op vault list
 ```
 
-## Helium
+## 1Password in the browser
 
-To unlock the 1Password extension through the app, turn on `Settings > Browser > Connect with 1Password in the browser` in the app.
+In the app, turn on `Settings > Browser > Connect with 1Password in the browser`. Chrome, Chromium and Firefox from packages need nothing else.
 
-If a video is black or Helium crashes, create an empty `~/.config/helium-flags.conf` to turn off the NVIDIA video decoding.
+1Password does not support Flatpak browsers. This command connects one with a workaround, and `disable` undoes it:
+
+```bash
+1password-flatpak enable org.mozilla.firefox
+```
+
+> [!WARNING]
+> A Chromium browser gets permission to run any command outside its sandbox. Firefox gets access only to the native messaging hosts. In both cases, 1Password also accepts the other Flatpak apps that have the same permission.
+
+If Firefox does not connect, set `widget.use-xdg-desktop-portal.native-messaging-proxy` to `1` in `about:config`.
+
+## Flathub Beta
+
+The apps of the image come from the stable remote. To install a beta app:
+
+```bash
+flatpak install --user flathub-beta <app ID>
+```
 
 ## Development
 

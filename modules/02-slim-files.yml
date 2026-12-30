@@ -1,0 +1,22 @@
+name: slim-files
+type: shell
+
+commands:
+  # dpkg also applies these rules to the packages that later modules and ABRoot install.
+  - mkdir -p /etc/dpkg/dpkg.cfg.d
+  - |-
+    printf '%s\n' \
+      'path-exclude=/usr/share/doc/*/*' \
+      'path-include=/usr/share/doc/*/copyright' \
+      'path-exclude=/usr/share/locale/*/*' \
+      'path-include=/usr/share/locale/en/*' \
+      'path-include=/usr/share/locale/en_*/*' \
+      'path-include=/usr/share/locale/pt/*' \
+      'path-include=/usr/share/locale/pt_*/*' \
+      > /etc/dpkg/dpkg.cfg.d/vanilla-image
+
+  # The links stay, because some packages share the copyright file of another one.
+  - find /usr/share/doc -mindepth 2 -type f ! -name copyright -delete
+  - find /usr/share/doc -mindepth 1 -type d -empty -delete
+  - find /usr/share/locale -mindepth 2 ! -path '/usr/share/locale/en[/_]*' ! -path '/usr/share/locale/pt[/_]*' -delete
+  - find /usr/share/locale -mindepth 1 -type d -empty -delete
