@@ -12,10 +12,5 @@ modules:
         - $(flatpak --gl-drivers | sed -n 's|^nvidia-.*|org.freedesktop.Platform.GL.&//1.4 org.freedesktop.Platform.GL32.&//1.4|p')
 
 commands:
-  - |-
-    sed -i '/remote-add/a flatpak remote-add --if-not-exists --user --prio=0 flathub-beta https://dl.flathub.org/beta-repo/flathub-beta.flatpakrepo' \
-      /usr/bin/user-flatpak-setup
-  - grep -q flathub-beta /usr/bin/user-flatpak-setup
-
   - systemctl disable flatpak-system-setup.service
   - rm /etc/systemd/system/flatpak-system-setup.service

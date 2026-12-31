@@ -51,20 +51,6 @@ EOF
     [[ "${output}" == *"io.github.kolunmi.Bazaar"* && "${output}" != *nvidia* ]]
 }
 
-@test "the login adds the stable and beta remotes and installs from stable" {
-    fake_flatpak ""
-
-    run user-flatpak-setup
-
-    [[ "${lines[0]}" == *"remote-add"*" flathub https://dl.flathub.org/repo/"* ]]
-    [[ "${lines[1]}" == *"remote-add"*"--prio=0 flathub-beta https://dl.flathub.org/beta-repo/"* ]]
-    [[ "${lines[2]}" == "install "* && "${lines[2]}" != *beta* ]]
-
-    rm "${BATS_TEST_TMPDIR}/bin/flatpak"
-    flatpak remote-add --user --prio=0 flathub-beta https://dl.flathub.org/beta-repo/flathub-beta.flatpakrepo
-    flatpak remotes --user --columns=name | grep -qx flathub-beta
-}
-
 @test "the apps install at login, but not for system users and First Setup" {
     is_enabled_for_users flatpak-user-setup.service
     run ! is_enabled flatpak-system-setup.service

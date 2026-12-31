@@ -18,7 +18,7 @@ This image is based on [`vanilla-os/gnome`](https://github.com/Vanilla-OS/deskto
 | Fonts | Without Chinese, Japanese and Korean fonts |
 | Files and terminal | Luciole and kitty |
 | Input | Fcitx5, US international keyboard by default. Change it with `localectl set-x11-keymap` |
-| Apps | Bazaar as the app store, with Flathub and Flathub Beta; 1Password, with its CLI. No browser |
+| Apps | Bazaar as the app store, with Flathub; 1Password, with its CLI. No browser |
 | NVIDIA | Open kernel modules, Container Toolkit, 12 GB shader cache, matching driver for Flatpak apps |
 | Games | GameMode, `ntsync` for Proton |
 | Remote | Tailscale on; Samba and Sunshine installed, off until you enable them |
@@ -149,14 +149,6 @@ op-flatpak enable org.mozilla.firefox
 > A Chromium browser gets permission to run any command outside its sandbox. Firefox gets access only to the native messaging hosts. In both cases, 1Password also accepts the other Flatpak apps that have the same permission.
 
 If Firefox does not connect, set `widget.use-xdg-desktop-portal.native-messaging-proxy` to `1` in `about:config`.
-
-## Flathub Beta
-
-The apps of the image come from the stable remote. To install a beta app:
-
-```bash
-flatpak install --user flathub-beta <app ID>
-```
 
 ## Development
 
