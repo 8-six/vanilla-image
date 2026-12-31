@@ -74,49 +74,49 @@ fake_commands() {
     done
 }
 
-@test "1password-flatpak connects and disconnects a Firefox browser" {
+@test "op-flatpak connects and disconnects a Firefox browser" {
     fake_commands
 
-    1password-flatpak enable --yes org.mozilla.firefox
+    op-flatpak enable --yes org.mozilla.firefox
     grep -qx 'override --user --talk-name=org.freedesktop.NativeMessagingProxy org.mozilla.firefox' "${CALLS}"
     grep -qx xdg-native-messaging-proxy /etc/1password/custom_allowed_browsers
     run ! grep -q flatpak-session-helper /etc/1password/custom_allowed_browsers
-    [[ "$(1password-flatpak list)" == "org.mozilla.firefox (firefox)" ]]
+    [[ "$(op-flatpak list)" == "org.mozilla.firefox (firefox)" ]]
 
-    1password-flatpak disable org.mozilla.firefox
+    op-flatpak disable org.mozilla.firefox
     grep -qx 'override --user --no-talk-name=org.freedesktop.NativeMessagingProxy org.mozilla.firefox' "${CALLS}"
     run ! grep -q xdg-native-messaging-proxy /etc/1password/custom_allowed_browsers
-    [[ -z "$(1password-flatpak list)" ]]
+    [[ -z "$(op-flatpak list)" ]]
 }
 
-@test "1password-flatpak connects and disconnects Chromium browsers" {
+@test "op-flatpak connects and disconnects Chromium browsers" {
     local brave="${BATS_TEST_TMPDIR}/.var/app/com.brave.Browser"
     local manifest="${brave}/config/BraveSoftware/Brave-Browser/NativeMessagingHosts/com.1password.1password.json"
 
     fake_commands
 
-    1password-flatpak enable --yes com.brave.Browser
-    1password-flatpak enable --yes com.google.Chrome
+    op-flatpak enable --yes com.brave.Browser
+    op-flatpak enable --yes com.google.Chrome
     [[ "$(jq -r .path "${manifest}")" == "${brave}/data/1password-browser-support" ]]
     [[ -x "${brave}/data/1password-browser-support" ]]
     [[ "$(grep -cx flatpak-session-helper /etc/1password/custom_allowed_browsers)" -eq 1 ]]
     [[ "$(stat -c '%U %a' /etc/1password/custom_allowed_browsers)" == "root 644" ]]
 
-    1password-flatpak disable com.brave.Browser
+    op-flatpak disable com.brave.Browser
     [[ ! -e "${manifest}" && ! -e "${brave}/data/1password-browser-support" ]]
     grep -qx flatpak-session-helper /etc/1password/custom_allowed_browsers
 
-    1password-flatpak disable com.google.Chrome
+    op-flatpak disable com.google.Chrome
     run ! grep -q flatpak-session-helper /etc/1password/custom_allowed_browsers
 }
 
-@test "1password-flatpak changes nothing without a confirmation or with a wrong app" {
+@test "op-flatpak changes nothing without a confirmation or with a wrong app" {
     fake_commands
 
-    run ! 1password-flatpak enable com.google.Chrome </dev/null
-    run ! 1password-flatpak enable --yes ../../etc
-    run ! 1password-flatpak enable --yes org.example.Unknown
-    run ! 1password-flatpak disable com.google.Chrome
+    run ! op-flatpak enable com.google.Chrome </dev/null
+    run ! op-flatpak enable --yes ../../etc
+    run ! op-flatpak enable --yes org.example.Unknown
+    run ! op-flatpak disable com.google.Chrome
 
     run ! grep -q override "${CALLS}"
     run ! grep -q flatpak-session-helper /etc/1password/custom_allowed_browsers

@@ -142,7 +142,7 @@ In the app, turn on `Settings > Browser > Connect with 1Password in the browser`
 1Password does not support Flatpak browsers. This command connects one with a workaround, and `disable` undoes it:
 
 ```bash
-1password-flatpak enable org.mozilla.firefox
+op-flatpak enable org.mozilla.firefox
 ```
 
 > [!WARNING]
