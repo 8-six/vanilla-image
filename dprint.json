@@ -4,7 +4,7 @@
   "includes": ["**/*.{yml,yaml,toml,json,jsonc}"],
   "plugins": [
     "npm:dprint-plugin-yaml@0.6.0",
-    "npm:@dprint/json@0.28.3",
+    "npm:@dprint/json@0.28.4",
     "npm:@dprint/toml@0.11.3"
   ]
 }
