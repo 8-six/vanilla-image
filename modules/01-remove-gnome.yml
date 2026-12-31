@@ -21,7 +21,7 @@ modules:
       - apt-mark unhold gnome-control-center
       - apt-mark manual systemd-oomd
       - systemctl disable fix-gdm-permissions.service gdm3.service
-      - systemctl mask fix-gdm-permissions.service
+      - rm /usr/lib/systemd/system/fix-gdm-permissions.service
 
       - |-
         apt-get --solver internal purge -y \
@@ -69,3 +69,13 @@ commands:
       tinysparql \
       vanilla-gnome-default-settings \
       yelp
+
+  # dpkg does not know these files, because Vanilla OS adds them without a package.
+  - |-
+    rm -rf \
+      /etc/gnome-remote-desktop \
+      /usr/lib/x86_64-linux-gnu/gnome-software \
+      /usr/share/applications/software-properties-gtk.desktop \
+      /usr/share/glib-2.0/schemas/90-vanilla-gnome-vso-extension.gschema.override \
+      /usr/share/gnome-shell/extensions \
+      /var/lib/gnome-remote-desktop

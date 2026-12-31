@@ -5,6 +5,23 @@ commands:
   - apt-get --solver internal autoremove -y --purge
   - SUDO_FORCE_REMOVE=yes apt-get --solver internal purge -y sudo
   - dpkg -l | awk '/^rc/ {print $2}' | xargs --no-run-if-empty dpkg --purge
-  - find /etc/systemd -xtype l -delete
+  - find /etc/systemd /usr/share/doc -xtype l -delete
+
+  # Files of Vanilla OS that nothing reads. ufw replaces the iptables rules.
+  - |-
+    rm -rf \
+      /etc/iptables/rules.v4 \
+      /usr/share/ikaros \
+      /usr/share/polkit-1/actions/org.freedesktop.policykit.policye \
+      /usr/systemd
+
+  # Old copies that the package scripts leave.
+  - |-
+    rm -f \
+      /etc/ca-certificates.conf.dpkg-old \
+      /etc/default/grub.ucf-dist \
+      /etc/xml/*.old \
+      /var/lib/sgml-base/supercatalog.old
+
   - glib-compile-schemas /usr/share/glib-2.0/schemas
   - rm -rf /root/.cache /root/go

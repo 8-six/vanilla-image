@@ -10,6 +10,17 @@ load helpers
     done
 }
 
+@test "GNOME leaves no files" {
+    local path
+
+    for path in /etc/gnome-remote-desktop /usr/lib/systemd/system/fix-gdm-permissions.service \
+        /usr/lib/x86_64-linux-gnu/gnome-software /usr/share/gnome-shell/extensions \
+        /usr/share/glib-2.0/schemas/90-vanilla-gnome-vso-extension.gschema.override \
+        /var/lib/gnome-remote-desktop; do
+        [[ ! -e "${path}" ]]
+    done
+}
+
 @test "systemd-oomd stays installed" {
     is_installed systemd-oomd
     [[ "$(apt-mark showmanual systemd-oomd)" == "systemd-oomd" ]]
