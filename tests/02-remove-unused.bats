@@ -12,7 +12,7 @@ load helpers
 @test "the unused tools and fonts are removed" {
     local package
 
-    for package in buildah fonts-lohit-deva fonts-noto-cjk fonts-noto-extra imagemagick-7.q16 locales-all malcontent-gui \
+    for package in buildah fonts-lohit-deva fonts-noto-cjk fonts-noto-extra imagemagick-7.q16 malcontent-gui \
         orca speech-dispatcher vanilla-backgrounds xinit; do
         run ! is_installed "${package}"
     done

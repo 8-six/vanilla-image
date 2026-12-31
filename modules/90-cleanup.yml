@@ -5,7 +5,7 @@ commands:
   - apt-get --solver internal autoremove -y --purge
   - SUDO_FORCE_REMOVE=yes apt-get --solver internal purge -y sudo
   - dpkg -l | awk '/^rc/ {print $2}' | xargs --no-run-if-empty dpkg --purge
-  - find /etc/systemd /usr/share/doc -xtype l -delete
+  - find /etc/systemd -xtype l -delete
 
   # Files of Vanilla OS that nothing reads. ufw replaces the iptables rules.
   - |-

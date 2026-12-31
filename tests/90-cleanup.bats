@@ -17,7 +17,6 @@ load helpers
 
 @test "the package scripts leave no old files" {
     [[ -z "$(find /etc -name '*.dpkg-*' -o -name '*.ucf-*' -o -name '*.old')" ]]
-    [[ -z "$(find /usr/share/doc -xtype l)" ]]
 }
 
 @test "the unused files of Vanilla OS are removed" {

@@ -15,7 +15,7 @@ This image is based on [`vanilla-os/gnome`](https://github.com/Vanilla-OS/deskto
 | --- | --- |
 | Desktop | [Noctalia](https://docs.noctalia.dev/) on [Umbriel](https://docs.noctalia.dev/umbriel/), without GNOME |
 | Login | Noctalia Greeter, at the highest refresh rate of the monitor |
-| Languages | English and Portuguese (Brazil), without Chinese, Japanese and Korean fonts |
+| Fonts | Without Chinese, Japanese and Korean fonts |
 | Files and terminal | Luciole and kitty |
 | Input | Fcitx5, US international keyboard by default |
 | Apps | Bazaar as the app store, with Flathub and Flathub Beta; 1Password, with its CLI. No browser |

@@ -30,7 +30,6 @@ commands:
       buildah \
       espeak-ng \
       'imagemagick-*.q16' \
-      locales-all \
       malcontent \
       optipng \
       orca \
