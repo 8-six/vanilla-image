@@ -57,5 +57,10 @@ pam_rules() {
 }
 
 verify_user_units() {
-    XDG_RUNTIME_DIR="${BATS_TEST_TMPDIR}" systemd-analyze --user --man=no verify "${@/#//usr/lib/systemd/user/}"
+    local output
+
+    # An ordering cycle is only a warning, but systemd then drops one of the units.
+    output="$(XDG_RUNTIME_DIR="${BATS_TEST_TMPDIR}" systemd-analyze --user --man=no verify \
+        default.target graphical-session.target "${@/#//usr/lib/systemd/user/}" 2>&1)" || { echo "${output}"; return 1; }
+    [[ "${output}" != *cycle* ]] || { echo "${output}"; return 1; }
 }

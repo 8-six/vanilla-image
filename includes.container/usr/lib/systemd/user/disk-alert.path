@@ -1,7 +1,6 @@
 [Unit]
 Description=Watch for disk warnings from smartd
 PartOf=graphical-session.target
-After=graphical-session.target
 
 [Path]
 PathChanged=/run/disk-alert
