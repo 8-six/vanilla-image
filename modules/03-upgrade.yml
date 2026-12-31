@@ -2,7 +2,6 @@ name: upgrade
 type: shell
 
 modules:
-  # Without the diversions, the upgrade restores the Debian init, which does not mount /var and /etc.
   - name: upgrade-diversions
     type: shell
     commands:
@@ -47,11 +46,9 @@ commands:
       | xargs --no-run-if-empty apt-get purge -y
   - find /usr/lib/modules -mindepth 1 -maxdepth 1 ! -name "$kernel" -exec rm -r {} +
 
-  # ABRoot fails without a System.map, which Debian does not ship.
   - rm -f /boot/System.map-*
   - touch "/boot/System.map-$kernel"
   - echo "$kernel" > /usr/share/vanilla/kernel-version
-  # The braces keep a failure of an earlier command from reaching the ||.
   - |-
     { grep -q vanilla-bgrt /usr/share/initramfs-tools/hooks/plymouth \
       || sed -i 's/spinner|bgrt/spinner|bgrt|vanilla-bgrt/' /usr/share/initramfs-tools/hooks/plymouth; }

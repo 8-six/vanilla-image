@@ -7,7 +7,8 @@ commands:
   - dpkg -l | awk '/^rc/ {print $2}' | xargs --no-run-if-empty dpkg --purge
   - find /etc/systemd -xtype l -delete
 
-  # Files of Vanilla OS that nothing reads. ufw replaces the iptables rules.
+  # Files of Vanilla OS that nothing reads.
+  # ufw replaces the iptables rules.
   - |-
     rm -rf \
       /etc/iptables/rules.v4 \

@@ -69,7 +69,6 @@ commands:
       vanilla-gnome-default-settings \
       yelp
 
-  # dpkg does not know these files, because Vanilla OS adds them without a package.
   - |-
     rm -rf \
       /etc/gnome-remote-desktop \

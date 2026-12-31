@@ -2,10 +2,8 @@ name: remove-unused
 type: shell
 
 commands:
-  # ABRoot updates the system.
   - systemctl mask apt-daily.timer apt-daily-upgrade.timer
 
-  # Only the VPN plugins depend on this package, but it has codecs for videos.
   - apt-mark manual gstreamer1.0-plugins-bad
 
   - |-
@@ -55,7 +53,6 @@ commands:
       fonts-thai-tlwg \
       fonts-tibetan-machine
 
-  # Drivers of printers, and the firmware of nouveau, which the NVIDIA driver replaces.
   - |-
     apt-get --solver internal purge -y \
       firmware-nvidia-graphics \
@@ -63,7 +60,6 @@ commands:
       printer-driver-brlaser \
       printer-driver-escpr
 
-  # Without Orca, the accessibility button of First Setup has nothing to open.
   - |-
     for view in welcome welcome_update welcome_user; do \
       file="/usr/share/org.vanillaos.FirstSetup/vanilla_first_setup/views/$view.py"; \

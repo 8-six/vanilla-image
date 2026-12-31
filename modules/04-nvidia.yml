@@ -12,7 +12,6 @@ modules:
       - dpkg -i /sources/nvidia-repo/cuda-keyring_1.1-1_all/nvidia-repo.deb
       - apt-get update --error-on=any
 
-  # The splash uses the native mode of each monitor only with the driver in the initrd.
   - name: nvidia-initrd
     type: shell
     commands:
@@ -28,7 +27,6 @@ modules:
           - nvidia-vaapi-driver
           - switcheroo-control
 
-    # This private key signs kernel modules and must not be published.
     cleanup:
       - /var/lib/dkms/mok.key
 

@@ -12,7 +12,6 @@ modules:
         - $(flatpak --gl-drivers | sed -n 's|^nvidia-.*|org.freedesktop.Platform.GL.&//1.4 org.freedesktop.Platform.GL32.&//1.4|p')
 
 commands:
-  # The apps come from the stable remote. This is not the last line, so a failure of the beta remote is ignored.
   - |-
     sed -i '/remote-add/a flatpak remote-add --if-not-exists --user --prio=0 flathub-beta https://dl.flathub.org/beta-repo/flathub-beta.flatpakrepo' \
       /usr/bin/user-flatpak-setup
