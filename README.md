@@ -15,13 +15,12 @@ This image is based on [`vanilla-os/gnome`](https://github.com/Vanilla-OS/deskto
 | --- | --- |
 | Desktop | [Noctalia](https://docs.noctalia.dev/) on [Umbriel](https://docs.noctalia.dev/umbriel/), without GNOME |
 | Login | Noctalia Greeter, at the highest refresh rate of the monitor |
-| Theme | GTK, Qt and Flatpak apps follow the Noctalia colors |
 | Languages | English and Portuguese (Brazil), without Chinese, Japanese and Korean fonts |
 | Files and terminal | Luciole and kitty |
 | Input | Fcitx5, US international keyboard by default |
 | Apps | Bazaar as the app store, with Flathub and Flathub Beta; 1Password, with its CLI. No browser |
 | NVIDIA | Open kernel modules, Container Toolkit, 12 GB shader cache, matching driver for Flatpak apps |
-| Games | GameMode, `ntsync` for Proton, a `steam` command for the Flatpak app |
+| Games | GameMode, `ntsync` for Proton |
 | Remote | Tailscale on; Samba and Sunshine installed, off until you enable them |
 | Firewall | ufw denies incoming traffic |
 | Disks | smartd warnings on the desktop, udiskie for removable media, BFQ for hard disks and USB drives |
@@ -35,10 +34,9 @@ This image is based on [`vanilla-os/gnome`](https://github.com/Vanilla-OS/deskto
 pkexec abroot rebase ghcr.io/8-six/vanilla-image:latest
 ```
 
-After the restart, a user created before the rebase needs the default files of this image and the `gamemode` group:
+After the restart, a user created before the rebase needs the `gamemode` group:
 
 ```bash
-cp -r --update=none /etc/skel/. ~/
 pkexec usermod -aG gamemode "$USER"
 ```
 

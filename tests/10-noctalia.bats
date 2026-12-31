@@ -121,11 +121,6 @@ teardown() {
     grep -q setsid "${FIRST_SETUP_SCRIPTS}"/open-network-settings
 }
 
-@test "the qt6ct plugin answers to qt5ct" {
-    grep -q 'QT_QPA_PLATFORMTHEME = "qt5ct"' /etc/xdg/umbriel/config.toml
-    grep -aq 'qt6cteqt5ct' /usr/lib/x86_64-linux-gnu/qt6/plugins/platformthemes/libqt6ct.so
-}
-
 @test "the user units and drop-ins parse" {
     verify_user_units noctalia.service fcitx5.service
 
@@ -145,11 +140,24 @@ teardown() {
     setpriv --reuid=_greetd --clear-groups grep -q refresh_rate /var/lib/noctalia-greeter/greeter.toml
 }
 
-@test "Umbriel accepts the config of new users" {
-    HOME="${BATS_TEST_TMPDIR}" XDG_CONFIG_HOME=/etc/skel/.config umbriel config validate
-}
-
 @test "Umbriel and Noctalia accept the system configs" {
     HOME="${BATS_TEST_TMPDIR}" XDG_CONFIG_HOME="${BATS_TEST_TMPDIR}" umbriel config validate
-    HOME="${BATS_TEST_TMPDIR}" XDG_CONFIG_HOME="${BATS_TEST_TMPDIR}" noctalia config validate
+    HOME="${BATS_TEST_TMPDIR}" XDG_CONFIG_HOME="${BATS_TEST_TMPDIR}" noctalia config validate /etc/xdg/noctalia/config.toml
+}
+
+@test "Noctalia does not theme other apps" {
+    HOME="${BATS_TEST_TMPDIR}" XDG_CONFIG_HOME="${BATS_TEST_TMPDIR}" run noctalia config export full
+
+    [[ "${output}" == *'builtin_ids = []'* && "${output}" == *'community_ids = []'* ]]
+}
+
+@test "fcitx5 writes ç with the dead acute in English" {
+    local generator=/usr/lib/systemd/user-environment-generators/30-systemd-environment-d-generator
+    local xcompose
+
+    xcompose="$("${generator}" | sed -n 's/^XCOMPOSEFILE=//p')"
+    HOME="${BATS_TEST_TMPDIR}" XDG_RUNTIME_DIR="${BATS_TEST_TMPDIR}" LC_ALL=en_US.UTF-8 XCOMPOSEFILE="${xcompose}" \
+        run --separate-stderr dbus-run-session -- python3 "${BATS_TEST_DIRNAME}/compose.py" 3>&-
+
+    [[ "${output}" == "çÇ" ]]
 }

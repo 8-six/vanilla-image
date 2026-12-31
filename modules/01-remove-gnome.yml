@@ -7,7 +7,6 @@ modules:
     commands:
       - |-
         rm -f \
-          /etc/gdm3/custom.conf \
           /etc/opt/chrome/native-messaging-hosts/org.gnome.chrome_gnome_shell.json \
           /usr/share/glib-2.0/schemas/90-nautilus-terminal-rightclick.gschema.override \
           /usr/share/glib-2.0/schemas/com.github.stunkymonkey.nautilus-open-any-terminal.gschema.xml \

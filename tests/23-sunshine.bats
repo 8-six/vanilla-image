@@ -118,7 +118,7 @@ msg config-reload" ]]
 
 @test "Umbriel reads the focus rule of Steam only during a stream" {
     fake_umbriel
-    export HOME="${BATS_TEST_TMPDIR}" XDG_CONFIG_HOME=/etc/skel/.config
+    export HOME="${BATS_TEST_TMPDIR}" XDG_CONFIG_HOME="${BATS_TEST_TMPDIR}"
 
     /usr/libexec/vanilla-image/umbriel-output create
     /usr/bin/umbriel config validate

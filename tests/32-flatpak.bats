@@ -72,12 +72,3 @@ EOF
     run systemctl --global cat flatpak-user-setup.service
     [[ "${output}" == *'ConditionUser=!@system'* && "${output}" == *'ConditionGroup=!vanilla-first-setup'* ]]
 }
-
-@test "Flatpak apps read the Noctalia colors" {
-    install -D /etc/skel/.local/share/flatpak/overrides/global "${HOME}/.local/share/flatpak/overrides/global"
-
-    run flatpak override --user --show
-
-    [[ "${output}" == *'xdg-config/gtk-3.0:ro'* && "${output}" == *'xdg-config/gtk-4.0:ro'* ]]
-    [[ "${output}" == *'QT_QPA_PLATFORMTHEME=kde'* ]]
-}
