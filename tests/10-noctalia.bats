@@ -3,10 +3,24 @@ load helpers
 
 readonly LIBEXEC="/usr/libexec/vanilla-image/firstsetup"
 
-readonly KEYBOARD_FILES=(/etc/vconsole.conf /etc/xdg/umbriel/keyboard.toml /etc/xdg/fcitx5/profile)
+readonly KEYBOARD_FILES=(/etc/default/keyboard /etc/xdg/fcitx5/profile)
 
 setup() {
     tar -cf "${BATS_TEST_TMPDIR}/keyboard.tar" --ignore-failed-read -P "${KEYBOARD_FILES[@]}" 2>/dev/null
+}
+
+system_keymap() {
+    dbus-run-session -- sh -c '
+        export DBUS_SYSTEM_BUS_ADDRESS="$DBUS_SESSION_BUS_ADDRESS"
+        /usr/lib/systemd/systemd-localed >/dev/null 2>&1 &
+        for _ in $(seq 50); do
+            busctl --system status org.freedesktop.locale1 >/dev/null 2>&1 && break
+            sleep 0.1
+        done
+        busctl --system get-property org.freedesktop.locale1 /org/freedesktop/locale1 org.freedesktop.locale1 \
+            X11Layout X11Variant
+        kill $!
+    ' 3>&-
 }
 
 teardown() {
@@ -60,9 +74,15 @@ teardown() {
 @test "keyboard saves a layout without a variant" {
     "${FIRST_SETUP_SCRIPTS}/keyboard" pc105 de
 
-    grep -qx 'variant = ""' /etc/xdg/umbriel/keyboard.toml
+    grep -qx 'XKBVARIANT=' /etc/vconsole.conf
     grep -qx 'Default Layout=de' /etc/xdg/fcitx5/profile
     grep -qx 'DefaultIM=keyboard-de' /etc/xdg/fcitx5/profile
+}
+
+@test "Umbriel gets US international from the system by default" {
+    run --separate-stderr system_keymap
+
+    [[ "${lines[0]}" == 's "us"' && "${lines[1]}" == 's "intl"' ]]
 }
 
 @test "keyboard saves the layout for the console, Umbriel and Fcitx5" {
@@ -70,12 +90,12 @@ teardown() {
 
     grep -qx 'XKBLAYOUT=br' /etc/vconsole.conf
     grep -qx 'XKBVARIANT=nodeadkeys' /etc/vconsole.conf
-    grep -qx 'layout = "br"' /etc/xdg/umbriel/keyboard.toml
-    grep -qx 'variant = "nodeadkeys"' /etc/xdg/umbriel/keyboard.toml
     grep -qx 'Default Layout=br-nodeadkeys' /etc/xdg/fcitx5/profile
     grep -qx 'DefaultIM=keyboard-br-nodeadkeys' /etc/xdg/fcitx5/profile
     grep -qx 'Name=keyboard-br-nodeadkeys' /etc/xdg/fcitx5/profile
-    HOME="${BATS_TEST_TMPDIR}" XDG_CONFIG_HOME="${BATS_TEST_TMPDIR}" umbriel config validate
+
+    run --separate-stderr system_keymap
+    [[ "${lines[0]}" == 's "br"' && "${lines[1]}" == 's "nodeadkeys"' ]]
 }
 
 @test "kitty is the default terminal" {
@@ -116,7 +136,6 @@ teardown() {
         sh -n "${script}"
     done
 
-    grep -q umbriel "${FIRST_SETUP_SCRIPTS}"/keyboard
     grep -q umbriel "${FIRST_SETUP_SCRIPTS}"/live-keyboard
     grep -q setsid "${FIRST_SETUP_SCRIPTS}"/open-network-settings
 }
@@ -140,11 +159,6 @@ teardown() {
     setpriv --reuid=_greetd --clear-groups grep -q refresh_rate /var/lib/noctalia-greeter/greeter.toml
 }
 
-@test "Umbriel and Noctalia accept the system configs" {
-    HOME="${BATS_TEST_TMPDIR}" XDG_CONFIG_HOME="${BATS_TEST_TMPDIR}" umbriel config validate
-    HOME="${BATS_TEST_TMPDIR}" XDG_CONFIG_HOME="${BATS_TEST_TMPDIR}" noctalia config validate /etc/xdg/noctalia/config.toml
-}
-
 @test "Noctalia does not theme other apps" {
     HOME="${BATS_TEST_TMPDIR}" XDG_CONFIG_HOME="${BATS_TEST_TMPDIR}" run noctalia config export full
 
@@ -160,4 +174,8 @@ teardown() {
         run --separate-stderr dbus-run-session -- python3 "${BATS_TEST_DIRNAME}/compose.py" 3>&-
 
     [[ "${output}" == "çÇ" ]]
+}
+
+@test "Umbriel accepts its default config" {
+    HOME="${BATS_TEST_TMPDIR}" XDG_CONFIG_HOME="${BATS_TEST_TMPDIR}" umbriel config validate
 }

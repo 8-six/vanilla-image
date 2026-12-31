@@ -17,7 +17,7 @@ This image is based on [`vanilla-os/gnome`](https://github.com/Vanilla-OS/deskto
 | Login | Noctalia Greeter, at the highest refresh rate of the monitor |
 | Fonts | Without Chinese, Japanese and Korean fonts |
 | Files and terminal | Luciole and kitty |
-| Input | Fcitx5, US international keyboard by default |
+| Input | Fcitx5, US international keyboard by default. Change it with `localectl set-x11-keymap` |
 | Apps | Bazaar as the app store, with Flathub and Flathub Beta; 1Password, with its CLI. No browser |
 | NVIDIA | Open kernel modules, Container Toolkit, 12 GB shader cache, matching driver for Flatpak apps |
 | Games | GameMode, `ntsync` for Proton |
@@ -34,9 +34,10 @@ This image is based on [`vanilla-os/gnome`](https://github.com/Vanilla-OS/deskto
 pkexec abroot rebase ghcr.io/8-six/vanilla-image:latest
 ```
 
-After the restart, a user created before the rebase needs the `gamemode` group:
+After the restart, a user created before the rebase needs the `gamemode` group and the keyboard of this image:
 
 ```bash
+localectl set-x11-keymap us pc105 intl
 pkexec usermod -aG gamemode "$USER"
 ```
 
@@ -76,9 +77,55 @@ systemctl --user enable --now app-dev.lizardbyte.app.Sunshine.service
 
 Add the machine in [Moonlight](https://moonlight-stream.org/) and enter its PIN at `https://localhost:47990`.
 
-Umbriel creates a virtual monitor for each stream, at the resolution and frame rate of the client. Steam Big Picture and Proton games open on it. With `PROTON_USE_WAYLAND=1`, also set `WAYLANDDRV_PRIMARY_MONITOR=sunshine` in the launch options of the game.
+Umbriel creates a virtual monitor for each stream, at the resolution and frame rate of the client. To open Steam Big Picture and Proton games on it, add the rules below to `~/.config/umbriel/config.toml`. Your file replaces the default one, so keep the first `include`:
+
+```toml
+[include]
+files = ["/usr/share/umbriel/config.toml"]
+
+[include.optional]
+files = ["$XDG_RUNTIME_DIR/umbriel-sunshine.toml"]
+
+[[window_rule]]
+match.app_id = "^steam$"
+match.title = "[Bb]ig [Pp]icture"
+default_output = "sunshine"
+default_fullscreen = true
+
+[[window_rule]]
+match.app_id = "^steam_app_"
+default_output = "sunshine"
+```
+ With `PROTON_USE_WAYLAND=1`, also set `WAYLANDDRV_PRIMARY_MONITOR=sunshine` in the launch options of the game.
 
 If you already have a `~/.config/sunshine/sunshine.conf`, copy the lines of `/usr/share/vanilla-image/sunshine.conf` into it and restart Sunshine.
+
+## Noctalia
+
+Turn on these two settings in `~/.config/noctalia/config.toml`. The first one starts each app as its own systemd service. The second one asks for your password when an app needs more rights, such as the system authentication of 1Password:
+
+```toml
+[shell]
+launch_apps_as_systemd_services = true
+polkit_agent = true
+```
+
+## 1Password
+
+To hide the app from screen captures and streams, add this rule to `~/.config/umbriel/config.toml`, after the `include` of the [Sunshine](#sunshine) example:
+
+```toml
+[[window_rule]]
+match.app_id = "^com\\.onepassword\\.OnePassword$"
+block_capture = true
+```
+
+Electron apps only use the keyring on desktops that they know. If 1Password asks for your two-factor code at every start, also add:
+
+```toml
+[environment]
+GNOME_DESKTOP_SESSION_ID = "this-is-deprecated"
+```
 
 ## 1Password CLI
 

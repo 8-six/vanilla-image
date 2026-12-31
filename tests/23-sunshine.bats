@@ -120,6 +120,10 @@ msg config-reload" ]]
     fake_umbriel
     export HOME="${BATS_TEST_TMPDIR}" XDG_CONFIG_HOME="${BATS_TEST_TMPDIR}"
 
+    mkdir "${BATS_TEST_TMPDIR}/umbriel"
+    printf '[include]\nfiles = ["/usr/share/umbriel/config.toml"]\n\n[include.optional]\nfiles = ["$XDG_RUNTIME_DIR/umbriel-sunshine.toml"]\n' \
+        >"${BATS_TEST_TMPDIR}/umbriel/config.toml"
+
     /usr/libexec/vanilla-image/umbriel-output create
     /usr/bin/umbriel config validate
     echo 'unknown = 1' >>"${XDG_RUNTIME_DIR}/umbriel-sunshine.toml"

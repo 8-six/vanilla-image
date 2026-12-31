@@ -37,5 +37,7 @@ modules:
 
 commands:
   - apt-get --solver internal purge -y im-config xterm
+  - sed -i 's/^XKBVARIANT=.*/XKBVARIANT="intl"/' /etc/default/keyboard
+  - grep -qx 'XKBVARIANT="intl"' /etc/default/keyboard
   - systemctl enable greetd.service
   - systemctl --global enable fcitx5.service noctalia.service
