@@ -139,16 +139,18 @@ op vault list
 
 In the app, turn on `Settings > Browser > Connect with 1Password in the browser`. Chrome, Chromium and Firefox from packages need nothing else.
 
-1Password does not support Flatpak browsers. This command connects one with a workaround, and `disable` undoes it:
+1Password does not support browsers in Flatpak or in containers. `op-browser` connects them with a workaround, and `disable` undoes it. Open the browser once, close it, then run:
 
 ```bash
-op-flatpak enable org.mozilla.firefox
+op-browser enable io.gitlab.librewolf-community # a Flatpak browser
+op-browser enable vso                           # every browser installed with vso
+op-browser enable apx-<subsystem>               # every browser of an Apx subsystem
 ```
 
-> [!WARNING]
-> A Chromium browser gets permission to run any command outside its sandbox. Firefox gets access only to the native messaging hosts. In both cases, 1Password also accepts the other Flatpak apps that have the same permission.
+Run the command again if you create a new Firefox profile, or a new container.
 
-If Firefox does not connect, set `widget.use-xdg-desktop-portal.native-messaging-proxy` to `1` in `about:config`.
+> [!WARNING]
+> A Flatpak Chromium browser gets permission to run any command outside its sandbox; containers already have it. Firefox gets access only to the native messaging hosts. In all cases, 1Password also accepts the other apps that connect in the same way.
 
 ## Development
 

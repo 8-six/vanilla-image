@@ -18,6 +18,8 @@ fake_commands() {
     PATH="${BATS_TEST_TMPDIR}/bin:${PATH}"
 
     printf '#!/bin/sh\necho "$@" >>"$CALLS"\n' >"${BATS_TEST_TMPDIR}/bin/flatpak"
+    printf '#!/bin/sh\necho "$@" >>"$CALLS"\n' >"${BATS_TEST_TMPDIR}/bin/distrobox"
+    printf '#!/bin/sh\n[ "$3" = apx-vso-native ]\n' >"${BATS_TEST_TMPDIR}/bin/podman"
     printf '#!/bin/sh\nexec "$@"\n' >"${BATS_TEST_TMPDIR}/bin/pkexec"
     chmod +x "${BATS_TEST_TMPDIR}"/bin/*
 }
@@ -74,51 +76,63 @@ fake_commands() {
     done
 }
 
-@test "op-flatpak connects and disconnects a Firefox browser" {
-    fake_commands
+@test "op-browser connects and disconnects a Firefox browser" {
+    local profile="${BATS_TEST_TMPDIR}/.var/app/org.mozilla.firefox/config/mozilla/firefox/default"
 
-    op-flatpak enable --yes org.mozilla.firefox
+    fake_commands
+    mkdir -p "${profile}"
+    touch "${profile}/prefs.js"
+
+    op-browser enable --yes org.mozilla.firefox
+    op-browser enable --yes org.mozilla.firefox
     grep -qx 'override --user --talk-name=org.freedesktop.NativeMessagingProxy org.mozilla.firefox' "${CALLS}"
+    [[ "$(grep -c 'native-messaging-proxy", 1);$' "${profile}/user.js")" -eq 1 ]]
     grep -qx xdg-native-messaging-proxy /etc/1password/custom_allowed_browsers
     run ! grep -q flatpak-session-helper /etc/1password/custom_allowed_browsers
-    [[ "$(op-flatpak list)" == "org.mozilla.firefox (firefox)" ]]
+    [[ "$(op-browser list)" == "org.mozilla.firefox (firefox)" ]]
 
-    op-flatpak disable org.mozilla.firefox
+    op-browser disable org.mozilla.firefox
     grep -qx 'override --user --no-talk-name=org.freedesktop.NativeMessagingProxy org.mozilla.firefox' "${CALLS}"
+    run ! grep -q native-messaging-proxy "${profile}/user.js"
     run ! grep -q xdg-native-messaging-proxy /etc/1password/custom_allowed_browsers
-    [[ -z "$(op-flatpak list)" ]]
+    [[ -z "$(op-browser list)" ]]
 }
 
-@test "op-flatpak connects and disconnects Chromium browsers" {
+@test "op-browser connects and disconnects a Chromium browser and a container" {
     local brave="${BATS_TEST_TMPDIR}/.var/app/com.brave.Browser"
-    local manifest="${brave}/config/BraveSoftware/Brave-Browser/NativeMessagingHosts/com.1password.1password.json"
+    local profile="${brave}/config/BraveSoftware/Brave-Browser"
+    local manifest="${profile}/NativeMessagingHosts/com.1password.1password.json"
 
     fake_commands
+    mkdir -p "${profile}"
+    touch "${profile}/Local State"
 
-    op-flatpak enable --yes com.brave.Browser
-    op-flatpak enable --yes com.google.Chrome
+    op-browser enable --yes com.brave.Browser
+    op-browser enable --yes vso
     [[ "$(jq -r .path "${manifest}")" == "${brave}/data/1password-browser-support" ]]
     [[ -x "${brave}/data/1password-browser-support" ]]
+    grep -q '^enter --no-tty --name apx-vso-native -- sudo sh' "${CALLS}"
     [[ "$(grep -cx flatpak-session-helper /etc/1password/custom_allowed_browsers)" -eq 1 ]]
     [[ "$(stat -c '%U %a' /etc/1password/custom_allowed_browsers)" == "root 644" ]]
 
-    op-flatpak disable com.brave.Browser
+    op-browser disable com.brave.Browser
     [[ ! -e "${manifest}" && ! -e "${brave}/data/1password-browser-support" ]]
     grep -qx flatpak-session-helper /etc/1password/custom_allowed_browsers
 
-    op-flatpak disable com.google.Chrome
+    op-browser disable vso
+    grep -q '^enter --no-tty --name apx-vso-native -- sudo rm' "${CALLS}"
     run ! grep -q flatpak-session-helper /etc/1password/custom_allowed_browsers
 }
 
-@test "op-flatpak changes nothing without a confirmation or with a wrong app" {
+@test "op-browser changes nothing without a confirmation or with a wrong name" {
     fake_commands
 
-    run ! op-flatpak enable com.google.Chrome </dev/null
-    run ! op-flatpak enable --yes ../../etc
-    run ! op-flatpak enable --yes org.example.Unknown
-    run ! op-flatpak disable com.google.Chrome
+    run ! op-browser enable vso </dev/null
+    run ! op-browser enable --yes ../../etc
+    run ! op-browser enable --yes org.example.NeverOpened
+    run ! op-browser disable vso
 
-    run ! grep -q override "${CALLS}"
+    run ! grep -qE 'override|enter' "${CALLS}"
     run ! grep -q flatpak-session-helper /etc/1password/custom_allowed_browsers
 }
 

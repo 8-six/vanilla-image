@@ -1,0 +1,361 @@
+#!/usr/bin/env bash
+
+DEPENDENCIES=(distrobox flatpak jq pkexec podman)
+SCRIPT_NAME=$(basename "$0")
+
+ALLOWED=/etc/1password/custom_allowed_browsers
+APPS="${HOME:?}/.var/app"
+MANIFEST=com.1password.1password.json
+PREFERENCE='user_pref("widget.use-xdg-desktop-portal.native-messaging-proxy", 1);'
+PROGRAM=/usr/lib/1Password/1Password-BrowserSupport
+STATE="${XDG_STATE_HOME:-$HOME/.local/state}/op-browser"
+
+RED='\033[0;31m'
+GREEN='\033[0;32m'
+YELLOW='\033[1;33m'
+NC='\033[0m'
+
+if [[ -n "${NO_COLOR:-}" || "${TERM:-}" == "dumb" || ! -t 1 ]]; then
+    RED=""
+    GREEN=""
+    YELLOW=""
+    NC=""
+fi
+
+function usage() {
+    cat <<EOM
+
+Connects the 1Password extension of a browser in Flatpak or in a container to the 1Password app.
+
+usage: ${SCRIPT_NAME} <command> [options]
+
+commands:
+    enable <app ID|container>    Connect a Flatpak browser, or every browser of a container
+    disable <app ID|container>   Disconnect it
+    list                         List what is connected
+
+options:
+    -y|--yes     Do not ask for a confirmation
+    -h|--help    Show this help message
+
+dependencies: ${DEPENDENCIES[*]}
+
+examples:
+    ${SCRIPT_NAME} enable org.mozilla.firefox
+    ${SCRIPT_NAME} enable vso
+    ${SCRIPT_NAME} disable vso
+
+EOM
+    exit 1
+}
+
+function main() {
+    local assume_yes=false
+    local args=()
+
+    while [[ $# -gt 0 ]]; do
+        case $1 in
+        -y | --yes)
+            assume_yes=true
+            ;;
+        -h | --help)
+            usage
+            ;;
+        -*)
+            print_error "Unknown option '$1'"
+            usage
+            ;;
+        *)
+            args+=("$1")
+            ;;
+        esac
+        shift
+    done
+
+    exit_on_missing_tools "${DEPENDENCIES[@]}"
+
+    case "${args[0]:-}" in
+    enable)
+        [[ ${#args[@]} -eq 2 ]] || usage
+        enable_browser "$(full_name "${args[1]}")" "$assume_yes"
+        ;;
+    disable)
+        [[ ${#args[@]} -eq 2 ]] || usage
+        disable_browser "$(full_name "${args[1]}")"
+        ;;
+    list)
+        list_browsers
+        ;;
+    *)
+        usage
+        ;;
+    esac
+}
+
+function enable_browser() {
+    local name="$1"
+    local assume_yes="$2"
+    local type
+
+    require_name "$name"
+    type=$(browser_type "$name") || exit 1
+
+    case "$type" in
+    firefox) print_warning "$name will be able to start the native messaging hosts of this system." ;;
+    chromium) print_warning "$name will be able to run any command outside its sandbox." ;;
+    container) print_warning "Every browser in $name will be able to reach 1Password." ;;
+    esac
+    print_warning "1Password will accept every app that connects in the same way."
+
+    [[ "$assume_yes" == true ]] || confirm || fail "Cancelled"
+
+    "connect_$type" "$name"
+    allow_program "$(host_program "$type")"
+
+    mkdir -p "$STATE" || fail "Cannot create $STATE"
+    echo "$type" >"$STATE/$name" || fail "Cannot save the state of $name"
+
+    print_success "Done. Restart the browser."
+}
+
+function disable_browser() {
+    local name="$1"
+    local program
+    local type
+
+    require_name "$name"
+    [[ -f "$STATE/$name" ]] || fail "$name is not enabled"
+    type=$(<"$STATE/$name")
+    program=$(host_program "$type")
+
+    "disconnect_$type" "$name"
+    rm -f "${STATE:?}/${name:?}" || fail "Cannot remove the state of $name"
+
+    if ! program_in_use "$program"; then
+        disallow_program "$program"
+    fi
+
+    print_success "Done. Restart the browser."
+}
+
+function list_browsers() {
+    local file
+
+    for file in "$STATE"/*; do
+        if [[ -f "$file" ]]; then
+            echo "${file##*/} ($(<"$file"))"
+        fi
+    done
+}
+
+function connect_firefox() {
+    local app="$1"
+    local profile
+
+    while read -r profile; do
+        if ! grep -qxF "$PREFERENCE" "$profile/user.js" 2>/dev/null; then
+            echo "$PREFERENCE" >>"$profile/user.js" || fail "Cannot write $profile/user.js"
+        fi
+    done < <(find_folders "$app" prefs.js)
+
+    flatpak override --user --talk-name=org.freedesktop.NativeMessagingProxy "$app" ||
+        fail "Cannot change the permissions of $app"
+}
+
+function disconnect_firefox() {
+    local app="$1"
+    local profile
+
+    while read -r profile; do
+        if [[ -f "$profile/user.js" ]]; then
+            sed -i '/native-messaging-proxy/d' "$profile/user.js" || fail "Cannot change $profile/user.js"
+        fi
+    done < <(find_folders "$app" prefs.js)
+
+    flatpak override --user --no-talk-name=org.freedesktop.NativeMessagingProxy "$app" ||
+        fail "Cannot change the permissions of $app"
+}
+
+function connect_chromium() {
+    local app="$1"
+    local hosts
+    local profile
+    local wrapper="$APPS/$app/data/1password-browser-support"
+
+    mkdir -p "${wrapper%/*}" || fail "Cannot create ${wrapper%/*}"
+    printf '#!/bin/sh\ncd /\nexec flatpak-spawn --host %s "$@"\n' "$PROGRAM" >"$wrapper" || fail "Cannot write $wrapper"
+    chmod 755 "$wrapper" || fail "Cannot make $wrapper executable"
+
+    while read -r profile; do
+        hosts="$profile/NativeMessagingHosts"
+        mkdir -p "$hosts" || fail "Cannot create $hosts"
+        jq --arg path "$wrapper" '.path = $path' "/etc/chromium/native-messaging-hosts/$MANIFEST" \
+            >"$hosts/$MANIFEST" || fail "Cannot write $hosts/$MANIFEST"
+    done < <(find_folders "$app" 'Local State')
+
+    flatpak override --user --talk-name=org.freedesktop.Flatpak "$app" || fail "Cannot change the permissions of $app"
+}
+
+function disconnect_chromium() {
+    local app="$1"
+    local profile
+
+    while read -r profile; do
+        rm -f "$profile/NativeMessagingHosts/$MANIFEST" || fail "Cannot disconnect $app"
+    done < <(find_folders "$app" 'Local State')
+    rm -f "${APPS:?}/${app:?}/data/1password-browser-support" || fail "Cannot disconnect $app"
+
+    flatpak override --user --no-talk-name=org.freedesktop.Flatpak "$app" ||
+        fail "Cannot change the permissions of $app"
+}
+
+function connect_container() {
+    local container="$1"
+
+    run_in_container "$container" sudo sh -euc '
+        for folder in /etc/chromium /etc/opt/chrome /usr/lib/mozilla; do
+            mkdir -p "$folder/native-messaging-hosts"
+            cp "/run/host$folder/native-messaging-hosts/$2" "$folder/native-messaging-hosts/"
+        done
+        mkdir -p "${1%/*}"
+        printf "#!/bin/sh\ncd /\nexec distrobox-host-exec %s \"\$@\"\n" "$1" >"$1"
+        chmod 755 "$1"
+    ' sh "$PROGRAM" "$MANIFEST" || fail "Cannot connect $container"
+
+    run_in_container "$container" sh -c 'cd / && distrobox-host-exec test -x "$1"' sh "$PROGRAM" >/dev/null ||
+        fail "$container cannot run commands on this system"
+}
+
+function disconnect_container() {
+    local container="$1"
+
+    podman container exists "$container" || return 0
+
+    run_in_container "$container" sudo rm -f "$PROGRAM" "/etc/chromium/native-messaging-hosts/$MANIFEST" \
+        "/etc/opt/chrome/native-messaging-hosts/$MANIFEST" "/usr/lib/mozilla/native-messaging-hosts/$MANIFEST" ||
+        fail "Cannot disconnect $container"
+}
+
+function run_in_container() {
+    local container="$1"
+    shift
+
+    distrobox enter --no-tty --name "$container" -- "$@" </dev/null
+}
+
+function allow_program() {
+    local program="$1"
+
+    if grep -qxF "$program" "$ALLOWED" 2>/dev/null; then
+        return 0
+    fi
+
+    pkexec sh -euc '
+        mkdir -p "${1%/*}"
+        [ -z "$(tail -c 1 "$1" 2>/dev/null)" ] || echo >>"$1"
+        echo "$2" >>"$1"
+        chown root:root "$1"
+        chmod 644 "$1"
+    ' sh "$ALLOWED" "$program" || fail "Cannot change $ALLOWED"
+}
+
+function disallow_program() {
+    local program="$1"
+
+    if grep -qxF "$program" "$ALLOWED" 2>/dev/null; then
+        pkexec sed -i "/^$program\$/d" "$ALLOWED" || fail "Cannot change $ALLOWED"
+    fi
+}
+
+function require_name() {
+    case "$1" in
+    '' | .* | -* | *[!A-Za-z0-9._-]*) fail "'$1' is not an app ID or a container" ;;
+    esac
+}
+
+function full_name() {
+    if [[ "$1" == vso ]]; then
+        echo apx-vso-native
+    else
+        echo "$1"
+    fi
+}
+
+function browser_type() {
+    local name="$1"
+
+    if podman container exists "$name"; then
+        echo container
+    elif ! flatpak info "$name" >/dev/null 2>&1; then
+        fail "$name is not an installed Flatpak app or a container"
+    elif [[ -n "$(find_folders "$name" prefs.js)" ]]; then
+        echo firefox
+    elif [[ -n "$(find_folders "$name" 'Local State')" ]]; then
+        echo chromium
+    else
+        fail "Open $name once, close it and try again"
+    fi
+}
+
+function find_folders() {
+    local app="$1"
+    local file="$2"
+
+    find "$APPS/$app" -maxdepth 6 -path "$APPS/$app/cache" -prune -o -type f -name "$file" -printf '%h\n' 2>/dev/null
+}
+
+function host_program() {
+    case "$1" in
+    firefox) echo xdg-native-messaging-proxy ;;
+    chromium | container) echo flatpak-session-helper ;;
+    esac
+}
+
+function program_in_use() {
+    local file
+
+    for file in "$STATE"/*; do
+        if [[ -f "$file" && "$(host_program "$(<"$file")")" == "$1" ]]; then
+            return 0
+        fi
+    done
+
+    return 1
+}
+
+function confirm() {
+    local answer=""
+
+    read -r -p "Continue? [y/N] " answer
+    [[ "$answer" =~ ^[YySs] ]]
+}
+
+function exit_on_missing_tools() {
+    local tool
+
+    for tool in "$@"; do
+        command -v "$tool" >/dev/null 2>&1 || fail "Required tool '$tool' is not installed or not in PATH"
+    done
+}
+
+function fail() {
+    print_error "$1"
+    exit 1
+}
+
+function print_success() {
+    echo -e "${GREEN}$1${NC}"
+}
+
+function print_warning() {
+    echo -e "${YELLOW}$1${NC}"
+}
+
+function print_error() {
+    echo -e "${RED}Error: $1${NC}" >&2
+}
+
+if [[ "${BASH_SOURCE[0]}" == "${0}" ]]; then
+    main "$@"
+    exit 0
+fi
