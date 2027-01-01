@@ -110,6 +110,23 @@ launch_apps_as_systemd_services = true
 polkit_agent = true
 ```
 
+### App colors
+
+Turn on GTK 3, GTK 4, Qt and KColorScheme in `Settings > Templates`, then restart the open apps. This works for system and Flatpak apps. Three cases need you:
+
+- **Qt apps in a container** need the theme plugins inside it. For `vso`, run `vso native install qt5ct qt6ct qt6-wayland`.
+- **KDE apps** keep the last colors after you turn the template off. To reset them, run `cp /etc/xdg/kdeglobals ~/.config/`.
+- **Apps that run as root**, such as with `pkexec`, keep their default colors.
+
+The first login creates the files below when they do not exist. If you had one of them before, copy it by hand:
+
+```bash
+cp /etc/xdg/kdeglobals ~/.config/
+cp /usr/share/vanilla-image/flatpak-overrides ~/.local/share/flatpak/overrides/global
+```
+
+Do not use `nwg-look`: by default it replaces `~/.config/gtk-4.0/gtk.css` and removes the colors of Noctalia.
+
 ## 1Password
 
 To hide the app from screen captures and streams, add this rule to `~/.config/umbriel/config.toml`, after the `include` of the [Sunshine](#sunshine) example:

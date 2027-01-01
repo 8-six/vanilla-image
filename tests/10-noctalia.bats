@@ -1,6 +1,7 @@
 #!/usr/bin/env bats
 load helpers
 
+readonly TEMPLATES="/usr/share/noctalia/assets/templates"
 readonly LIBEXEC="/usr/libexec/vanilla-image/firstsetup"
 
 readonly KEYBOARD_FILES=(/etc/default/keyboard /etc/xdg/fcitx5/profile)
@@ -178,4 +179,56 @@ teardown() {
 
 @test "Umbriel accepts its default config" {
     HOME="${BATS_TEST_TMPDIR}" XDG_CONFIG_HOME="${BATS_TEST_TMPDIR}" umbriel config validate
+}
+
+@test "the GTK template of Noctalia finds its theme" {
+    local config="${BATS_TEST_TMPDIR}/.config"
+    local mode
+
+    mkdir -p "${config}/gtk-3.0" "${config}/gtk-4.0"
+    touch "${config}/gtk-3.0/noctalia.css" "${config}/gtk-4.0/noctalia.css"
+
+    for mode in light dark; do
+        HOME="${BATS_TEST_TMPDIR}" XDG_CONFIG_HOME="${config}" run dbus-run-session -- \
+            sh -c "bash ${TEMPLATES}/gtk/apply.sh ${mode} && gsettings get org.gnome.desktop.interface gtk-theme" 3>&-
+        [[ "${mode}" == light && "${output}" == *"'adw-gtk3'"* ||
+            "${mode}" == dark && "${output}" == *"'adw-gtk3-dark'"* ]]
+    done
+}
+
+@test "Qt apps use the colors that Noctalia writes" {
+    local generator=/usr/lib/systemd/user-environment-generators/30-systemd-environment-d-generator
+    local version
+
+    "${generator}" | grep -qx 'QT_QPA_PLATFORMTHEME=qt6ct'
+
+    for version in 5 6; do
+        [[ -f "/usr/lib/x86_64-linux-gnu/qt${version}/plugins/platformthemes/libqt${version}ct.so" ]]
+        grep -qxF "color_scheme_path=\$HOME/.config/qt${version}ct/colors/noctalia.conf" \
+            "/etc/xdg/qt${version}ct/qt${version}ct.conf"
+        grep -qF "\$XDG_CONFIG_HOME/qt${version}ct/colors/noctalia.conf" "${TEMPLATES}/builtin.toml"
+    done
+}
+
+@test "KDE apps use the color scheme that Noctalia writes" {
+    grep -qx 'ColorScheme=noctalia' /etc/xdg/kdeglobals
+    grep -qF "\$XDG_DATA_HOME/color-schemes/noctalia.colors" "${TEMPLATES}/builtin.toml"
+}
+
+@test "each user gets the theming files that Flatpak and the containers read" {
+    local home="${BATS_TEST_TMPDIR}/home"
+
+    is_enabled_for_users systemd-tmpfiles-setup.service
+
+    mkdir -p "${home}/.config"
+    echo custom >"${home}/.config/kdeglobals"
+    HOME="${home}" XDG_RUNTIME_DIR="${BATS_TEST_TMPDIR}" \
+        systemd-tmpfiles --user --create /usr/share/user-tmpfiles.d/vanilla-image-theming.conf
+
+    [[ "$(<"${home}/.config/kdeglobals")" == custom ]]
+    cmp /etc/xdg/qt6ct/qt6ct.conf "${home}/.config/qt6ct/qt6ct.conf"
+    cmp /etc/xdg/qt5ct/qt5ct.conf "${home}/.config/qt5ct/qt5ct.conf"
+
+    HOME="${home}" XDG_DATA_HOME="${home}/.local/share" run flatpak override --user --show
+    [[ "${output}" == *"xdg-config/gtk-4.0:ro"* && "${output}" == *"QT_QPA_PLATFORMTHEME=kde"* ]]
 }
