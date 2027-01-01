@@ -3,12 +3,6 @@ bats_require_minimum_version 1.5.0
 
 readonly FIRST_SETUP_SCRIPTS="/usr/share/org.vanillaos.FirstSetup/vanilla_first_setup/scripts"
 
-candidate_version() {
-    local package="$1"
-
-    apt-cache policy "${package}" | awk '/Candidate:/ {print $2}'
-}
-
 installed_version() {
     local package="$1"
 

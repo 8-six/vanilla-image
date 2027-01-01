@@ -3,7 +3,5 @@ type: apt
 
 sources:
   - packages:
+      - fish
       - lm-sensors
-      - nvtop
-      - vainfo
-      - vulkan-tools

@@ -9,11 +9,15 @@ load helpers
     [[ ! -e /var/lib/dkms/mok.key ]]
 }
 
-@test "the initrd starts the NVIDIA driver and has no nouveau" {
+@test "the initrd of ABRoot starts the NVIDIA driver and has no nouveau" {
     local initrd
 
     initrd="/boot/initrd.img-$(kernel_version)"
 
+    [[ -f "${initrd}" && ! -s "${initrd}" ]]
+    update-initramfs -u
+
+    lsinitramfs "${initrd}" | grep -q "lib/modules/$(kernel_version)/"
     lsinitramfs "${initrd}" | grep -q '/nvidia-drm\.ko'
     lsinitramfs "${initrd}" | grep -q '/firmware/nvidia/.*/gsp_.*\.bin'
     run ! grep -q '/nouveau\.ko' <(lsinitramfs "${initrd}")

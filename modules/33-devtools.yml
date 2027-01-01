@@ -1,8 +1,0 @@
-name: devtools
-type: apt
-
-sources:
-  - packages:
-      - bind9-dnsutils
-      - fish
-      - mtr-tiny

@@ -3,9 +3,7 @@
 //
 // Usage:
 //
-//	upgrade [-snapshot] [repository directory]
-//
-// With -snapshot, it moves to the newest Debian snapshot without asking and checks nothing else.
+//	upgrade [repository directory]
 package main
 
 import (
@@ -21,21 +19,14 @@ import (
 
 var (
 	errIncomplete = errors.New("some checks failed, see the messages above")
-	errUsage      = errors.New("usage: upgrade [-snapshot] [repository directory]")
+	errUsage      = errors.New("usage: upgrade [repository directory]")
 )
 
 func main() {
-	snapshot := flag.Bool("snapshot", false, "move to the newest Debian snapshot without asking")
-
 	flag.Parse()
 
 	err := chdir(flag.Args())
-
-	switch {
-	case err != nil:
-	case *snapshot:
-		err = runSnapshot(context.Background(), newRemote(), os.Stdout)
-	default:
+	if err == nil {
 		err = run(context.Background(), newRemote(), os.Stdin, os.Stdout)
 	}
 
@@ -99,29 +90,6 @@ func run(ctx context.Context, r remote, in io.Reader, out io.Writer) error {
 
 	if failed {
 		return errIncomplete
-	}
-
-	return nil
-}
-
-func runSnapshot(ctx context.Context, r remote, out io.Writer) error {
-	files, err := loadFiles()
-	if err != nil {
-		return err
-	}
-
-	updates, err := checkSnapshot(ctx, r, files.text())
-	if err != nil {
-		return err
-	}
-
-	for _, u := range updates {
-		err = u.apply(files)
-		if err != nil {
-			return err
-		}
-
-		_, _ = fmt.Fprintf(out, "%s: %s -> %s\n", u.name, u.from, u.to)
 	}
 
 	return nil

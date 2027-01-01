@@ -36,20 +36,18 @@ func source(url, content string) string {
 
 func TestChecks_FindNothingWhenCurrent(t *testing.T) {
 	r := fakeRemote(map[string]string{
-		snapshotURL: "20260101T000000Z\n20260202T000000Z\n",
-		tomlURL:     `{"version":"0.7.0"}`,
-		themeURL:    "theme",
+		tomlURL:  `{"version":"0.7.0"}`,
+		themeURL: "theme",
 	}, "v1.0")
 
 	for name, test := range map[string]struct {
 		find check
 		text string
 	}{
-		"snapshot": {checkSnapshot, "s#repo3.vanillaos.org/20260101T000000Z#repo3.vanillaos.org/20260202T000000Z#'"},
-		"sources":  {checkSources, source(themeURL, "theme")},
-		"vib":      {checkVib, "vibversion: 1.0"},
-		"actions":  {checkActions, "uses: o/action@" + commit("v1.0") + " # v1.0"},
-		"dprint":   {checkDprint, `"npm:@dprint/toml@0.7.0"`},
+		"sources": {checkSources, source(themeURL, "theme")},
+		"vib":     {checkVib, "vibversion: 1.0"},
+		"actions": {checkActions, "uses: o/action@" + commit("v1.0") + " # v1.0"},
+		"dprint":  {checkDprint, `"npm:@dprint/toml@0.7.0"`},
 	} {
 		t.Run(name, func(t *testing.T) {
 			for _, text := range []string{test.text, "no pins here"} {
@@ -65,14 +63,13 @@ func TestChecks_FindNothingWhenCurrent(t *testing.T) {
 func TestChecks_RejectUnexpectedPages(t *testing.T) {
 	const page = "<html>maintenance</html>"
 
-	r := fakeRemote(map[string]string{snapshotURL: page, tomlURL: page})
+	r := fakeRemote(map[string]string{tomlURL: page})
 
 	for name, test := range map[string]struct {
 		find check
 		text string
 	}{
-		"snapshot": {checkSnapshot, "#repo3.vanillaos.org/20260202T000000Z#'"},
-		"dprint":   {checkDprint, `"npm:@dprint/toml@0.7.0"`},
+		"dprint": {checkDprint, `"npm:@dprint/toml@0.7.0"`},
 	} {
 		t.Run(name, func(t *testing.T) {
 			updates, err := test.find(t.Context(), r, test.text)
@@ -165,7 +162,6 @@ func TestPins_MatchThisRepository(t *testing.T) {
 	}{
 		"actions":  {actionPin, strings.Count(text, "uses: ")},
 		"dprint":   {dprintPin, strings.Count(text, `"npm:`)},
-		"snapshot": {snapshotPin, strings.Count(text, "sed -i -E 's#repo3")},
 		"sources":  {sourcePin, strings.Count(text, "checksum: ")},
 		"vib":      {vibPin, 1},
 		"vib file": {vibFile, strings.Count(loaded["vib.sha256"], "\n")},

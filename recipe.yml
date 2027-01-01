@@ -25,14 +25,15 @@ stages:
         commands:
           - lpkg --unlock
 
+          # ABRoot builds the initrd on each upgrade, so the packages here do not have to.
+          - rm /boot/initrd.img-*
+
       - name: base-modules
         type: includes
         includes:
-          - modules/00-snapshot.yml
           - modules/01-remove-gnome.yml
           - modules/02-remove-unused.yml
-          - modules/03-upgrade.yml
-          - modules/04-nvidia.yml
+          - modules/03-nvidia.yml
 
   - id: build
     base: base
@@ -48,7 +49,7 @@ stages:
       - name: build-modules
         type: includes
         includes:
-          - modules/05-repositories.yml
+          - modules/04-repositories.yml
           - modules/10-noctalia.yml
           - modules/11-system.yml
           - modules/20-ufw.yml
@@ -58,7 +59,6 @@ stages:
           - modules/30-smartmontools.yml
           - modules/31-udiskie.yml
           - modules/32-flatpak.yml
-          - modules/33-devtools.yml
           - modules/40-1password.yml
           - modules/50-gaming.yml
           - modules/90-cleanup.yml
@@ -76,6 +76,9 @@ stages:
             rsync -a --delete \
               --exclude=/hostname --exclude=/hosts --exclude=/resolv.conf \
               /etc/ /sysconf/
+
+          # update-initramfs only updates an initrd that exists.
+          - touch "$(readlink -f /initrd.img)"
 
           # systemd runs its update services only if /usr is newer than /etc/.updated.
           - touch /usr

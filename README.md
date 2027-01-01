@@ -25,8 +25,9 @@ This image is based on [`vanilla-os/gnome`](https://github.com/Vanilla-OS/deskto
 | Firewall | ufw denies incoming traffic |
 | Disks | smartd warnings on the desktop, udiskie for removable media, BFQ for hard disks and USB drives |
 | Memory | zram swap with zstd |
-| Command line | fish, git, dig and mtr. Install other tools in your home folder or in a container |
-| Diagnostics | lm-sensors, nvtop, vainfo, vulkan-tools |
+| Command line | fish and git. Install other tools in your home folder or in a container |
+| Diagnostics | lm-sensors |
+| Network | NFS, SMB and OpenVPN. Without the other VPN plugins and mobile broadband |
 
 ## Install
 
@@ -50,6 +51,15 @@ pkexec tailscale up --operator="$USER" --netfilter-mode=off
 ```
 
 Without `--netfilter-mode=off`, Tailscale accepts all traffic from your tailnet before ufw sees it. Do not use the option on an exit node or a subnet router.
+
+## OpenVPN
+
+Import the profile of your VPN provider, then connect:
+
+```bash
+nmcli connection import type openvpn file <profile>.ovpn
+nmcli --ask connection up <profile>
+```
 
 ## Samba
 

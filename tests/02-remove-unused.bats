@@ -4,7 +4,7 @@ load helpers
 @test "the unused services are removed" {
     local package
 
-    for package in modemmanager network-manager-openvpn nfs-common openvpn rpcbind setserial strongswan-charon; do
+    for package in modemmanager setserial strongswan-charon; do
         run ! is_installed "${package}"
     done
 }
@@ -16,6 +16,11 @@ load helpers
         orca speech-dispatcher vanilla-backgrounds xinit; do
         run ! is_installed "${package}"
     done
+}
+
+@test "the image can mount NFS shares and import OpenVPN profiles" {
+    [[ -x /usr/sbin/mount.nfs ]]
+    is_installed network-manager-openvpn
 }
 
 @test "only the essential drivers are left" {

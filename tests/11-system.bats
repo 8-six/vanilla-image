@@ -35,6 +35,18 @@ load helpers
     [[ "${LOCKED_AT_START}" == "yes" ]]
 }
 
+@test "the image has one kernel, with every file that ABRoot moves" {
+    local file
+
+    [[ "$(find /usr/lib/modules -mindepth 1 -maxdepth 1)" == "/usr/lib/modules/$(kernel_version)" ]]
+
+    for file in System.map config initrd.img vmlinuz; do
+        [[ "$(find /boot -maxdepth 1 -name "${file}-*")" == "/boot/${file}-$(kernel_version)" ]]
+    done
+
+    [[ "$(cat /usr/share/vanilla/kernel-version)" == "$(kernel_version)" ]]
+}
+
 @test "the kernel has the I/O scheduler that the udev rule sets" {
     modinfo -k "$(kernel_version)" bfq >/dev/null
 }
@@ -43,14 +55,8 @@ load helpers
     [[ ! /var/lib/dpkg/status -nt /usr ]]
 }
 
-@test "tmpfiles.d recreates everything in /opt" {
-    local entry
-
-    shopt -s nullglob
-    for entry in /opt/*; do
-        [[ -L "${entry}" ]]
-        grep -q "^L+\? ${entry} " /usr/lib/tmpfiles.d/*.conf
-    done
+@test "the image has no files in /opt, which ABRoot replaces" {
+    [[ -z "$(ls -A /opt)" ]]
 }
 
 @test "udev rules parse" {

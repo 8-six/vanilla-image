@@ -12,13 +12,9 @@ commands:
       modemmanager \
       network-manager-l2tp \
       network-manager-openconnect \
-      network-manager-openvpn \
       network-manager-ssh \
       network-manager-vpnc \
-      nfs-common \
-      openvpn \
       pcmciautils \
-      rpcbind \
       setserial \
       strongswan-starter
 

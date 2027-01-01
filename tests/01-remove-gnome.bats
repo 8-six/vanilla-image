@@ -25,3 +25,8 @@ load helpers
     is_installed systemd-oomd
     [[ "$(apt-mark showmanual systemd-oomd)" == "systemd-oomd" ]]
 }
+
+@test "vso can set up its container without Ptyxis" {
+    run ! is_installed ptyxis
+    setup-vso-terminal --non-interactive
+}

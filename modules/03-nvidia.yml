@@ -17,6 +17,7 @@ modules:
     commands:
       - mkdir -p /usr/share/initramfs-tools/modules.d
       - echo nvidia-drm > /usr/share/initramfs-tools/modules.d/nvidia
+      - sed -i 's/^MODULES_EXCLUDE="/&nouveau nova /' /usr/share/initramfs-tools/hooks/plymouth
 
   - name: nvidia-packages
     type: apt

@@ -77,3 +77,5 @@ commands:
       /usr/share/glib-2.0/schemas/90-vanilla-gnome-vso-extension.gschema.override \
       /usr/share/gnome-shell/extensions \
       /var/lib/gnome-remote-desktop
+
+  - ln -sf true /usr/bin/setup-vso-terminal

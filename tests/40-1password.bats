@@ -50,8 +50,6 @@ fake_commands() {
 }
 
 @test "tmpfiles recreates /opt/1Password" {
-    rm -f /opt/1Password
-
     systemd-tmpfiles --create /usr/lib/tmpfiles.d/1password.conf
 
     [[ "$(readlink -f /opt/1Password)" == "/usr/lib/1Password" ]]

@@ -8,33 +8,29 @@ import (
 	"errors"
 	"fmt"
 	"regexp"
-	"slices"
 	"strings"
 )
 
 const (
-	snapshotURL = "https://repo3.vanillaos.org/"
-	npmURL      = "https://registry.npmjs.org/"
-	vibRepo     = "Vanilla-OS/Vib"
+	npmURL  = "https://registry.npmjs.org/"
+	vibRepo = "Vanilla-OS/Vib"
 )
 
 var (
 	errNotFound = errors.New("no version found")
 
-	snapshotPin  = regexp.MustCompile(`#repo3\.vanillaos\.org/(\d{8}T\d{6}Z)#'`)
-	snapshotLine = regexp.MustCompile(`(?m)^\d{8}T\d{6}Z$`)
-	sourcePin    = regexp.MustCompile(`url: (\S+)\n\s+checksum: ([0-9a-f]{64})`)
-	releaseURL   = regexp.MustCompile(`^https://github\.com/([^/]+/[^/]+)/releases/download/([^/]+)/`)
-	actionPin    = regexp.MustCompile(`(?m)uses: ([\w.-]+/[\w.-]+)@([0-9a-f]{40}) # (v[\d.]+)$`)
-	vibPin       = regexp.MustCompile(`vibversion: ([\d.]+)`)
-	vibFile      = regexp.MustCompile(`(?m)^([0-9a-f]{64})  (\S+)$`)
-	dprintPin    = regexp.MustCompile(`"npm:((?:@[\w.-]+/)?[\w.-]+)@([\d.]+)"`)
+	sourcePin  = regexp.MustCompile(`url: (\S+)\n\s+checksum: ([0-9a-f]{64})`)
+	releaseURL = regexp.MustCompile(`^https://github\.com/([^/]+/[^/]+)/releases/download/([^/]+)/`)
+	actionPin  = regexp.MustCompile(`(?m)uses: ([\w.-]+/[\w.-]+)@([0-9a-f]{40}) # (v[\d.]+)$`)
+	vibPin     = regexp.MustCompile(`vibversion: ([\d.]+)`)
+	vibFile    = regexp.MustCompile(`(?m)^([0-9a-f]{64})  (\S+)$`)
+	dprintPin  = regexp.MustCompile(`"npm:((?:@[\w.-]+/)?[\w.-]+)@([\d.]+)"`)
 )
 
 type check func(ctx context.Context, r remote, text string) ([]update, error)
 
 func findUpdates(ctx context.Context, r remote, f files) ([]update, error) {
-	checks := []check{checkSnapshot, checkSources, checkVib, checkActions, checkDprint}
+	checks := []check{checkSources, checkVib, checkActions, checkDprint}
 	errs := make([]error, 0, len(checks))
 	text := f.text()
 
@@ -47,34 +43,6 @@ func findUpdates(ctx context.Context, r remote, f files) ([]update, error) {
 	}
 
 	return updates, errors.Join(errs...)
-}
-
-func checkSnapshot(ctx context.Context, r remote, text string) ([]update, error) {
-	pin := snapshotPin.FindStringSubmatch(text)
-	if pin == nil {
-		return nil, nil
-	}
-
-	listing, err := r.get(ctx, snapshotURL)
-	if err != nil {
-		return nil, err
-	}
-
-	snapshots := snapshotLine.FindAllString(string(listing), -1)
-	if len(snapshots) == 0 {
-		return nil, fmt.Errorf("read %s: %w", snapshotURL, errNotFound)
-	}
-
-	latest := slices.Max(snapshots)
-	if latest <= pin[1] {
-		return nil, nil
-	}
-
-	return []update{{
-		name: "Debian snapshot", from: pin[1], to: latest,
-		note:  "Changes the version of most Debian packages. Test the image in a VM.",
-		edits: []edit{{pin[1], latest}},
-	}}, nil
 }
 
 func checkSources(ctx context.Context, r remote, text string) ([]update, error) {

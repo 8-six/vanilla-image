@@ -6,7 +6,6 @@ import (
 	"encoding/hex"
 	"errors"
 	"fmt"
-	"io"
 	"os"
 	"path/filepath"
 	"strings"
@@ -15,9 +14,6 @@ import (
 
 const (
 	oldModule = `# A comment stays.
-commands:
-  - sed -i 's#repo3.vanillaos.org/.*#repo3.vanillaos.org/20260202T000000Z#' x
-  - grep 'repo3.vanillaos.org/20260202T000000Z' x
 sources:
   - url: https://github.com/o/theme/releases/download/v1.0/theme-v1.0.tar.xz
     checksum: %s
@@ -56,8 +52,7 @@ func setup(t *testing.T) remote {
 	}
 
 	pages := map[string]string{
-		snapshotURL:                          ".20260404T000000Z.tmp/\n20260202T000000Z\n20260303T000000Z\n",
-		npmURL + "dprint-plugin-yaml/latest": `{"version":"0.6.0"}`,
+		npmURL + "dprint-plugin-yaml/latest":                                    `{"version":"0.6.0"}`,
 		"https://github.com/" + vibRepo + "/releases/download/v1.1.0/vib-amd64": "vib 1.1.0",
 		"https://github.com/o/theme/releases/download/v1.1/theme-v1.1.tar.xz":   "theme 1.1",
 		"https://example.org/key.asc":                                           "new key",
@@ -94,8 +89,6 @@ func TestRun_AppliesConfirmedUpdates(t *testing.T) {
 	got := text(t)
 	for _, want := range []string{
 		"# A comment stays.",
-		"#repo3.vanillaos.org/20260303T000000Z#'",
-		"grep 'repo3.vanillaos.org/20260303T000000Z'",
 		"download/v1.1/theme-v1.1.tar.xz\n    checksum: " + checksum("theme 1.1"),
 		"key.asc\n    checksum: " + checksum("new key"),
 		"vibversion: 1.1.0\n",
@@ -154,25 +147,8 @@ func TestRun_ChangesNothingWithoutAnswer(t *testing.T) {
 		t.Error("files changed without a yes")
 	}
 
-	if !strings.Contains(out.String(), "0 of 6 updates") {
+	if !strings.Contains(out.String(), "0 of 5 updates") {
 		t.Errorf("unexpected summary:\n%s", out.String())
-	}
-}
-
-func TestRunSnapshot_ChangesOnlyTheSnapshot(t *testing.T) {
-	r := setup(t)
-	want := strings.ReplaceAll(text(t), "20260202T000000Z", "20260303T000000Z")
-
-	for range 2 {
-		err := runSnapshot(t.Context(), r, io.Discard)
-		if err != nil {
-			t.Fatal(err)
-		}
-
-		got := text(t)
-		if got != want {
-			t.Errorf("files = %s, want %s", got, want)
-		}
 	}
 }
 
@@ -187,7 +163,7 @@ func TestRun_ReportsFailedCheckAndKeepsTheOthers(t *testing.T) {
 		t.Errorf("failure not reported: %v\n%s", err, out.String())
 	}
 
-	if !strings.Contains(text(t), "#repo3.vanillaos.org/20260303T000000Z#") {
-		t.Error("the snapshot update was lost")
+	if !strings.Contains(text(t), checksum("new key")) {
+		t.Error("the key update was lost")
 	}
 }

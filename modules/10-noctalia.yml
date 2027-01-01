@@ -2,6 +2,17 @@ name: noctalia
 type: shell
 
 modules:
+  - name: noctalia-libjxl
+    type: shell
+    sources:
+      - type: file
+        url: https://repo3.vanillaos.org/20261215T082954Z/pool/main/j/jpeg-xl/libjxl0.13_0.13.0-1_amd64.deb
+        checksum: 7e44a5200b704b14f7ac2a74191b4702211d5e06cd4594e230640691e0d111e0
+    commands:
+      - |-
+        apt-get install -y libjxl0.13 \
+          || dpkg -i /sources/noctalia-libjxl/libjxl0.13_0.13.0-1_amd64/noctalia-libjxl.deb
+
   - name: noctalia-packages
     type: apt
     sources:
