@@ -166,6 +166,15 @@ teardown() {
     [[ "${output}" == *'builtin_ids = []'* && "${output}" == *'community_ids = []'* ]]
 }
 
+@test "Noctalia starts each app as its own service, also with a user config" {
+    mkdir "${BATS_TEST_TMPDIR}/noctalia"
+    printf '[shell]\npolkit_agent = true\n' >"${BATS_TEST_TMPDIR}/noctalia/config.toml"
+
+    HOME="${BATS_TEST_TMPDIR}" XDG_CONFIG_HOME="${BATS_TEST_TMPDIR}" run noctalia config export full
+
+    [[ "${output}" == *'launch_apps_as_systemd_services = true'* && "${output}" == *'polkit_agent = true'* ]]
+}
+
 @test "fcitx5 writes ç with the dead acute in English" {
     local generator=/usr/lib/systemd/user-environment-generators/30-systemd-environment-d-generator
     local xcompose

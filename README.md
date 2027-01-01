@@ -52,6 +52,16 @@ pkexec tailscale up --operator="$USER" --netfilter-mode=off
 
 Without `--netfilter-mode=off`, Tailscale accepts all traffic from your tailnet before ufw sees it. Do not use the option on an exit node or a subnet router.
 
+## SSH
+
+The SSH server is installed, off and without host keys. Create the keys before the first start, then open the port to your tailnet:
+
+```bash
+pkexec ssh-keygen -A
+pkexec systemctl enable --now ssh.service
+pkexec ufw allow in on tailscale0 to any port 22 proto tcp
+```
+
 ## OpenVPN
 
 Import the profile of your VPN provider, then connect:
@@ -112,11 +122,12 @@ If you already have a `~/.config/sunshine/sunshine.conf`, copy the lines of `/us
 
 ## Noctalia
 
-Turn on these two settings in `~/.config/noctalia/config.toml`. The first one starts each app as its own systemd service. The second one asks for your password when an app needs more rights, such as the system authentication of 1Password:
+The image starts each app as its own systemd service. Keep `launch_apps_as_systemd_services` on: without it, the apps share the protection of Noctalia when the memory runs out, and the system can stop something else.
+
+Turn on the setting below in `~/.config/noctalia/config.toml`. It asks for your password when an app needs more rights, such as the system authentication of 1Password:
 
 ```toml
 [shell]
-launch_apps_as_systemd_services = true
 polkit_agent = true
 ```
 
