@@ -1,2 +1,0 @@
-# Without this file, the first boot enables every unit, such as ssh.service.
-ignore *

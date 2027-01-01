@@ -69,7 +69,10 @@ stages:
           - sed -i 's/^ENABLED=no/ENABLED=yes/' /etc/ufw/ufw.conf
           - apt-get clean
           - lpkg --lock
-          - rm -f /etc/machine-id /var/lib/dbus/machine-id
+
+          # With no machine ID, the first boot enables every service, such as ssh. An empty one prevents it.
+          - truncate -s 0 /etc/machine-id
+          - rm -f /var/lib/dbus/machine-id
 
           # ABRoot takes the users, groups and shells of an upgrade from /sysconf.
           - |-

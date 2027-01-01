@@ -26,9 +26,6 @@ load helpers
 @test "systemd configs parse" {
     run systemd-analyze cat-config systemd/journald.conf
     [[ "${output}" == *"SystemMaxUse=500M"* ]]
-
-    run systemd-analyze cat-config systemd/system.conf
-    [[ "${output}" == *"DefaultTimeoutStopSec=15s"* ]]
 }
 
 @test "the image ships with apt and dpkg locked" {

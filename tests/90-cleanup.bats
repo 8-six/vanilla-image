@@ -39,6 +39,6 @@ load helpers
     [[ ! -e /root/.cache/go-build && ! -e /root/go ]]
 }
 
-@test "the image has no machine ID" {
-    [[ ! -s /etc/machine-id && ! -e /var/lib/dbus/machine-id ]]
+@test "the machine ID is empty, so the first boot does not enable every service" {
+    [[ -f /etc/machine-id && ! -s /etc/machine-id && ! -e /var/lib/dbus/machine-id ]]
 }
