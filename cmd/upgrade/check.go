@@ -21,7 +21,7 @@ var (
 
 	sourcePin  = regexp.MustCompile(`url: (\S+)\n\s+checksum: ([0-9a-f]{64})`)
 	releaseURL = regexp.MustCompile(`^https://github\.com/([^/]+/[^/]+)/releases/download/([^/]+)/`)
-	actionPin  = regexp.MustCompile(`(?m)uses: ([\w.-]+/[\w.-]+)@([0-9a-f]{40}) # (v[\d.]+)$`)
+	actionPin  = regexp.MustCompile(`(?m)uses: (([\w.-]+/[\w.-]+)(?:/[\w.-]+)*)@([0-9a-f]{40}) # (v[\d.]+)$`)
 	vibPin     = regexp.MustCompile(`vibversion: ([\d.]+)`)
 	vibFile    = regexp.MustCompile(`(?m)^([0-9a-f]{64})  (\S+)$`)
 	dprintPin  = regexp.MustCompile(`"npm:((?:@[\w.-]+/)?[\w.-]+)@([\d.]+)"`)
@@ -149,7 +149,7 @@ func checkActions(ctx context.Context, r remote, text string) ([]update, error) 
 	seen := map[string]bool{}
 
 	for _, pin := range actionPin.FindAllStringSubmatch(text, -1) {
-		use, repo, tag := pin[0], pin[1], pin[3]
+		use, action, repo, tag := pin[0], pin[1], pin[2], pin[4]
 		if seen[use] {
 			continue
 		}
@@ -177,7 +177,7 @@ func checkActions(ctx context.Context, r remote, text string) ([]update, error) 
 
 		updates = append(updates, update{
 			name: repo, from: tag, to: latest, note: "https://github.com/" + repo + "/releases",
-			edits: []edit{{use + "\n", "uses: " + repo + "@" + commit + " # " + latest + "\n"}},
+			edits: []edit{{use + "\n", "uses: " + action + "@" + commit + " # " + latest + "\n"}},
 		})
 	}
 

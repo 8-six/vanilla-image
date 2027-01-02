@@ -137,6 +137,20 @@ func TestCheckActions_ListsRepeatedActionOnce(t *testing.T) {
 	}
 }
 
+func TestCheckActions_KeepsThePathInTheRepository(t *testing.T) {
+	text := "uses: o/a/restore@" + commit("v1") + " # v1\n"
+
+	updates, err := checkActions(t.Context(), fakeRemote(nil, "v2"), text)
+	if err != nil || len(updates) != 1 {
+		t.Fatalf("updates %+v, error %v", updates, err)
+	}
+
+	want := "uses: o/a/restore@" + commit("v2") + " # v2\n"
+	if u := updates[0]; u.name != "o/a" || u.edits[0].new != want {
+		t.Errorf("unexpected update: %+v", u)
+	}
+}
+
 func TestCheckVib_FailsWithoutReleaseFiles(t *testing.T) {
 	text := "vibversion: 1.0.0\n" + checksum("vib") + "  vib-amd64\n"
 
