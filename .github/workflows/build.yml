@@ -69,7 +69,7 @@ jobs:
 
       - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
-          cache: false
+          cache-dependency-path: cmd/go.mod
           go-version-file: cmd/go.mod
 
       - uses: golangci/golangci-lint-action@7ea8a6a1a5d2fe712d3dd4b2c555144a110eb5b6 # v10.0.0
@@ -97,7 +97,7 @@ jobs:
 
       - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
-          cache: false
+          cache-dependency-path: cmd/go.mod
           go-version-file: cmd/go.mod
 
       - name: Test the Go commands
@@ -108,11 +108,24 @@ jobs:
       - name: Free disk space
         run: sudo rm -rf /usr/local/lib/android /usr/share/dotnet /opt/ghc /opt/hostedtoolcache/CodeQL
 
-      - name: Build the Containerfile with Vib
+      - name: Cache Vib
+        id: vib
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          key: vib-${{ hashFiles('vib.sha256') }}
+          path: |
+            plugins-amd64.tar.gz
+            vib-amd64
+
+      - name: Download Vib
+        if: ${{ steps.vib.outputs.cache-hit != 'true' }}
         run: |
           version="$(sed -n 's/^vibversion: //p' recipe.yml)"
 
           curl -fsSL --remote-name-all "https://github.com/Vanilla-OS/Vib/releases/download/v$version/{vib-amd64,plugins-amd64.tar.gz}"
+
+      - name: Build the Containerfile with Vib
+        run: |
           sha256sum --check vib.sha256
 
           mkdir plugins
@@ -149,6 +162,41 @@ jobs:
             [worker.oci]
               gc = false
 
+      - name: Log in to the GitHub container registry
+        if: ${{ github.event_name != 'pull_request' }}
+        uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
+        with:
+          registry: ghcr.io
+          username: ${{ github.repository_owner }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      # The caches of these stages are saved before the tests, so a failed test does not lose them.
+      - name: Build Pollen
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          build-contexts: ${{ env.BASE_IMAGE }}:latest=docker-image://${{ env.BASE_IMAGE }}@${{ needs.verify-image.outputs.digest }}
+          cache-from: type=registry,ref=${{ env.IMAGE_URL }}:cache-pollen
+          cache-to: ${{ github.event_name != 'pull_request' && format('type=registry,ref={0}:cache-pollen', env.IMAGE_URL) || '' }}
+          context: .
+          file: Containerfile
+          outputs: type=cacheonly
+          platforms: linux/amd64
+          provenance: false
+          target: pollen
+
+      - name: Build the base stage
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          build-contexts: ${{ env.BASE_IMAGE }}:latest=docker-image://${{ env.BASE_IMAGE }}@${{ needs.verify-image.outputs.digest }}
+          cache-from: ${{ github.event_name != 'schedule' && format('type=registry,ref={0}:cache-base', env.IMAGE_URL) || '' }}
+          cache-to: ${{ github.event_name != 'pull_request' && format('type=registry,ref={0}:cache-base', env.IMAGE_URL) || '' }}
+          context: .
+          file: Containerfile
+          outputs: type=cacheonly
+          platforms: linux/amd64
+          provenance: false
+          target: base
+
       - name: Add the test stage
         run: |
           cat Containerfile - > Containerfile.test <<'EOF'
@@ -164,21 +212,16 @@ jobs:
         with:
           build-args: BUILD_ID=${{ github.run_id }}-${{ github.run_attempt }}
           build-contexts: ${{ env.BASE_IMAGE }}:latest=docker-image://${{ env.BASE_IMAGE }}@${{ needs.verify-image.outputs.digest }}
-          cache-from: ${{ github.event_name != 'schedule' && format('type=registry,ref={0}:latest', env.IMAGE_URL) || '' }}
+          cache-from: |
+            type=registry,ref=${{ env.IMAGE_URL }}:cache-pollen
+            ${{ github.event_name != 'schedule' && format('type=registry,ref={0}:cache-base', env.IMAGE_URL) || '' }}
+            ${{ github.event_name != 'schedule' && format('type=registry,ref={0}:latest', env.IMAGE_URL) || '' }}
           context: .
           file: Containerfile.test
           outputs: type=cacheonly
           platforms: linux/amd64
           provenance: false
           target: test
-
-      - name: Log in to the GitHub container registry
-        if: ${{ github.event_name != 'pull_request' }}
-        uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
-        with:
-          registry: ghcr.io
-          username: ${{ github.repository_owner }}
-          password: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Push
         id: push
