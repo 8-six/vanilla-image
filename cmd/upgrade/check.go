@@ -21,7 +21,7 @@ var (
 
 	sourcePin  = regexp.MustCompile(`url: (\S+)\n\s+checksum: ([0-9a-f]{64})`)
 	releaseURL = regexp.MustCompile(`^https://github\.com/([^/]+/[^/]+)/releases/download/([^/]+)/`)
-	commitURL  = regexp.MustCompile(`^https://github\.com/([^/]+/[^/]+)/archive/([0-9a-f]{40})\.tar\.gz$`)
+	commitPin  = regexp.MustCompile(`url: https://github\.com/(\S+?)\.git\n\s+branch: (\S+)\n\s+commit: ([0-9a-f]{40})`)
 	actionPin  = regexp.MustCompile(`(?m)uses: ([\w.-]+/[\w.-]+)@([0-9a-f]{40}) # (v[\d.]+)$`)
 	vibPin     = regexp.MustCompile(`vibversion: ([\d.]+)`)
 	vibFile    = regexp.MustCompile(`(?m)^([0-9a-f]{64})  (\S+)$`)
@@ -31,7 +31,7 @@ var (
 type check func(ctx context.Context, r remote, text string) ([]update, error)
 
 func findUpdates(ctx context.Context, r remote, f files) ([]update, error) {
-	checks := []check{checkSources, checkVib, checkActions, checkDprint}
+	checks := []check{checkSources, checkCommits, checkVib, checkActions, checkDprint}
 	errs := make([]error, 0, len(checks))
 	text := f.text()
 
@@ -92,21 +92,6 @@ func checkSource(ctx context.Context, r remote, block, url, checksum string) (up
 		}
 	}
 
-	if pin := commitURL.FindStringSubmatch(url); pin != nil {
-		repo, commit := pin[1], pin[2]
-
-		latest, err := r.head(ctx, repo)
-		if err != nil {
-			return update{}, err
-		}
-
-		if latest != commit {
-			note := "https://github.com/" + repo + "/compare/" + commit + "..." + latest
-			u = update{name: repo, from: commit, to: latest, note: note}
-			newURL = strings.ReplaceAll(url, commit, latest)
-		}
-	}
-
 	content, err := r.get(ctx, newURL)
 	if err != nil {
 		return update{}, err
@@ -124,6 +109,36 @@ func checkSource(ctx context.Context, r remote, block, url, checksum string) (up
 	u.edits = []edit{{block, strings.NewReplacer(url, newURL, checksum, newChecksum).Replace(block)}}
 
 	return u, nil
+}
+
+func checkCommits(ctx context.Context, r remote, text string) ([]update, error) {
+	var (
+		updates []update
+		errs    []error
+	)
+
+	for _, pin := range commitPin.FindAllStringSubmatch(text, -1) {
+		repo, branch, commit := pin[1], pin[2], pin[3]
+
+		latest, err := r.head(ctx, repo, branch)
+		if err != nil {
+			errs = append(errs, err)
+
+			continue
+		}
+
+		if latest == commit {
+			continue
+		}
+
+		updates = append(updates, update{
+			name: repo, from: commit, to: latest,
+			note:  "https://github.com/" + repo + "/compare/" + commit + "..." + latest,
+			edits: []edit{{pin[0], strings.ReplaceAll(pin[0], commit, latest)}},
+		})
+	}
+
+	return updates, errors.Join(errs...)
 }
 
 func checkVib(ctx context.Context, r remote, text string) ([]update, error) {

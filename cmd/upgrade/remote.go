@@ -20,7 +20,7 @@ type remote struct {
 	get    func(ctx context.Context, url string) ([]byte, error)
 	tags   func(ctx context.Context, repo string) ([]string, error)
 	commit func(ctx context.Context, repo, tag string) (string, error)
-	head   func(ctx context.Context, repo string) (string, error)
+	head   func(ctx context.Context, repo, branch string) (string, error)
 }
 
 type gitRef struct{ hash, name string }
@@ -87,14 +87,14 @@ func gitCommit(ctx context.Context, repo, tag string) (string, error) {
 	return refs[len(refs)-1].hash, nil
 }
 
-func gitHead(ctx context.Context, repo string) (string, error) {
-	refs, err := gitRefs(ctx, repo, "HEAD")
+func gitHead(ctx context.Context, repo, branch string) (string, error) {
+	refs, err := gitRefs(ctx, repo, "refs/heads/"+branch)
 	if err != nil {
 		return "", err
 	}
 
 	if len(refs) == 0 {
-		return "", fmt.Errorf("read the latest commit of %s: %w", repo, errNotFound)
+		return "", fmt.Errorf("read the latest commit of %s %s: %w", repo, branch, errNotFound)
 	}
 
 	return refs[0].hash, nil
