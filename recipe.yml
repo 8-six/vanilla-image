@@ -42,10 +42,6 @@ stages:
     args:
       DEBIAN_FRONTEND: noninteractive
 
-    # The meson module has no option for the install folder.
-    env:
-      DESTDIR: /pollen
-
     modules:
       - name: pollen-unlock
         type: shell

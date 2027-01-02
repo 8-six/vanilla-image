@@ -26,7 +26,6 @@ func fakeRemote(pages map[string]string, tags ...string) remote {
 		},
 		tags:   func(context.Context, string) ([]string, error) { return tags, nil },
 		commit: func(_ context.Context, _, tag string) (string, error) { return commit(tag), nil },
-		head:   func(context.Context, string, string) (string, error) { return commit("head"), nil },
 	}
 }
 func commit(tag string) string { return checksum(tag)[:40] }
@@ -110,21 +109,6 @@ func TestCheckSources_ReportsReleaseWithoutFile(t *testing.T) {
 	}
 }
 
-func TestCheckCommits_FollowsTheBranch(t *testing.T) {
-	pin := func(name string) string {
-		return "url: https://github.com/o/shell.git\n    branch: main\n    commit: " + commit(name)
-	}
-
-	updates, err := checkCommits(t.Context(), fakeRemote(nil), pin("old")+"\n"+pin("head")+"\n")
-	if err != nil || len(updates) != 1 {
-		t.Fatalf("updates %+v, error %v", updates, err)
-	}
-
-	if u := updates[0]; u.name != "o/shell" || u.edits[0] != (edit{pin("old"), pin("head")}) {
-		t.Errorf("unexpected update: %+v", u)
-	}
-}
-
 func TestCheckDprint_ReportsPluginWithoutVersion(t *testing.T) {
 	r := fakeRemote(map[string]string{tomlURL: `{}`, npmURL + "yaml/latest": `{"version":"0.6.0"}`})
 
@@ -177,7 +161,6 @@ func TestPins_MatchThisRepository(t *testing.T) {
 		want int
 	}{
 		"actions":  {actionPin, strings.Count(text, "uses: ")},
-		"commits":  {commitPin, strings.Count(text, "type: git\n")},
 		"dprint":   {dprintPin, strings.Count(text, `"npm:`)},
 		"sources":  {sourcePin, strings.Count(text, "checksum: ")},
 		"vib":      {vibPin, 1},

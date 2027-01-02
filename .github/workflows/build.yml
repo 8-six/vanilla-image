@@ -7,8 +7,7 @@ on:
     tags:
       - "v*.*.*"
   schedule:
-    - cron: "0 6 * * 1"
-    - cron: "0 6 * * 0,2-6"
+    - cron: "0 6 * * *"
   workflow_dispatch:
   pull_request:
 
@@ -28,7 +27,6 @@ jobs:
 
     outputs:
       digest: ${{ steps.base.outputs.digest }}
-      outdated: ${{ steps.outdated.outputs.outdated }}
 
     steps:
       - name: Verify the base image
@@ -39,22 +37,6 @@ jobs:
           echo "digest=$digest" >> "$GITHUB_OUTPUT"
         env:
           GH_TOKEN: ${{ github.token }}
-
-      # Mondays always build, for the packages that do not come from the base image.
-      - name: Check if the base image changed
-        id: outdated
-        run: |
-          built="$(docker buildx imagetools inspect "$IMAGE_URL:latest" --format '{{json .Image}}' \
-            | jq -r '.config.Labels["org.opencontainers.image.base.digest"]')"
-
-          if [[ "$SCHEDULE" == "0 6 * * 0,2-6" && "$built" == "$DIGEST" ]]; then
-            echo "outdated=false" >> "$GITHUB_OUTPUT"
-          else
-            echo "outdated=true" >> "$GITHUB_OUTPUT"
-          fi
-        env:
-          DIGEST: ${{ steps.base.outputs.digest }}
-          SCHEDULE: ${{ github.event.schedule }}
 
   lint:
     runs-on: ubuntu-latest
@@ -81,7 +63,6 @@ jobs:
 
   build:
     needs: verify-image
-    if: ${{ needs.verify-image.outputs.outdated == 'true' }}
     runs-on: ubuntu-latest
 
     permissions:
@@ -170,6 +151,25 @@ jobs:
           username: ${{ github.repository_owner }}
           password: ${{ secrets.GITHUB_TOKEN }}
 
+      - name: Restore ccache
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          key: ccache-
+          path: ccache
+          restore-keys: ccache-
+
+      # BuildKit does not export its cache mounts, so these steps copy ccache in and out.
+      - name: Load ccache into BuildKit
+        id: ccache
+        run: |
+          mkdir -p ccache
+
+          docker buildx build --output type=cacheonly --file - ccache <<'EOF'
+          FROM docker.io/library/busybox:latest
+          COPY . /saved
+          RUN --mount=type=cache,id=pollen-ccache,target=/ccache cp -a /saved/. /ccache/
+          EOF
+
       # The caches of these stages are saved before the tests, so a failed test does not lose them.
       - name: Build Pollen
         uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
@@ -184,11 +184,32 @@ jobs:
           provenance: false
           target: pollen
 
+      # A build that fails or is canceled also keeps the files that it compiled.
+      - name: Copy ccache from BuildKit
+        if: ${{ always() && steps.ccache.outcome == 'success' && github.event_name != 'pull_request' }}
+        run: |
+          rm -rf ccache
+
+          docker buildx build --output type=local,dest=ccache - <<'EOF'
+          FROM docker.io/library/busybox:latest AS copy
+          RUN --mount=type=cache,id=pollen-ccache,target=/ccache cp -a /ccache /saved
+
+          FROM scratch
+          COPY --from=copy /saved /
+          EOF
+
+      - name: Save ccache
+        if: ${{ always() && steps.ccache.outcome == 'success' && github.event_name != 'pull_request' }}
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          key: ccache-${{ hashFiles('ccache/**') }}
+          path: ccache
+
       - name: Build the base stage
         uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
         with:
           build-contexts: ${{ env.BASE_IMAGE }}:latest=docker-image://${{ env.BASE_IMAGE }}@${{ needs.verify-image.outputs.digest }}
-          cache-from: ${{ github.event_name != 'schedule' && format('type=registry,ref={0}:cache-base', env.IMAGE_URL) || '' }}
+          cache-from: ${{ contains(fromJSON('["pull_request", "push"]'), github.event_name) && format('type=registry,ref={0}:cache-base', env.IMAGE_URL) || '' }}
           cache-to: ${{ github.event_name != 'pull_request' && format('type=registry,ref={0}:cache-base', env.IMAGE_URL) || '' }}
           context: .
           file: Containerfile
@@ -214,8 +235,8 @@ jobs:
           build-contexts: ${{ env.BASE_IMAGE }}:latest=docker-image://${{ env.BASE_IMAGE }}@${{ needs.verify-image.outputs.digest }}
           cache-from: |
             type=registry,ref=${{ env.IMAGE_URL }}:cache-pollen
-            ${{ github.event_name != 'schedule' && format('type=registry,ref={0}:cache-base', env.IMAGE_URL) || '' }}
-            ${{ github.event_name != 'schedule' && format('type=registry,ref={0}:latest', env.IMAGE_URL) || '' }}
+            ${{ contains(fromJSON('["pull_request", "push"]'), github.event_name) && format('type=registry,ref={0}:cache-base', env.IMAGE_URL) || '' }}
+            ${{ contains(fromJSON('["pull_request", "push"]'), github.event_name) && format('type=registry,ref={0}:latest', env.IMAGE_URL) || '' }}
           context: .
           file: Containerfile.test
           outputs: type=cacheonly

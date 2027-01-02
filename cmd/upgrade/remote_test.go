@@ -51,7 +51,7 @@ func TestGitTags_ListsTagsAndCommits(t *testing.T) {
 	identity := []string{"-C", repo, "-c", "user.name=test", "-c", "user.email=test@example.org"}
 
 	for _, args := range [][]string{
-		{"init", "-q", "-b", "trunk", repo},
+		{"init", "-q", repo},
 		append(slices.Clone(identity), "commit", "-q", "--allow-empty", "-m", "first"),
 		append(slices.Clone(identity), "tag", "v1.0"),
 		append(slices.Clone(identity), "tag", "-a", "-m", "annotated", "v1.1"),
@@ -77,11 +77,6 @@ func TestGitTags_ListsTagsAndCommits(t *testing.T) {
 		if err != nil || hash != strings.TrimSpace(string(head)) {
 			t.Errorf("gitCommit(%s) = %q, %v, want %s", tag, hash, err, head)
 		}
-	}
-
-	latest, err := gitHead(t.Context(), "o/theme", "trunk")
-	if err != nil || latest != strings.TrimSpace(string(head)) {
-		t.Errorf("gitHead = %q, %v, want %s", latest, err, head)
 	}
 
 	_, err = gitCommit(t.Context(), "o/theme", "v9")
