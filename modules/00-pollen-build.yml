@@ -1,0 +1,103 @@
+name: pollen-build
+type: shell
+
+modules:
+  - name: pollen-build-packages
+    type: shell
+    commands:
+      - apt-get update --error-on=any
+
+      - |-
+        apt-get install -y --no-install-recommends \
+          dpkg-dev \
+          g++ \
+          libacl1-dev \
+          libarchive-dev \
+          libcairo2-dev \
+          libcrypt-dev \
+          libcurl4-gnutls-dev \
+          libdisplay-info-dev \
+          libdrm-dev \
+          libegl-dev \
+          libei-dev \
+          libeis-dev \
+          libfontconfig-dev \
+          libfreetype-dev \
+          libgbm-dev \
+          libgles-dev \
+          libglib2.0-dev \
+          libharfbuzz-dev \
+          libical-dev \
+          libinput-dev \
+          libjemalloc-dev \
+          libjxl-dev \
+          liblcms2-dev \
+          liblzma-dev \
+          libmd4c-dev \
+          libpam0g-dev \
+          libpango1.0-dev \
+          libpipewire-0.3-dev \
+          libpixman-1-dev \
+          libpng-dev \
+          libpolkit-agent-1-dev \
+          libqalculate-dev \
+          librsvg2-dev \
+          libsdbus-c++-dev \
+          libsecret-1-dev \
+          libsndfile1-dev \
+          libsodium-dev \
+          libstb-dev \
+          libtomlplusplus-dev \
+          libudev-dev \
+          libwayland-bin \
+          libwayland-dev \
+          libwebp-dev \
+          libwireplumber-0.5-dev \
+          libwlroots-0.20-dev \
+          libxcb-ewmh-dev \
+          libxcb-icccm4-dev \
+          libxcb-randr0-dev \
+          libxcb-shape0-dev \
+          libxcursor-dev \
+          libxkbcommon-dev \
+          libxml2-dev \
+          meson \
+          nlohmann-json3-dev \
+          pkgconf \
+          systemd-dev \
+          wayland-protocols
+
+sources:
+  - type: tar
+    url: https://github.com/noctalia-dev/pollen/archive/0a11399b4681f33808527a02c2b9e623b17a53fd.tar.gz
+    checksum: 55655ad5ed74b40e03b61934e3a5ac3ebb2aebf6fcf57e10b6693ec66d44a61f
+
+commands:
+  - |-
+    meson setup /tmp/pollen /sources/pollen-build/*/pollen-* \
+      --prefix=/usr \
+      --sysconfdir=/etc \
+      --buildtype=release \
+      --auto-features=enabled \
+      -Dgreeter_dependencies=dbus.service \
+      -Dgreeter_init=systemd \
+      -Dgreeter_state_dir=/var/lib/pollen-greeter \
+      -Dgreeter_user=pollen-greeter \
+      -Dpinentry=disabled \
+      -Dtests=disabled \
+      -Dumbriel_harness=disabled \
+      -Dumbriel_init=systemd \
+      -Dumbriel_tracy=disabled
+
+  - meson compile -C /tmp/pollen
+  - meson install -C /tmp/pollen --no-rebuild --strip --destdir /pollen
+
+  # The list of the runtime libraries, which modules/10-pollen.yml installs.
+  - |-
+    mkdir -p /pollen/usr/share/vanilla-image /tmp/shlibs/debian \
+      && cd /tmp/shlibs \
+      && printf 'Source: pollen\n\nPackage: pollen\nArchitecture: any\n' > debian/control \
+      && find /pollen/usr -type f -exec sh -c 'head -c 4 "$1" | grep -q ELF' sh {} \; -print0 \
+        | xargs -0 dpkg-shlibdeps -O -l/pollen/usr/lib/x86_64-linux-gnu/pollen > depends \
+      && sed 's/^shlibs:Depends=//; s/ ([^)]*)//g; s/ |[^,]*//g; s/, /\n/g' depends \
+        > /pollen/usr/share/vanilla-image/pollen-packages

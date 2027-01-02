@@ -2,15 +2,6 @@ name: repositories
 type: shell
 
 modules:
-  - name: noctalia-key
-    type: shell
-    sources:
-      - type: file
-        url: https://pkg.noctalia.dev/deb/nickh-archive-keyring.deb
-        checksum: 2f58e934a5983b41dbd0d9e30fbf246f7eaef1d0c02132cf1d6f69cb87c1074f
-    commands:
-      - dpkg -i /sources/noctalia-key/nickh-archive-keyring/noctalia-key.deb
-
   - name: tailscale-key
     type: shell
     sources:

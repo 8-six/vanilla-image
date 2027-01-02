@@ -119,9 +119,10 @@ msg config-reload" ]]
 @test "Umbriel reads the focus rule of Steam only during a stream" {
     fake_umbriel
     export HOME="${BATS_TEST_TMPDIR}" XDG_CONFIG_HOME="${BATS_TEST_TMPDIR}"
+    export POLLEN_CONFIG_HOME="${XDG_CONFIG_HOME}" UMBRIEL_DEFAULT_CONFIG=/usr/share/umbriel/config.toml
 
     mkdir "${BATS_TEST_TMPDIR}/umbriel"
-    printf '[include]\nfiles = ["/usr/share/umbriel/config.toml"]\n\n[include.optional]\nfiles = ["$XDG_RUNTIME_DIR/umbriel-sunshine.toml"]\n' \
+    printf '[include]\nfiles = ["/usr/share/pollen-session/umbriel.toml"]\n\n[include.optional]\nfiles = ["$XDG_RUNTIME_DIR/umbriel-sunshine.toml"]\n' \
         >"${BATS_TEST_TMPDIR}/umbriel/config.toml"
 
     /usr/libexec/vanilla-image/umbriel-output create

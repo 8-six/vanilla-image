@@ -1,0 +1,20 @@
+[Unit]
+Description=First Setup
+After=remove-first-setup-user.service
+After=getty@tty1.service plymouth-quit-wait.service systemd-user-sessions.service
+Before=pollen-login.service
+Conflicts=getty@tty1.service
+
+[Service]
+Type=oneshot
+ExecCondition=/usr/libexec/vanilla-image/firstsetup/greetd-config
+
+# greetd always fails at the end, because its greeter only exits.
+ExecStart=-greetd --config /run/greetd-firstsetup.toml
+IgnoreSIGPIPE=no
+SendSIGHUP=yes
+TimeoutStopSec=30s
+KeyringMode=shared
+
+[Install]
+WantedBy=graphical.target

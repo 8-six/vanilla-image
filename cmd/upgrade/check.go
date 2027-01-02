@@ -21,6 +21,7 @@ var (
 
 	sourcePin  = regexp.MustCompile(`url: (\S+)\n\s+checksum: ([0-9a-f]{64})`)
 	releaseURL = regexp.MustCompile(`^https://github\.com/([^/]+/[^/]+)/releases/download/([^/]+)/`)
+	commitURL  = regexp.MustCompile(`^https://github\.com/([^/]+/[^/]+)/archive/([0-9a-f]{40})\.tar\.gz$`)
 	actionPin  = regexp.MustCompile(`(?m)uses: ([\w.-]+/[\w.-]+)@([0-9a-f]{40}) # (v[\d.]+)$`)
 	vibPin     = regexp.MustCompile(`vibversion: ([\d.]+)`)
 	vibFile    = regexp.MustCompile(`(?m)^([0-9a-f]{64})  (\S+)$`)
@@ -88,6 +89,21 @@ func checkSource(ctx context.Context, r remote, block, url, checksum string) (up
 		if latest != tag {
 			u = update{name: repo, from: tag, to: latest, note: "https://github.com/" + repo + "/releases"}
 			newURL = strings.ReplaceAll(url, strings.TrimPrefix(tag, "v"), strings.TrimPrefix(latest, "v"))
+		}
+	}
+
+	if pin := commitURL.FindStringSubmatch(url); pin != nil {
+		repo, commit := pin[1], pin[2]
+
+		latest, err := r.head(ctx, repo)
+		if err != nil {
+			return update{}, err
+		}
+
+		if latest != commit {
+			note := "https://github.com/" + repo + "/compare/" + commit + "..." + latest
+			u = update{name: repo, from: commit, to: latest, note: note}
+			newURL = strings.ReplaceAll(url, commit, latest)
 		}
 	}
 

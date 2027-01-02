@@ -2,7 +2,7 @@
 Description=Fcitx5 Input Method
 PartOf=graphical-session.target
 Before=graphical-session.target
-After=umbriel.service
+After=umbriel.service umbriel@pollen.service
 
 [Service]
 ExecStart=/usr/bin/fcitx5

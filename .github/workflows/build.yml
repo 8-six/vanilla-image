@@ -3,7 +3,7 @@ name: Vib build
 on:
   push:
     branches:
-      - "main"
+      - "pollen-desktop"
     tags:
       - "v*.*.*"
   schedule:
@@ -20,7 +20,7 @@ concurrency:
 env:
   BASE_IMAGE: ghcr.io/vanilla-os/gnome
   BUILDX_NO_DEFAULT_ATTESTATIONS: 1
-  IMAGE_URL: ghcr.io/8-six/vanilla-image
+  IMAGE_URL: ghcr.io/8-six/pollen-desktop
 
 jobs:
   verify-image:
@@ -140,7 +140,7 @@ jobs:
             type=semver,pattern={{major}}.{{minor}}
             type=semver,pattern=v{{major}}
             type=ref,event=branch
-            type=raw,value=latest,enable=${{ github.ref == 'refs/heads/main' }}
+            type=raw,value=latest,enable=${{ github.ref == 'refs/heads/pollen-desktop' }}
 
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1

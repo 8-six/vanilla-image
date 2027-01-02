@@ -11,7 +11,7 @@ curl := require("curl")
 go := require("go")
 podman := require("podman")
 
-image := 'localhost/vanilla-image'
+image := 'localhost/pollen-desktop'
 
 vib := home_directory() / '.local/bin/vib'
 vib_version := `sed -n 's/^vibversion: //p' recipe.yml`

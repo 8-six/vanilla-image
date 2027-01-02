@@ -1,7 +1,6 @@
 #!/usr/bin/env bats
 load helpers
 
-readonly TEMPLATES="/usr/share/noctalia/assets/templates"
 readonly LIBEXEC="/usr/libexec/vanilla-image/firstsetup"
 
 readonly KEYBOARD_FILES=(/etc/default/keyboard /etc/xdg/fcitx5/profile)
@@ -33,10 +32,8 @@ teardown() {
     fi
 }
 
-@test "greetd keeps the greeter config without a First Setup user" {
-    "${LIBEXEC}/greetd-config"
-
-    cmp /etc/greetd/noctalia-greeter.toml /run/greetd-firstsetup.toml
+@test "First Setup is skipped without a First Setup user" {
+    run ! "${LIBEXEC}/greetd-config"
 }
 
 @test "greetd logs the First Setup user into the First Setup session" {
@@ -49,26 +46,30 @@ teardown() {
     grep -qx "command = \"${LIBEXEC}/session\"" /run/greetd-firstsetup.toml
 }
 
-@test "greetd starts at boot and Noctalia and fcitx5 start with the session" {
-    is_enabled greetd.service
-    is_enabled_for_users noctalia.service
+@test "greetd exits after the First Setup session, so the login screen starts" {
+    [[ "$(sed -n '/^\[default_session\]/,/^$/p' "${LIBEXEC}/greetd-config")" == *'command = "true"'* ]]
+
+    systemctl cat firstsetup.service | grep -qx 'Before=pollen-login.service'
+    systemctl cat firstsetup.service | grep -qx 'Type=oneshot'
+}
+
+@test "First Setup and the login screen start at boot and fcitx5 starts with the session" {
+    is_enabled firstsetup.service
+    is_enabled pollen-login.service
+    run ! is_enabled greetd.service
+    [[ "$(readlink -f /etc/systemd/system/display-manager.service)" == "/usr/lib/systemd/system/pollen-login.service" ]]
     is_enabled_for_users fcitx5.service
 }
 
-@test "greetd starts with the First Setup config, after the First Setup user is removed" {
-    local unit
-
-    unit="$(systemctl cat greetd.service)"
-
-    [[ "$(grep '^ExecStart=' <<<"${unit}" | tail -n 1)" == "ExecStart=greetd --config /run/greetd-firstsetup.toml" ]]
-    grep -qx 'After=remove-first-setup-user.service' <<<"${unit}"
+@test "First Setup starts after its user is removed" {
+    systemctl cat firstsetup.service | grep -qx 'After=remove-first-setup-user.service'
 }
 
-@test "greetd unlocks the keyring once" {
+@test "the login screen unlocks the keyring once" {
     local type
 
     for type in auth session; do
-        [[ "$(pam_rules greetd "${type}" | grep -c 'pam_gnome_keyring.so')" -eq 1 ]]
+        [[ "$(pam_rules pollen-login "${type}" | grep -c 'pam_gnome_keyring.so')" -eq 1 ]]
     done
 }
 
@@ -100,7 +101,7 @@ teardown() {
 }
 
 @test "kitty is the default terminal" {
-    HOME="${BATS_TEST_TMPDIR}" XDG_CURRENT_DESKTOP=Umbriel run xdg-terminal-exec --print-id
+    HOME="${BATS_TEST_TMPDIR}" XDG_CURRENT_DESKTOP=pollen:umbriel run xdg-terminal-exec --print-id
     [[ "${output}" == "kitty.desktop" ]]
 
     [[ "$(readlink -f /usr/bin/x-terminal-emulator)" == "/usr/bin/kitty" ]]
@@ -118,13 +119,13 @@ teardown() {
 }
 
 @test "Luciole opens folders and picks files" {
-    HOME="${BATS_TEST_TMPDIR}" XDG_CURRENT_DESKTOP=Umbriel run xdg-mime query default inode/directory
+    HOME="${BATS_TEST_TMPDIR}" XDG_CURRENT_DESKTOP=pollen:umbriel run xdg-mime query default inode/directory
     [[ "${output}" == "dev.noctalia.luciole.desktop" ]]
 
-    HOME="${BATS_TEST_TMPDIR}" XDG_CURRENT_DESKTOP=Umbriel run gio mime inode/directory
+    HOME="${BATS_TEST_TMPDIR}" XDG_CURRENT_DESKTOP=pollen:umbriel run gio mime inode/directory
     [[ "${lines[0]}" == *"dev.noctalia.luciole.desktop" ]]
 
-    grep -qx 'org.freedesktop.impl.portal.FileChooser=luciole;gtk' /etc/xdg-desktop-portal/umbriel-portals.conf
+    grep -qx 'org.freedesktop.impl.portal.FileChooser=luciole;gtk' /etc/xdg-desktop-portal/pollen-portals.conf
 }
 
 @test "the First Setup scripts are executable and parse" {
@@ -142,7 +143,8 @@ teardown() {
 }
 
 @test "the user units and drop-ins parse" {
-    verify_user_units noctalia.service fcitx5.service
+    verify_user_units umbriel@pollen.service pollen-desktop.service pollen-polkit.service fcitx5.service
+    systemd-analyze --man=no verify firstsetup.service pollen-login.service
 
     run systemctl cat user@.service
     [[ "${output}" == *"LimitRTPRIO=1"* ]]
@@ -151,28 +153,40 @@ teardown() {
     [[ "${output}" == *"ConditionPathIsDirectory="* ]]
 }
 
-@test "tmpfiles creates the greeter state directory with the config" {
-    rm -rf /var/lib/noctalia-greeter
+@test "the login screen can use its home after its user ID changes" {
+    rm -rf /var/lib/pollen-greeter
+    systemd-tmpfiles --create pollen-greeter.conf vanilla-image-pollen-greeter.conf
+    [[ "$(stat -c '%U:%G %a' /var/lib/pollen-greeter)" == "pollen-greeter:pollen-greeter 700" ]]
 
-    systemd-tmpfiles --create /usr/lib/tmpfiles.d/noctalia-greeter.conf
-
-    [[ "$(stat -c '%U:%G' /var/lib/noctalia-greeter)" == "_greetd:_greetd" ]]
-    setpriv --reuid=_greetd --clear-groups grep -q refresh_rate /var/lib/noctalia-greeter/greeter.toml
+    chown 12345:12345 /var/lib/pollen-greeter
+    systemd-tmpfiles --create pollen-greeter.conf vanilla-image-pollen-greeter.conf
+    [[ "$(stat -c '%U:%G %a' /var/lib/pollen-greeter)" == "pollen-greeter:pollen-greeter 700" ]]
 }
 
-@test "Noctalia does not theme other apps" {
-    HOME="${BATS_TEST_TMPDIR}" XDG_CONFIG_HOME="${BATS_TEST_TMPDIR}" run noctalia config export full
+@test "pollen-login accepts its PAM policies and its account" {
+    local policy
+
+    for policy in pollen-login pollen-login-greeter; do
+        [[ "$(stat -c '%F %U:%G %a' "/etc/pam.d/${policy}")" == "regular file root:root 644" ]]
+    done
+
+    [[ "$(getent passwd pollen-greeter | cut -d: -f6)" == /var/lib/pollen-greeter ]]
+}
+
+@test "every program of Pollen finds its libraries" {
+    local program
+
+    for program in /usr/bin/{luciole,pollen-calc,pollen-desktop,pollen-greeter,pollen-login,pollen-settings,umbriel} \
+        /usr/libexec/xdg-desktop-portal-umbriel; do
+        [[ -x "${program}" ]]
+        run ! grep 'not found' <(ldd "${program}")
+    done
+}
+
+@test "Pollen does not theme other apps" {
+    HOME="${BATS_TEST_TMPDIR}" XDG_CONFIG_HOME="${BATS_TEST_TMPDIR}" run pollen-desktop config export
 
     [[ "${output}" == *'builtin_ids = []'* && "${output}" == *'community_ids = []'* ]]
-}
-
-@test "Noctalia starts each app as its own service, also with a user config" {
-    mkdir "${BATS_TEST_TMPDIR}/noctalia"
-    printf '[shell]\npolkit_agent = true\n' >"${BATS_TEST_TMPDIR}/noctalia/config.toml"
-
-    HOME="${BATS_TEST_TMPDIR}" XDG_CONFIG_HOME="${BATS_TEST_TMPDIR}" run noctalia config export full
-
-    [[ "${output}" == *'launch_apps_as_systemd_services = true'* && "${output}" == *'polkit_agent = true'* ]]
 }
 
 @test "fcitx5 writes ç with the dead acute in English" {
@@ -190,53 +204,24 @@ teardown() {
     HOME="${BATS_TEST_TMPDIR}" XDG_CONFIG_HOME="${BATS_TEST_TMPDIR}" umbriel config validate
 }
 
-@test "the GTK template of Noctalia finds its theme" {
-    local config="${BATS_TEST_TMPDIR}/.config"
-    local mode
-
-    mkdir -p "${config}/gtk-3.0" "${config}/gtk-4.0"
-    touch "${config}/gtk-3.0/noctalia.css" "${config}/gtk-4.0/noctalia.css"
-
-    for mode in light dark; do
-        HOME="${BATS_TEST_TMPDIR}" XDG_CONFIG_HOME="${config}" run dbus-run-session -- \
-            sh -c "bash ${TEMPLATES}/gtk/apply.sh ${mode} && gsettings get org.gnome.desktop.interface gtk-theme" 3>&-
-        [[ "${mode}" == light && "${output}" == *"'adw-gtk3'"* ||
-            "${mode}" == dark && "${output}" == *"'adw-gtk3-dark'"* ]]
-    done
+@test "the GTK theme that Pollen can color is installed" {
+    [[ -d /usr/share/themes/adw-gtk3 && -d /usr/share/themes/adw-gtk3-dark ]]
 }
 
-@test "Qt apps use the colors that Noctalia writes" {
-    local generator=/usr/lib/systemd/user-environment-generators/30-systemd-environment-d-generator
-    local version
-
-    "${generator}" | grep -qx 'QT_QPA_PLATFORMTHEME=qt6ct'
-
-    for version in 5 6; do
-        [[ -f "/usr/lib/x86_64-linux-gnu/qt${version}/plugins/platformthemes/libqt${version}ct.so" ]]
-        grep -qxF "color_scheme_path=\$HOME/.config/qt${version}ct/colors/noctalia.conf" \
-            "/etc/xdg/qt${version}ct/qt${version}ct.conf"
-        grep -qF "\$XDG_CONFIG_HOME/qt${version}ct/colors/noctalia.conf" "${TEMPLATES}/builtin.toml"
-    done
+@test "nothing overrides the Qt theme that Pollen sets" {
+    run /usr/lib/systemd/user-environment-generators/30-systemd-environment-d-generator
+    [[ "${output}" != *QT_QPA_PLATFORMTHEME* ]]
+    [[ ! -e /etc/xdg/kdeglobals ]]
 }
 
-@test "KDE apps use the color scheme that Noctalia writes" {
-    grep -qx 'ColorScheme=noctalia' /etc/xdg/kdeglobals
-    grep -qF "\$XDG_DATA_HOME/color-schemes/noctalia.colors" "${TEMPLATES}/builtin.toml"
-}
-
-@test "each user gets the theming files that Flatpak and the containers read" {
+@test "each user gets the theming permissions of Flatpak apps" {
     local home="${BATS_TEST_TMPDIR}/home"
 
     is_enabled_for_users systemd-tmpfiles-setup.service
 
-    mkdir -p "${home}/.config"
-    echo custom >"${home}/.config/kdeglobals"
+    mkdir "${home}"
     HOME="${home}" XDG_RUNTIME_DIR="${BATS_TEST_TMPDIR}" \
         systemd-tmpfiles --user --create /usr/share/user-tmpfiles.d/vanilla-image-theming.conf
-
-    [[ "$(<"${home}/.config/kdeglobals")" == custom ]]
-    cmp /etc/xdg/qt6ct/qt6ct.conf "${home}/.config/qt6ct/qt6ct.conf"
-    cmp /etc/xdg/qt5ct/qt5ct.conf "${home}/.config/qt5ct/qt5ct.conf"
 
     HOME="${home}" XDG_DATA_HOME="${home}/.local/share" run flatpak override --user --show
     [[ "${output}" == *"xdg-config/gtk-4.0:ro"* && "${output}" == *"QT_QPA_PLATFORMTHEME=kde"* ]]

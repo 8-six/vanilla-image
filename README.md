@@ -1,20 +1,20 @@
-# Vanilla Image
+# Pollen Desktop
 
-A personal Vanilla OS image, built with [Vib](https://github.com/Vanilla-OS/Vib).
+A personal Vanilla OS image with the [Pollen](https://pollendesktop.com/) desktop, built with [Vib](https://github.com/Vanilla-OS/Vib).
 
 > [!CAUTION]
 > This image is NOT officially maintained by Vanilla OS.
 >
 > This image should NOT be used as an "initial image" before [#489](https://github.com/Vanilla-OS/vanilla-installer/pull/489) is merged. Use `abroot rebase` instead.
 
-This image is based on [`vanilla-os/gnome`](https://github.com/Vanilla-OS/desktop-image). It adds the NVIDIA driver, as [`nvidia-exp-image`](https://github.com/Vanilla-OS/nvidia-exp-image) does, and replaces GNOME with Noctalia.
+This image is based on [`vanilla-os/gnome`](https://github.com/Vanilla-OS/desktop-image). It adds the NVIDIA driver, as [`nvidia-exp-image`](https://github.com/Vanilla-OS/nvidia-exp-image) does, and replaces GNOME with Pollen. The [`main`](https://github.com/8-six/vanilla-image) branch has the same image with Noctalia.
 
 ## Changes
 
 | Area | What this image has |
 | --- | --- |
-| Desktop | [Noctalia](https://docs.noctalia.dev/) on [Umbriel](https://docs.noctalia.dev/umbriel/), without GNOME |
-| Login | Noctalia Greeter, at the highest refresh rate of the monitor |
+| Desktop | [Pollen](https://pollendesktop.com/docs/), built from a pinned commit because it has no release yet, without GNOME |
+| Login | Pollen Greeter, which its authors still call experimental |
 | Fonts | Without Chinese, Japanese and Korean fonts |
 | Files and terminal | Luciole and kitty |
 | Input | Fcitx5, US international keyboard by default. Change it with `localectl set-x11-keymap` |
@@ -32,7 +32,7 @@ This image is based on [`vanilla-os/gnome`](https://github.com/Vanilla-OS/deskto
 ## Install
 
 ```bash
-pkexec abroot rebase ghcr.io/8-six/vanilla-image:latest
+pkexec abroot rebase ghcr.io/8-six/pollen-desktop:latest
 ```
 
 After the restart, a user created before the rebase needs the `gamemode` group and the keyboard of this image:
@@ -41,6 +41,14 @@ After the restart, a user created before the rebase needs the `gamemode` group a
 localectl set-x11-keymap us pc105 intl
 pkexec usermod -aG gamemode "$USER"
 ```
+
+If you come from the image with Noctalia, also remove what it left in your home folder. These files would hide the colors of Pollen:
+
+```bash
+rm -f ~/.config/kdeglobals ~/.config/qt{5,6}ct/qt{5,6}ct.conf
+```
+
+In `~/.config/umbriel/config.toml`, change the first `include` to the one of the [Sunshine](#sunshine) example, and the shortcuts that run `noctalia msg` to their [`pollen-msg` equivalents](https://pollendesktop.com/docs/).
 
 ## Tailscale
 
@@ -101,7 +109,7 @@ Umbriel creates a virtual monitor for each stream, at the resolution and frame r
 
 ```toml
 [include]
-files = ["/usr/share/umbriel/config.toml"]
+files = ["/usr/share/pollen-session/umbriel.toml"]
 
 [include.optional]
 files = ["$XDG_RUNTIME_DIR/umbriel-sunshine.toml"]
@@ -120,33 +128,30 @@ default_output = "sunshine"
 
 If you already have a `~/.config/sunshine/sunshine.conf`, copy the lines of `/usr/share/vanilla-image/sunshine.conf` into it and restart Sunshine.
 
-## Noctalia
+## Pollen
 
-The image starts each app as its own systemd service. Keep `launch_apps_as_systemd_services` on: without it, the apps share the protection of Noctalia when the memory runs out, and the system can stop something else.
+Each app starts in its own systemd scope, outside the protection that Pollen has when the memory runs out. Pollen also has its own authentication agent, so the system authentication of 1Password needs no setup.
 
-Turn on the setting below in `~/.config/noctalia/config.toml`. It asks for your password when an app needs more rights, such as the system authentication of 1Password:
+### Login screen
 
-```toml
-[shell]
-polkit_agent = true
-```
+To use your wallpaper, your colors and the mode of your monitors on the login screen, turn on `Settings > Power & Security > Login Screen > Match desktop appearance`.
 
 ### App colors
 
-Turn on GTK 3, GTK 4, Qt and KColorScheme in `Settings > Templates`, then restart the open apps. This works for system and Flatpak apps. Three cases need you:
+In `Settings > Look & Feel > App theming`, turn on GTK and Qt in the built-in templates. Then select `adw-gtk3` or `adw-gtk3-dark` as the GTK theme and `Pollen` as the Qt color scheme, and restart the open apps. This works for system and Flatpak apps. Two cases need you:
 
-- **Qt apps in a container** need the theme plugins inside it. For `vso`, run `vso native install qt5ct qt6ct qt6-wayland`.
-- **KDE apps** keep the last colors after you turn the template off. To reset them, run `cp /etc/xdg/kdeglobals ~/.config/`.
+- **Qt apps in a container** need the Wayland plugin inside it. For `vso`, run `vso native install qt6-wayland`.
 - **Apps that run as root**, such as with `pkexec`, keep their default colors.
 
-The first login creates the files below when they do not exist. If you had one of them before, copy it by hand:
+Do not set `QT_QPA_PLATFORMTHEME` yourself: it replaces the one of Pollen.
+
+The first login creates the file below when it does not exist. If you had one before, copy it by hand:
 
 ```bash
-cp /etc/xdg/kdeglobals ~/.config/
 cp /usr/share/vanilla-image/flatpak-overrides ~/.local/share/flatpak/overrides/global
 ```
 
-Do not use `nwg-look`: by default it replaces `~/.config/gtk-4.0/gtk.css` and removes the colors of Noctalia.
+Do not use `nwg-look`: by default it replaces `~/.config/gtk-4.0/gtk.css` and removes the colors of Pollen.
 
 ## 1Password
 
@@ -205,5 +210,5 @@ just upgrade  # update the pinned versions
 ## Verify the build provenance
 
 ```bash
-gh attestation verify oci://ghcr.io/8-six/vanilla-image:latest --owner 8-six
+gh attestation verify oci://ghcr.io/8-six/pollen-desktop:latest --owner 8-six
 ```

@@ -1,7 +1,7 @@
 vibversion: 1.1.0
 
-id: vanilla-image
-name: Vanilla Image
+id: pollen-desktop
+name: Pollen Desktop
 
 stages:
   - id: base
@@ -35,9 +35,32 @@ stages:
           - modules/02-remove-unused.yml
           - modules/03-nvidia.yml
 
+  # Pollen has no Debian package, so this stage builds it.
+  - id: pollen
+    base: ghcr.io/vanilla-os/gnome:latest
+
+    args:
+      DEBIAN_FRONTEND: noninteractive
+
+    modules:
+      - name: pollen-unlock
+        type: shell
+        commands:
+          - lpkg --unlock
+
+      - name: pollen-modules
+        type: includes
+        includes:
+          - modules/00-pollen-build.yml
+
   - id: build
     base: base
     addincludes: true
+
+    copy:
+      - from: pollen
+        srcdst:
+          /pollen/: /
 
     args:
       BUILD_ID: local
@@ -50,7 +73,7 @@ stages:
         type: includes
         includes:
           - modules/04-repositories.yml
-          - modules/10-noctalia.yml
+          - modules/10-pollen.yml
           - modules/11-system.yml
           - modules/20-ufw.yml
           - modules/21-tailscale.yml

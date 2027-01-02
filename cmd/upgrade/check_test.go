@@ -26,6 +26,7 @@ func fakeRemote(pages map[string]string, tags ...string) remote {
 		},
 		tags:   func(context.Context, string) ([]string, error) { return tags, nil },
 		commit: func(_ context.Context, _, tag string) (string, error) { return commit(tag), nil },
+		head:   func(context.Context, string) (string, error) { return commit("head"), nil },
 	}
 }
 func commit(tag string) string { return checksum(tag)[:40] }
@@ -91,6 +92,26 @@ func TestCheckSources_WarnsAboutChangedKey(t *testing.T) {
 	u := updates[0]
 	if u.from != checksum("old") || u.to != checksum("new") || !strings.Contains(u.note, "fingerprint") {
 		t.Errorf("unexpected update: %+v", u)
+	}
+}
+
+func TestCheckSources_FollowsTheLatestCommit(t *testing.T) {
+	archive := func(name string) string { return "https://github.com/o/shell/archive/" + commit(name) + ".tar.gz" }
+	r := fakeRemote(map[string]string{archive("head"): "new"})
+
+	updates, err := checkSources(t.Context(), r, source(archive("old"), "old"))
+	if err != nil || len(updates) != 1 {
+		t.Fatalf("updates %+v, error %v", updates, err)
+	}
+
+	u := updates[0]
+	if u.from != commit("old") || u.to != commit("head") || "  - "+u.edits[0].new+"\n" != source(archive("head"), "new") {
+		t.Errorf("unexpected update: %+v", u)
+	}
+
+	updates, err = checkSources(t.Context(), r, source(archive("head"), "new"))
+	if err != nil || len(updates) != 0 {
+		t.Errorf("updates %+v, error %v, want none", updates, err)
 	}
 }
 

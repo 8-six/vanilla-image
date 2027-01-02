@@ -2,7 +2,7 @@
 load helpers
 
 @test "ABRoot updates from this image" {
-    jq -e '.name == "8-six/vanilla-image"' /usr/share/abroot/abroot.json
+    jq -e '.name == "8-six/pollen-desktop"' /usr/share/abroot/abroot.json
 }
 
 @test "no other sysctl file changes the zram settings" {

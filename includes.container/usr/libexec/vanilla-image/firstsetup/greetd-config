@@ -2,14 +2,20 @@
 
 set -eu
 
-out=/run/greetd-firstsetup.toml
-
-cp /etc/greetd/noctalia-greeter.toml "$out"
-
 members=$(getent group vanilla-first-setup | cut -d: -f4)
 user=${members%%,*}
 
-if [ -n "$user" ]; then
-    printf '\n[initial_session]\ncommand = "%s"\nuser = "%s"\n' \
-        /usr/libexec/vanilla-image/firstsetup/session "$user" >>"$out"
-fi
+[ -n "$user" ] || exit 1
+
+cat >/run/greetd-firstsetup.toml <<EOF
+[terminal]
+vt = 1
+
+[default_session]
+command = "true"
+user = "_greetd"
+
+[initial_session]
+command = "/usr/libexec/vanilla-image/firstsetup/session"
+user = "$user"
+EOF

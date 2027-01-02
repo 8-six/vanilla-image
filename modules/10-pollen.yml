@@ -1,28 +1,19 @@
-name: noctalia
+name: pollen
 type: shell
 
 modules:
-  - name: noctalia-libjxl
+  - name: pollen-libraries
     type: shell
-    sources:
-      - type: file
-        url: https://repo3.vanillaos.org/20261215T082954Z/pool/main/j/jpeg-xl/libjxl0.13_0.13.0-1_amd64.deb
-        checksum: 7e44a5200b704b14f7ac2a74191b4702211d5e06cd4594e230640691e0d111e0
     commands:
-      - |-
-        apt-get install -y libjxl0.13 \
-          || dpkg -i /sources/noctalia-libjxl/libjxl0.13_0.13.0-1_amd64/noctalia-libjxl.deb
+      - apt-get install -y $(cat /usr/share/vanilla-image/pollen-packages)
+      - rm /usr/share/vanilla-image/pollen-packages
 
-  - name: noctalia-packages
+  - name: pollen-packages
     type: apt
     sources:
       - packages:
-          - luciole
-          - noctalia
-          - noctalia-greeter
-          - umbriel
+          - greetd
           - xdg-desktop-portal-gtk
-          - xdg-desktop-portal-umbriel
           - xwayland
 
       - packages:
@@ -43,10 +34,6 @@ modules:
           - qt6-wayland
 
       - packages:
-          - qt5ct
-          - qt6ct
-
-      - packages:
           - kitty
           - xdg-terminal-exec
 
@@ -56,9 +43,13 @@ sources:
     checksum: a81780fadfc432be0fc3d89c4ebb41aa28e4f032d42c36f9789c57dd10cfa41c
 
 commands:
-  - cp -r --no-preserve=ownership /sources/noctalia/adw-gtk3*/adw-gtk3 /sources/noctalia/adw-gtk3*/adw-gtk3-dark /usr/share/themes/
+  - cp -r --no-preserve=ownership /sources/pollen/adw-gtk3*/adw-gtk3 /sources/pollen/adw-gtk3*/adw-gtk3-dark /usr/share/themes/
   - apt-get --solver internal purge -y im-config xterm
   - sed -i 's/^XKBVARIANT=.*/XKBVARIANT="intl"/' /etc/default/keyboard
   - grep -qx 'XKBVARIANT="intl"' /etc/default/keyboard
-  - systemctl enable greetd.service
-  - systemctl --global enable fcitx5.service noctalia.service systemd-tmpfiles-setup.service
+  - systemd-sysusers /usr/lib/sysusers.d/pollen-greeter.conf
+
+  # greetd only runs First Setup, from firstsetup.service.
+  - systemctl disable greetd.service
+  - systemctl enable firstsetup.service pollen-login.service
+  - systemctl --global enable fcitx5.service systemd-tmpfiles-setup.service

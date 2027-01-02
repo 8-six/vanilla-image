@@ -13,7 +13,7 @@ load helpers
     local host
 
     for host in $(sed -n 's#^URIs: https://\([^/]*\).*#\1#p' \
-        /etc/apt/sources.list.d/{1password,noctalia,sunshine,tailscale}.sources); do
+        /etc/apt/sources.list.d/{1password,sunshine,tailscale}.sources); do
         apt-cache policy | grep -B2 "origin ${host}$" | grep -q '^ 100 '
     done
 }

@@ -79,6 +79,11 @@ func TestGitTags_ListsTagsAndCommits(t *testing.T) {
 		}
 	}
 
+	latest, err := gitHead(t.Context(), "o/theme")
+	if err != nil || latest != strings.TrimSpace(string(head)) {
+		t.Errorf("gitHead = %q, %v, want %s", latest, err, head)
+	}
+
 	_, err = gitCommit(t.Context(), "o/theme", "v9")
 	if !errors.Is(err, errNotFound) {
 		t.Errorf("gitCommit(v9) error = %v, want errNotFound", err)

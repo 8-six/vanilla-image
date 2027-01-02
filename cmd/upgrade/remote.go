@@ -20,11 +20,12 @@ type remote struct {
 	get    func(ctx context.Context, url string) ([]byte, error)
 	tags   func(ctx context.Context, repo string) ([]string, error)
 	commit func(ctx context.Context, repo, tag string) (string, error)
+	head   func(ctx context.Context, repo string) (string, error)
 }
 
 type gitRef struct{ hash, name string }
 
-func newRemote() remote { return remote{get: httpGet, tags: gitTags, commit: gitCommit} }
+func newRemote() remote { return remote{get: httpGet, tags: gitTags, commit: gitCommit, head: gitHead} }
 
 func httpGet(ctx context.Context, url string) ([]byte, error) {
 	ctx, cancel := context.WithTimeout(ctx, requestTimeout)
@@ -84,6 +85,19 @@ func gitCommit(ctx context.Context, repo, tag string) (string, error) {
 	}
 
 	return refs[len(refs)-1].hash, nil
+}
+
+func gitHead(ctx context.Context, repo string) (string, error) {
+	refs, err := gitRefs(ctx, repo, "HEAD")
+	if err != nil {
+		return "", err
+	}
+
+	if len(refs) == 0 {
+		return "", fmt.Errorf("read the latest commit of %s: %w", repo, errNotFound)
+	}
+
+	return refs[0].hash, nil
 }
 
 func gitRefs(ctx context.Context, repo string, patterns ...string) ([]gitRef, error) {

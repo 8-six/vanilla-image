@@ -3,10 +3,6 @@ Pin: origin downloads.1password.com
 Pin-Priority: 100
 
 Package: *
-Pin: origin pkg.noctalia.dev
-Pin-Priority: 100
-
-Package: *
 Pin: origin dl.cloudsmith.io
 Pin-Priority: 100
 
