@@ -9,6 +9,7 @@ modules:
 
       - |-
         apt-get install -y --no-install-recommends \
+          ccache \
           dpkg-dev \
           g++ \
           libacl1-dev \
@@ -67,14 +68,24 @@ modules:
           systemd-dev \
           wayland-protocols
 
+# There is no checksum, because each build uses the latest commit.
 sources:
   - type: tar
-    url: https://github.com/noctalia-dev/pollen/archive/0a11399b4681f33808527a02c2b9e623b17a53fd.tar.gz
-    checksum: 55655ad5ed74b40e03b61934e3a5ac3ebb2aebf6fcf57e10b6693ec66d44a61f
+    url: https://github.com/noctalia-dev/pollen/archive/refs/heads/main.tar.gz
 
 commands:
+  # Vib has no option for mounts, but it puts the first command right after its own mount.
   - |-
-    meson setup /tmp/pollen /sources/pollen-build/*/pollen-* \
+    --mount=type=cache,id=pollen-ccache,target=/ccache \
+      export \
+        CCACHE_COMPILERCHECK=content \
+        CCACHE_DIR=/ccache \
+        CCACHE_MAXSIZE=1G \
+        CCACHE_SLOPPINESS=include_file_ctime,include_file_mtime
+
+  # Meson uses ccache when it is installed.
+  - |-
+    meson setup /tmp/pollen /sources/pollen-build/main/pollen-main \
       --prefix=/usr \
       --sysconfdir=/etc \
       --buildtype=release \
@@ -90,6 +101,7 @@ commands:
       -Dumbriel_tracy=disabled
 
   - meson compile -C /tmp/pollen
+  - ccache --show-stats
   - meson install -C /tmp/pollen --no-rebuild --strip --destdir /pollen
 
   # The list of the runtime libraries, which modules/10-pollen.yml installs.

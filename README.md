@@ -13,7 +13,7 @@ This image is based on [`vanilla-os/gnome`](https://github.com/Vanilla-OS/deskto
 
 | Area | What this image has |
 | --- | --- |
-| Desktop | [Pollen](https://pollendesktop.com/docs/), built from a pinned commit because it has no release yet, without GNOME |
+| Desktop | [Pollen](https://pollendesktop.com/docs/), built from its latest commit because it has no release yet, without GNOME |
 | Login | Pollen Greeter, which its authors still call experimental |
 | Fonts | Without Chinese, Japanese and Korean fonts |
 | Files and terminal | Luciole and kitty |
